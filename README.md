@@ -16,7 +16,7 @@
 
 交友平台 MVP - FastAPI + Vue 3 + PostgreSQL + PostGIS
 
-**特色**：多维度配对推荐 ｜ 信任分数机制 ｜ 即时聊天 ｜ Claude Code 整合开发
+**特色**：多维度配对推荐 ｜ 信任分数机制 ｜ 即时聊天 ｜ Vibe Coding
 
 ## 📋 专案资讯
 
