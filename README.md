@@ -1,4 +1,6 @@
-# 🎉 MergeMeet 交友平台
+# 🎉 WeMatch 交友平台
+
+**项目维护者** · 7even
 
 [![Python](https://img.shields.io/badge/Python-3.13+-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.137-green.svg)](https://fastapi.tiangolo.com/)
@@ -14,59 +16,63 @@
 
 交友平台 MVP - FastAPI + Vue 3 + PostgreSQL + PostGIS
 
-* [Youtube Tutorial - Claude Code 寫 4 萬行交友軟體 配對演算法怎麼做](https://youtu.be/ebrpVisRAPQ)
+**特色**：多维度配对推荐 ｜ 信任分数机制 ｜ 即时聊天 ｜ Claude Code 整合开发
 
-**特色**：多維度配對推薦 ｜ 信任分數機制 ｜ 即時聊天 ｜ Claude Code 整合開發
+## 📋 专案资讯
 
-## 📋 專案資訊
-
-| 項目 | 說明 |
+| 项目 | 说明 |
 |------|------|
 | **版本** | 1.0.0 MVP |
-| **開發進度** | ✅ Week 1-6 已完成 |
-| **代碼規模** | 純程式碼約 37,267 行（後端 7,495 + 前端 18,613 + 測試 11,159），含空行和註釋共 53,279 行 |
+| **开发进度** | ✅ Week 1-6 已完成 |
+| **代码规模** | 纯程式码约 37,267 行（后端 7,495 + 前端 18,613 + 测试 11,159），含空行和注释共 53,279 行 |
 
-### 技術棧
+### 技术栈
 
-| 層級 | 技術 | 版本 |
+| 层级 | 技术 | 版本 |
 |------|------|------|
-| **後端** | Python / FastAPI / SQLAlchemy 2.0 Async | 3.13+ |
+| **后端** | Python / FastAPI / SQLAlchemy 2.0 Async | 3.13+ |
 | **前端** | Vue 3 / Composition API | 3.5.x |
 | **路由** | Vue Router | 5.0.x |
-| **狀態管理** | Pinia | 3.0.x |
+| **状态管理** | Pinia | 3.0.x |
 | **建置工具** | Vite | 8.0.x |
 | **UI 框架** | Naive UI | 2.44.x |
-| **資料庫** | PostgreSQL + PostGIS | 17 |
+| **资料库** | PostgreSQL + PostGIS | 17 |
 | **快取** | Redis | 8.x |
-| **即時通訊** | WebSocket | - |
+| **即时通讯** | WebSocket | - |
 
-## 📸 畫面截圖
+## 📸 画面截图
 
-配對頁面
+截图使用虚构的演示账号和示例数据。
+
+首页
+
+![WeMatch 首页](./docs/screenshots/01-home-welcome.png)
+
+配对页面
 
 ![](./docs/screenshots/02-discovery-swipe.png)
 
-帳號設定
+帐号设定
 
 ![](./docs/screenshots/03-settings-preferences.png)
 
-配對列表
+配对列表
 
 ![](./docs/screenshots/04-matches-list.png)
 
-誰喜歡我
+谁喜欢我
 
 ![](./docs/screenshots/07-likes-you.png)
 
-聊天與通知
+聊天与通知
 
 ![](./docs/screenshots/05-chat-notifications.png)
 
-管理後台
+管理后台
 
 ![](./docs/screenshots/06-admin-dashboard.png)
 
-## 🚀 快速開始
+## 🚀 快速开始
 
 ### 前置需求
 
@@ -74,240 +80,220 @@
 - Python 3.13+
 - Node.js 24+
 
-### 手動設置
+### 手动设置
 
-#### 1. 啟動基礎服務
+#### 1. 启动基础服务
 
 ```bash
 docker compose up -d
 ```
 
-啟動 PostgreSQL、Redis 和 Mailpit
+启动 PostgreSQL、Redis 和 Mailpit
 
-> 開發環境使用預設密碼，可直接啟動。正式環境請複製根目錄 `.env.example` 為 `.env` 並設定安全密碼（會覆寫 docker-compose.yml 中的預設值）。
+> 开发环境使用预设密码，可直接启动。正式环境请复制根目录 `.env.example` 为 `.env` 并设定安全密码（会覆写 docker-compose.yml 中的预设值）。
 
-#### 2. 設置後端
+#### 2. 设置后端
 
 ```bash
 cd backend
 
-# 建立虛擬環境
+# 建立虚拟环境
 python3 -m venv venv
 source venv/bin/activate
 
-# 安裝依賴
+# 安装依赖
 pip install -r requirements.txt
 pip install -r requirements-test.txt
-pip install -r requirements-dev.txt   # 開發工具（Ruff, pre-commit）
+pip install -r requirements-dev.txt   # 开发工具（Ruff, pre-commit）
 
-# 安裝 Git pre-commit hooks（首次設置）
+# 安装 Git pre-commit hooks（首次设置）
 pre-commit install
 
-# 複製環境變數（已預設開發環境密碼 mergemeet123）
+# 复制环境变数（已预设开发环境密码 wematch123）
 cp .env.example .env
 
-# 執行資料庫遷移（建立表結構）
+# 执行资料库迁移（建立表结构）
 alembic upgrade head
 
-# 初始化興趣標籤（新環境首次設置時執行）
+# 初始化兴趣标签（新环境首次设置时执行）
 python scripts/init_interest_tags.py
 
-# 啟動後端
+# 启动后端
 uvicorn app.main:app --reload
 ```
 
-#### 3. 設置前端
+#### 3. 设置前端
 
 ```bash
 cd frontend
 
-# 安裝依賴
+# 安装依赖
 npm install
 
-# 啟動前端
+# 启动前端
 npm run dev
 ```
 
-#### 4. 訪問應用
+#### 4. 访问应用
 
 - 前端: http://localhost:5173
-- 後端: http://localhost:8000
+- 后端: http://localhost:8000
 
-## 🧪 測試
+## 🧪 测试
 
 ```bash
-cd backend && pytest -v --cov=app    # 後端測試
-cd frontend && npm run test          # 前端測試
+cd backend && pytest -v --cov=app    # 后端测试
+cd frontend && npm run test          # 前端测试
 ```
 
-- 後端測試: 498 個（覆蓋率約 68%，目標 >80%）
-- 前端測試: 86 個（Vitest）
+- 后端测试: 498 个（覆盖率约 68%，目标 >80%）
+- 前端测试: 86 个（Vitest）
 
-## 📊 專案結構
+## 📊 专案结构
 
 ```text
-mergemeet/
-├── backend/                  # 後端 FastAPI 應用
+wematch/
+├── backend/                  # 后端 FastAPI 应用
 │   ├── app/
 │   │   ├── api/              # API 路由
 │   │   ├── core/             # 核心配置 (config, security, database)
-│   │   ├── middleware/       # 中介層 (安全標頭、最後活躍時間)
+│   │   ├── middleware/       # 中介层 (安全标头、最后活跃时间)
 │   │   ├── models/           # SQLAlchemy 模型
 │   │   ├── schemas/          # Pydantic Schemas
-│   │   ├── services/         # 業務邏輯
+│   │   ├── services/         # 业务逻辑
 │   │   ├── websocket/        # WebSocket 管理
-│   │   └── main.py           # 主應用
-│   ├── alembic/              # 資料庫遷移
-│   ├── tests/                # pytest 測試
-│   ├── uploads/              # 檔案上傳
-│   └── scripts/              # 初始化腳本
+│   │   └── main.py           # 主应用
+│   ├── alembic/              # 资料库迁移
+│   ├── tests/                # pytest 测试
+│   ├── uploads/              # 档案上传
+│   └── scripts/              # 初始化脚本
 │
-├── frontend/                 # 前端 Vue 3 應用
+├── frontend/                 # 前端 Vue 3 应用
 │   └── src/
-│       ├── views/            # 頁面組件
-│       ├── components/       # 共用組件
-│       ├── assets/           # 靜態資源
+│       ├── views/            # 页面组件
+│       ├── components/       # 共用组件
+│       ├── assets/           # 静态资源
 │       ├── stores/           # Pinia Stores
 │       ├── composables/      # Vue Composables
-│       ├── api/              # API 客戶端
-│       ├── utils/            # 工具函數
+│       ├── api/              # API 客户端
+│       ├── utils/            # 工具函数
 │       └── router/           # Vue Router
 │
-├── docs/                     # 專案文檔
+├── docs/                     # 专案文档
 └── docker-compose.yml        # Docker 配置
 ```
 
-## 🔧 開發工具
+## 🔧 开发工具
 
-| 工具 | 網址 | 說明 |
+| 工具 | 网址 | 说明 |
 |------|------|------|
-| API 文檔 (Swagger) | http://localhost:8000/docs | REST API 互動式文檔 |
-| Mailpit | http://localhost:8025 | Email 測試工具（查看驗證碼、密碼重置連結等） |
-| 管理後台 | http://localhost:5173/admin/login | 管理員登入入口（帳號設置見[管理員設置指南](./docs/管理員設置指南.md)） |
+| API 文档 (Swagger) | http://localhost:8000/docs | REST API 互动式文档 |
+| Mailpit | http://localhost:8025 | Email 测试工具（查看验证码、密码重置连结等） |
+| 管理后台 | http://localhost:5173/admin/login | 管理员登入入口（帐号设置见[管理员设置指南](./docs/管理員設置指南.md)） |
 
-**pgAdmin（資料庫管理）**：預設未啟用，需在 `docker-compose.yml` 中取消 pgadmin 服務的註解後執行 `docker compose up -d`
+**pgAdmin（资料库管理）**：预设未启用，需在 `docker-compose.yml` 中取消 pgadmin 服务的注解后执行 `docker compose up -d`
 
-### 程式碼品質工具
+### 程式码品质工具
 
-commit 時會透過 pre-commit 自動執行以下檢查：
+commit 时会透过 pre-commit 自动执行以下检查：
 
-| 工具 | 範圍 | 功能 |
+| 工具 | 范围 | 功能 |
 |------|------|------|
-| [Ruff](https://docs.astral.sh/ruff/) | 後端 | Python linter + formatter（取代 flake8/black/isort） |
-| [ESLint](https://eslint.org/) | 前端 | Vue/JS 程式碼品質檢查 |
-| [Prettier](https://prettier.io/) | 前端 | 程式碼格式化 |
+| [Ruff](https://docs.astral.sh/ruff/) | 后端 | Python linter + formatter（取代 flake8/black/isort） |
+| [ESLint](https://eslint.org/) | 前端 | Vue/JS 程式码品质检查 |
+| [Prettier](https://prettier.io/) | 前端 | 程式码格式化 |
 
 ```bash
-# 手動執行全部檢查
+# 手动执行全部检查
 pre-commit run --all-files
 
-# 單獨執行
-ruff check backend/             # 後端 lint
-ruff format backend/             # 後端 format
+# 单独执行
+ruff check backend/             # 后端 lint
+ruff format backend/             # 后端 format
 cd frontend && npx eslint src/   # 前端 lint
 cd frontend && npx prettier --write src/  # 前端 format
 ```
 
-## 🤖 AI 輔助開發
+## 🤖 AI 辅助开发
 
-本專案使用 [Claude Code](https://claude.ai/code) 進行開發，提供以下 Skills：
+本专案使用 [Claude Code](https://claude.ai/code) 进行开发，提供以下 Skills：
 
 | Skill | 用途 |
 |-------|------|
-| [`mergemeet-quickstart`](.claude/skills/mergemeet-quickstart/) | 開發環境設置與故障排除 |
-| [`backend-dev-fastapi`](.claude/skills/backend-dev-fastapi/) | 後端開發模式（FastAPI + SQLAlchemy） |
-| [`frontend-dev-vue3`](.claude/skills/frontend-dev-vue3/) | 前端開發模式（Vue 3 + Pinia） |
-| [`api-routing-standards`](.claude/skills/api-routing-standards/) | API 路由規範（禁止尾隨斜線） |
-| [`project-audit`](.claude/skills/project-audit/) | 專案健康檢查 |
+| [`wematch-quickstart`](.claude/skills/wematch-quickstart/) | 开发环境设置与故障排除 |
+| [`backend-dev-fastapi`](.claude/skills/backend-dev-fastapi/) | 后端开发模式（FastAPI + SQLAlchemy） |
+| [`frontend-dev-vue3`](.claude/skills/frontend-dev-vue3/) | 前端开发模式（Vue 3 + Pinia） |
+| [`api-routing-standards`](.claude/skills/api-routing-standards/) | API 路由规范（禁止尾随斜线） |
+| [`project-audit`](.claude/skills/project-audit/) | 专案健康检查 |
 
-> 詳見 [CLAUDE.md](./CLAUDE.md)
+> 详见 [CLAUDE.md](./CLAUDE.md)
 
 ## 📝 核心功能
 
-| 模組 | 功能 |
+| 模组 | 功能 |
 |------|------|
-| **認證系統** | 註冊、登入、Email 驗證、密碼重置、JWT Token |
-| **個人檔案** | 資料管理、照片上傳（6張）、興趣標籤、地理位置 |
-| **探索配對** | Tinder 風格卡片、按鈕與鍵盤快捷鍵操作、5 維度配對演算法、誰喜歡我、撤銷跳過、空池一鍵放寬 |
-| **即時聊天** | WebSocket、圖片訊息、已讀回條、打字指示器 |
-| **安全功能** | 封鎖、舉報、內容審核、信任分數系統 |
-| **管理後台** | 統計儀表板、舉報管理、用戶管理 |
-| **通知系統** | 通知中心、未讀計數、即時推送 |
+| **认证系统** | 注册、登入、Email 验证、密码重置、JWT Token |
+| **个人档案** | 资料管理、照片上传（6张）、兴趣标签、地理位置 |
+| **探索配对** | Tinder 风格卡片、按钮与键盘快捷键操作、5 维度配对演算法、谁喜欢我、撤销跳过、空池一键放宽 |
+| **即时聊天** | WebSocket、图片讯息、已读回条、打字指示器 |
+| **安全功能** | 封锁、举报、内容审核、信任分数系统 |
+| **管理后台** | 统计仪表板、举报管理、用户管理 |
+| **通知系统** | 通知中心、未读计数、即时推送 |
 
-→ [功能清單詳細文檔](./docs/FEATURES.md)
+→ [功能清单详细文档](./docs/FEATURES.md)
 
-## 🧠 技術特色
+## 🧠 技术特色
 
-### 配對演算法
+### 配对演算法
 
-5 維度加權評分配對系統，綜合評估興趣匹配（50%）、地理距離（20%）、活躍度（20%）、檔案完整度（5%）和信任分數（5%），為用戶推薦最適合的對象。
+5 维度加权评分配对系统，综合评估兴趣匹配（50%）、地理距离（20%）、活跃度（20%）、档案完整度（5%）和信任分数（5%），为用户推荐最适合的对象。
 
-MVP 階段採用可解釋的規則式評分（rule-based scoring）——權重透明、可調參、可單元測試，避免無行為資料時導入 ML 的冷啟動問題；待累積足夠互動資料後，可演進為學習式排序。
+MVP 阶段采用可解释的规则式评分（rule-based scoring）——权重透明、可调参、可单元测试，避免无行为资料时导入 ML 的冷启动问题；待累积足够互动资料后，可演进为学习式排序。
 
-| 維度 | 權重 | 說明 |
+| 维度 | 权重 | 说明 |
 |------|------|------|
-| 興趣匹配 | 50% | 每個共同興趣 10 分，最高 50 分 |
-| 地理距離 | 20% | 使用 PostGIS 計算，越近分數越高 |
-| 活躍度 | 20% | 根據最後上線時間評分 |
-| 檔案完整度 | 5% | 照片數量 + 自我介紹 |
-| 信任分數 | 5% | 用戶信譽評分 |
+| 兴趣匹配 | 50% | 每个共同兴趣 10 分，最高 50 分 |
+| 地理距离 | 20% | 使用 PostGIS 计算，越近分数越高 |
+| 活跃度 | 20% | 根据最后上线时间评分 |
+| 档案完整度 | 5% | 照片数量 + 自我介绍 |
+| 信任分数 | 5% | 用户信誉评分 |
 
-→ [配對演算法詳細文檔](./docs/MATCHING_ALGORITHM.md)
+→ [配对演算法详细文档](./docs/MATCHING_ALGORITHM.md)
 
-### 信任分數系統
+### 信任分数系统
 
-自動追蹤用戶行為的信譽機制，獎勵正向互動、限制違規用戶，確保平台健康安全。
+自动追踪用户行为的信誉机制，奖励正向互动、限制违规用户，确保平台健康安全。
 
-- **正向行為加分**：Email 驗證 +5、被喜歡 +1、配對成功 +2
-- **負向行為扣分**：舉報確認 -10、違規內容 -3、被封鎖 -2
-- **自動限制**：低信任用戶（< 20 分）每日訊息上限 20 則，配對曝光降低
+- **正向行为加分**：Email 验证 +5、被喜欢 +1、配对成功 +2
+- **负向行为扣分**：举报确认 -10、违规内容 -3、被封锁 -2
+- **自动限制**：低信任用户（< 20 分）每日讯息上限 20 则，配对曝光降低
 
-→ [信任分數系統詳細文檔](./docs/TRUST_SCORE_SYSTEM.md)
+→ [信任分数系统详细文档](./docs/TRUST_SCORE_SYSTEM.md)
 
-## 📚 文檔
+## 📚 文档
 
-### 核心系統
+### 核心系统
 
-| 文檔 | 說明 |
+| 文档 | 说明 |
 |------|------|
-| [技術架構](./docs/ARCHITECTURE.md) | 系統架構、資料庫設計、API 設計 |
-| [安全機制](./docs/SECURITY.md) | 認證授權、資料保護、安全措施 |
+| [技术架构](./docs/ARCHITECTURE.md) | 系统架构、资料库设计、API 设计 |
+| [安全机制](./docs/SECURITY.md) | 认证授权、资料保护、安全措施 |
 
-### 功能與開發
+### 功能与开发
 
-| 文檔 | 說明 |
+| 文档 | 说明 |
 |------|------|
-| [游標分頁](./docs/CURSOR_PAGINATION.md) | 分頁實作方式 |
-| [測試指南](./docs/testing/TESTING_GUIDE.md) | 測試策略與執行方式 |
-| [管理員設置指南](./docs/管理員設置指南.md) | 管理員帳號配置 |
+| [游标分页](./docs/CURSOR_PAGINATION.md) | 分页实作方式 |
+| [测试指南](./docs/testing/TESTING_GUIDE.md) | 测试策略与执行方式 |
+| [管理员设置指南](./docs/管理員設置指南.md) | 管理员帐号配置 |
 
-## 📌 相關連結
+## 📌 相关连结
 
 - [FastAPI](https://fastapi.tiangolo.com/)
 - [Vue 3](https://vuejs.org/)
 - [Pinia](https://pinia.vuejs.org/)
 - [SQLAlchemy](https://www.sqlalchemy.org/)
 
-## 📄 授權
+## 📄 授权
 
-本專案為學習與開發用途
-
-## Donation
-
-文章都是我自己研究內化後原創，如果有幫助到您，也想鼓勵我的話，歡迎請我喝一杯咖啡 :laughing:
-
-綠界科技ECPAY ( 不需註冊會員 )
-
-![alt tag](https://payment.ecpay.com.tw/Upload/QRCode/201906/QRCode_672351b8-5ab3-42dd-9c7c-c24c3e6a10a0.png)
-
-[贊助者付款](http://bit.ly/2F7Jrha)
-
-歐付寶 ( 需註冊會員 )
-
-![alt tag](https://i.imgur.com/LRct9xa.png)
-
-[贊助者付款](https://payment.opay.tw/Broadcaster/Donate/9E47FDEF85ABE383A0F5FC6A218606F8)
-
-## 贊助名單
-
-[贊助名單](https://github.com/twtrubiks/Thank-you-for-donate)
+本项目采用 [Apache License 2.0](./LICENSE)。

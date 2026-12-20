@@ -1,6 +1,6 @@
-"""Pass 記錄清理測試
+"""Pass 记录清理测试
 
-驗證 purge_old_passes：刪除 7 天前的跳過記錄，保留期內的不受影響。
+验证 purge_old_passes：删除 7 天前的跳过记录，保留期内的不受影响。
 """
 
 import asyncio
@@ -44,10 +44,10 @@ def make_pass(from_user: User, to_user: User, days_ago: int) -> Pass:
 
 @pytest.mark.asyncio
 class TestPassCleanup:
-    """purge_old_passes：刪除保留期外的跳過記錄"""
+    """purge_old_passes：删除保留期外的跳过记录"""
 
     async def test_purges_only_old_passes(self, test_db: AsyncSession):
-        """超過保留期的記錄刪除，期限內的保留"""
+        """超过保留期的记录删除，期限内的保留"""
         alice = make_user("alice_pass@example.com")
         bob = make_user("bob_pass@example.com")
         carol = make_user("carol_pass@example.com")
@@ -68,7 +68,7 @@ class TestPassCleanup:
         assert remaining_ids == {recent_pass.id, today_pass.id}
 
     async def test_no_old_passes_is_noop(self, test_db: AsyncSession):
-        """無過期記錄時不動作"""
+        """无过期记录时不动作"""
         alice = make_user("alice_noop@example.com")
         bob = make_user("bob_noop@example.com")
         test_db.add_all([alice, bob])
@@ -80,11 +80,11 @@ class TestPassCleanup:
         assert await purge_old_passes(test_db) == 0
 
     async def test_empty_table_is_noop(self, test_db: AsyncSession):
-        """空表執行不報錯"""
+        """空表执行不报错"""
         assert await purge_old_passes(test_db) == 0
 
     async def test_retention_boundary(self, test_db: AsyncSession):
-        """剛超過保留期 1 分鐘的刪除，還差 1 分鐘的保留"""
+        """刚超过保留期 1 分钟的删除，还差 1 分钟的保留"""
         alice = make_user("alice_edge@example.com")
         bob = make_user("bob_edge@example.com")
         carol = make_user("carol_edge@example.com")
@@ -110,7 +110,7 @@ class TestPassCleanup:
         assert {row[0] for row in result.all()} == {kept.id}
 
     async def test_own_session_when_not_injected(self, test_db: AsyncSession, monkeypatch):
-        """未注入 session 時自建 session 並提交（正式環境背景任務走的路徑）"""
+        """未注入 session 时自建 session 并提交（正式环境背景任务走的路径）"""
         alice = make_user("alice_own@example.com")
         bob = make_user("bob_own@example.com")
         test_db.add_all([alice, bob])
@@ -129,7 +129,7 @@ class TestPassCleanup:
 
 
 class TestPassCleanupTask:
-    """背景任務：啟動／停止與每日迴圈"""
+    """背景任务：启动／停止与每日回圈"""
 
     async def test_start_is_idempotent_and_stop_cancels(self, monkeypatch):
         running = asyncio.Event()
@@ -142,9 +142,9 @@ class TestPassCleanupTask:
 
         await start_cleanup_task()
         task = pass_cleanup._cleanup_task
-        await start_cleanup_task()  # 已啟動時不重複建立
+        await start_cleanup_task()  # 已启动时不重复建立
         assert pass_cleanup._cleanup_task is task
-        await asyncio.wait_for(running.wait(), timeout=1)  # 任務沒啟動時直接失敗而非卡住
+        await asyncio.wait_for(running.wait(), timeout=1)  # 任务没启动时直接失败而非卡住
 
         await stop_cleanup_task()
 
@@ -156,14 +156,14 @@ class TestPassCleanupTask:
         assert pass_cleanup._cleanup_task is None
 
     async def test_periodic_loop_survives_errors_until_cancelled(self, monkeypatch):
-        """每輪先等待間隔再執行；單輪失敗不中止迴圈，取消時結束"""
+        """每轮先等待间隔再执行；单轮失败不中止回圈，取消时结束"""
         sleeps: list[int] = []
         runs = 0
         real_sleep = asyncio.sleep
 
         async def _sleep(seconds):
             sleeps.append(seconds)
-            await real_sleep(0)  # 讓出控制權，迴圈不結束時 wait_for 才能逾時
+            await real_sleep(0)  # 让出控制权，回圈不结束时 wait_for 才能逾时
             if len(sleeps) >= 3:
                 raise asyncio.CancelledError
 
@@ -171,7 +171,7 @@ class TestPassCleanupTask:
             nonlocal runs
             runs += 1
             if runs == 1:
-                raise RuntimeError("第一輪失敗")
+                raise RuntimeError("第一轮失败")
             return 0
 
         monkeypatch.setattr(pass_cleanup.asyncio, "sleep", _sleep)

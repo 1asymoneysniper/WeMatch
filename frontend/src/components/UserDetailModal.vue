@@ -5,16 +5,16 @@
       class="modal-overlay"
       role="dialog"
       aria-modal="true"
-      aria-label="用戶詳情"
+      aria-label="用户详情"
       @click="handleClose"
     >
       <div class="modal-container" @click.stop>
-        <!-- 關閉按鈕 -->
-        <button class="close-btn" aria-label="關閉" @click="handleClose">
+        <!-- 关闭按钮 -->
+        <button class="close-btn" aria-label="关闭" @click="handleClose">
           <span>×</span>
         </button>
 
-        <!-- 照片輪播區 -->
+        <!-- 照片轮播区 -->
         <div class="photo-carousel">
           <div
             v-if="photos.length > 0"
@@ -26,15 +26,15 @@
             </div>
           </div>
 
-          <!-- 無照片時的 placeholder -->
+          <!-- 无照片时的 placeholder -->
           <div v-else class="photo-placeholder">
             <span class="placeholder-text">{{ user.display_name?.[0] || '?' }}</span>
           </div>
 
-          <!-- 左右切換按鈕 -->
+          <!-- 左右切换按钮 -->
           <template v-if="photos.length > 1">
-            <button class="carousel-btn prev" aria-label="上一張" @click.stop="prevPhoto">‹</button>
-            <button class="carousel-btn next" aria-label="下一張" @click.stop="nextPhoto">›</button>
+            <button class="carousel-btn prev" aria-label="上一张" @click.stop="prevPhoto">‹</button>
+            <button class="carousel-btn next" aria-label="下一张" @click.stop="nextPhoto">›</button>
           </template>
 
           <!-- 指示器 -->
@@ -49,15 +49,15 @@
           </div>
         </div>
 
-        <!-- 用戶資訊 -->
+        <!-- 用户资讯 -->
         <div class="user-details">
-          <!-- 名字和年齡 -->
+          <!-- 名字和年龄 -->
           <div class="user-header">
             <h2 class="user-name">{{ user.display_name }}</h2>
             <span class="user-age">{{ user.age }}</span>
           </div>
 
-          <!-- 距離 -->
+          <!-- 距离 -->
           <p
             v-if="user.distance_km !== null && user.distance_km !== undefined"
             class="user-distance"
@@ -66,11 +66,11 @@
             {{ formatDistance(user.distance_km) }}
           </p>
 
-          <!-- 共同興趣（配對理由） -->
+          <!-- 共同兴趣（配对理由） -->
           <div v-if="commonInterests.length > 0" class="common-interests">
             <h3 class="section-title">
               <Icon name="heart" size="sm" decorative class="section-icon" />
-              你們都喜歡
+              你们都喜欢
             </h3>
             <div class="user-interests">
               <span
@@ -83,9 +83,9 @@
             </div>
           </div>
 
-          <!-- 其他興趣標籤（排除已列在共同興趣的） -->
+          <!-- 其他兴趣标签（排除已列在共同兴趣的） -->
           <div v-if="otherInterests.length > 0" class="other-interests">
-            <h3 v-if="commonInterests.length > 0" class="section-title">其他興趣</h3>
+            <h3 v-if="commonInterests.length > 0" class="section-title">其他兴趣</h3>
             <div class="user-interests">
               <span v-for="interest in otherInterests" :key="interest" class="interest-tag">
                 {{ interest }}
@@ -93,9 +93,9 @@
             </div>
           </div>
 
-          <!-- 自我介紹 -->
+          <!-- 自我介绍 -->
           <div v-if="user.bio" class="user-bio">
-            <h3 class="bio-title">關於我</h3>
+            <h3 class="bio-title">关于我</h3>
             <p class="bio-content">{{ user.bio }}</p>
           </div>
         </div>
@@ -122,24 +122,24 @@ const props = defineProps({
 
 const emit = defineEmits(['close'])
 
-// 照片輪播狀態
+// 照片轮播状态
 const currentPhotoIndex = ref(0)
 
-// 計算照片列表
+// 计算照片列表
 const photos = computed(() => {
   return Array.isArray(props.user?.photos) ? props.user.photos : []
 })
 
-// 共同興趣（配對理由），依候選人興趣順序
+// 共同兴趣（配对理由），依候选人兴趣顺序
 const commonInterests = computed(() => props.user?.common_interests || [])
 
-// 其餘興趣（排除已列在共同興趣的，避免重複顯示）
+// 其余兴趣（排除已列在共同兴趣的，避免重复显示）
 const otherInterests = computed(() => {
   const common = new Set(commonInterests.value)
   return (props.user?.interests || []).filter((i) => !common.has(i))
 })
 
-// 照片切換
+// 照片切换
 const prevPhoto = () => {
   if (currentPhotoIndex.value > 0) {
     currentPhotoIndex.value--
@@ -160,27 +160,27 @@ const goToPhoto = (index) => {
   currentPhotoIndex.value = index
 }
 
-// 關閉 Modal
+// 关闭 Modal
 const handleClose = () => {
   emit('close')
 }
 
-// ESC 鍵關閉
+// ESC 键关闭
 const handleKeydown = (event) => {
   if (event.key === 'Escape' && props.show) {
     handleClose()
   }
 }
 
-// 監聽 show 狀態
+// 监听 show 状态
 watch(
   () => props.show,
   (newVal) => {
     if (newVal) {
-      // 開啟時重置照片索引並添加鍵盤監聽
+      // 开启时重置照片索引并添加键盘监听
       currentPhotoIndex.value = 0
       window.addEventListener('keydown', handleKeydown)
-      // 防止背景滾動
+      // 防止背景滚动
       document.body.style.overflow = 'hidden'
     } else {
       window.removeEventListener('keydown', handleKeydown)
@@ -189,7 +189,7 @@ watch(
   }
 )
 
-// 組件卸載時清理
+// 组件卸载时清理
 onUnmounted(() => {
   window.removeEventListener('keydown', handleKeydown)
   document.body.style.overflow = ''
@@ -197,7 +197,7 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-/* Modal 覆蓋層 */
+/* Modal 覆盖层 */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -238,7 +238,7 @@ onUnmounted(() => {
   }
 }
 
-/* 關閉按鈕 */
+/* 关闭按钮 */
 .close-btn {
   position: absolute;
   top: 12px;
@@ -267,7 +267,7 @@ onUnmounted(() => {
   outline-offset: 2px;
 }
 
-/* 照片輪播區 */
+/* 照片轮播区 */
 .photo-carousel {
   position: relative;
   width: 100%;
@@ -294,7 +294,7 @@ onUnmounted(() => {
   object-fit: cover;
 }
 
-/* 無照片 placeholder */
+/* 无照片 placeholder */
 .photo-placeholder {
   width: 100%;
   height: 100%;
@@ -311,7 +311,7 @@ onUnmounted(() => {
   text-transform: uppercase;
 }
 
-/* 切換按鈕 */
+/* 切换按钮 */
 .carousel-btn {
   position: absolute;
   top: 50%;
@@ -377,14 +377,14 @@ onUnmounted(() => {
   background: rgba(255, 255, 255, 0.8);
 }
 
-/* 用戶資訊區 */
+/* 用户资讯区 */
 .user-details {
   padding: 24px;
   overflow-y: auto;
   flex: 1;
 }
 
-/* 名字和年齡 */
+/* 名字和年龄 */
 .user-header {
   display: flex;
   align-items: baseline;
@@ -405,7 +405,7 @@ onUnmounted(() => {
   color: var(--color-text-muted);
 }
 
-/* 距離 */
+/* 距离 */
 .user-distance {
   display: flex;
   align-items: center;
@@ -419,7 +419,7 @@ onUnmounted(() => {
   font-size: var(--font-size-sm);
 }
 
-/* 興趣標籤 */
+/* 兴趣标签 */
 .user-interests {
   display: flex;
   flex-wrap: wrap;
@@ -451,14 +451,14 @@ onUnmounted(() => {
   font-weight: 500;
 }
 
-/* 共同興趣：實色主色底 + 白字（對比 ≈ 4.9:1，符合 WCAG AA 小字） */
+/* 共同兴趣：实色主色底 + 白字（对比 ≈ 4.9:1，符合 WCAG AA 小字） */
 .interest-tag--common {
   background: var(--color-primary-600);
   color: #fff;
   font-weight: 600;
 }
 
-/* 自我介紹 */
+/* 自我介绍 */
 .user-bio {
   padding-top: 16px;
   border-top: 1px solid var(--color-border-light);
@@ -480,7 +480,7 @@ onUnmounted(() => {
   word-break: break-word;
 }
 
-/* Modal 過渡效果 */
+/* Modal 过渡效果 */
 .modal-enter-active,
 .modal-leave-active {
   transition: opacity 0.3s ease;
@@ -491,7 +491,7 @@ onUnmounted(() => {
   opacity: 0;
 }
 
-/* 響應式設計 */
+/* 响应式设计 */
 @media (max-width: 768px) {
   .modal-overlay {
     padding: 10px;

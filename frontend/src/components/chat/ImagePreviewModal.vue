@@ -9,18 +9,18 @@
       class="image-preview-container"
       role="dialog"
       aria-modal="true"
-      aria-label="圖片預覽"
+      aria-label="图片预览"
       @click="handleBackgroundClick"
     >
-      <!-- 關閉按鈕 -->
+      <!-- 关闭按钮 -->
       <n-button text class="close-button" @click="$emit('update:show', false)">
         <template #icon>
-          <Icon name="close-outline" size="lg" label="關閉" />
+          <Icon name="close-outline" size="lg" label="关闭" />
         </template>
       </n-button>
 
-      <!-- 圖片 -->
-      <img :src="imageUrl" alt="圖片預覽" class="preview-image" @click.stop />
+      <!-- 图片 -->
+      <img :src="imageUrl" alt="图片预览" class="preview-image" @click.stop />
     </div>
   </n-modal>
 </template>
@@ -43,14 +43,14 @@ const props = defineProps({
 
 const emit = defineEmits(['update:show'])
 
-// 點擊背景關閉
+// 点击背景关闭
 const handleBackgroundClick = (e) => {
   if (e.target.classList.contains('image-preview-container')) {
     emit('update:show', false)
   }
 }
 
-// 監聽 ESC 鍵關閉
+// 监听 ESC 键关闭
 const handleKeydown = (e) => {
   if (e.key === 'Escape' && props.show) {
     emit('update:show', false)

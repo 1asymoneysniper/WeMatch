@@ -1,31 +1,31 @@
 <template>
   <div class="blocked">
     <div class="container">
-      <h1 class="page-title">封鎖名單</h1>
+      <h1 class="page-title">封锁名单</h1>
 
-      <!-- 載入中 -->
+      <!-- 载入中 -->
       <div v-if="safetyStore.loading && !safetyStore.hasBlockedUsers" class="loading">
         <div class="spinner"></div>
-        <p>載入中...</p>
+        <p>载入中...</p>
       </div>
 
-      <!-- 錯誤訊息 -->
+      <!-- 错误讯息 -->
       <div v-else-if="safetyStore.error" class="error-message">
         <p><Icon name="close" size="sm" decorative /> {{ safetyStore.error }}</p>
-        <button class="btn-retry" @click="loadBlockedUsers">重試</button>
+        <button class="btn-retry" @click="loadBlockedUsers">重试</button>
       </div>
 
-      <!-- 空狀態 -->
+      <!-- 空状态 -->
       <div v-else-if="!safetyStore.hasBlockedUsers" class="empty-state">
         <div class="empty-icon"><Icon name="shield" size="xl" decorative /></div>
-        <h2>沒有封鎖任何用戶</h2>
-        <p>封鎖的用戶會出現在這裡</p>
+        <h2>没有封锁任何用户</h2>
+        <p>封锁的用户会出现在这里</p>
         <router-link to="/discovery" class="btn-discover">
           <span>返回探索</span>
         </router-link>
       </div>
 
-      <!-- 封鎖列表 -->
+      <!-- 封锁列表 -->
       <div v-else class="blocked-list">
         <div
           v-for="blockedUser in safetyStore.blockedUsers"
@@ -37,12 +37,12 @@
               <div class="blocked-icon"><Icon name="shield" size="md" decorative /></div>
               <div class="blocked-details">
                 <h3 class="blocked-email">{{ blockedUser.blocked_user_display_name }}</h3>
-                <p class="blocked-date">封鎖於 {{ formatDate(blockedUser.created_at) }}</p>
+                <p class="blocked-date">封锁于 {{ formatDate(blockedUser.created_at) }}</p>
               </div>
             </div>
 
             <div v-if="blockedUser.reason" class="blocked-reason">
-              <p class="reason-label">封鎖原因：</p>
+              <p class="reason-label">封锁原因：</p>
               <p class="reason-text">{{ blockedUser.reason }}</p>
             </div>
           </div>
@@ -53,14 +53,14 @@
               :disabled="isUnblocking"
               @click="showUnblockConfirm(blockedUser)"
             >
-              {{ isUnblocking === blockedUser.blocked_user_id ? '處理中...' : '解除封鎖' }}
+              {{ isUnblocking === blockedUser.blocked_user_id ? '处理中...' : '解除封锁' }}
             </button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 解除封鎖確認彈窗 -->
+    <!-- 解除封锁确认弹窗 -->
     <Transition name="modal">
       <div
         v-if="unblockTarget"
@@ -74,12 +74,12 @@
         <div class="modal-container" @click.stop>
           <div class="modal-content">
             <div class="modal-icon">❓</div>
-            <h2 id="unblock-dialog-title" class="modal-title">確定要解除封鎖？</h2>
-            <p class="modal-subtitle">解除封鎖後，此用戶可能會再次出現在您的探索頁面中。</p>
+            <h2 id="unblock-dialog-title" class="modal-title">确定要解除封锁？</h2>
+            <p class="modal-subtitle">解除封锁后，此用户可能会再次出现在您的探索页面中。</p>
             <div class="modal-actions">
               <button class="btn-cancel" @click="cancelUnblock">取消</button>
               <button class="btn-confirm" :disabled="!!isUnblocking" @click="confirmUnblock">
-                {{ isUnblocking ? '處理中...' : '確定解除' }}
+                {{ isUnblocking ? '处理中...' : '确定解除' }}
               </button>
             </div>
           </div>
@@ -101,7 +101,7 @@ const unblockTarget = ref(null)
 const isUnblocking = ref(null)
 
 /**
- * 格式化日期顯示
+ * 格式化日期显示
  */
 const formatDate = (dateString) => {
   const date = new Date(dateString)
@@ -115,32 +115,32 @@ const formatDate = (dateString) => {
 }
 
 /**
- * 載入封鎖列表
+ * 载入封锁列表
  */
 const loadBlockedUsers = async () => {
   try {
     await safetyStore.fetchBlockedUsers()
   } catch (error) {
-    logger.error('載入封鎖列表失敗:', error)
+    logger.error('载入封锁列表失败:', error)
   }
 }
 
 /**
- * 顯示解除封鎖確認彈窗
+ * 显示解除封锁确认弹窗
  */
 const showUnblockConfirm = (blockedUser) => {
   unblockTarget.value = blockedUser
 }
 
 /**
- * 取消解除封鎖操作
+ * 取消解除封锁操作
  */
 const cancelUnblock = () => {
   unblockTarget.value = null
 }
 
 /**
- * 確認解除封鎖
+ * 确认解除封锁
  */
 const confirmUnblock = async () => {
   if (!unblockTarget.value || isUnblocking.value) return
@@ -151,7 +151,7 @@ const confirmUnblock = async () => {
     await safetyStore.unblockUser(unblockTarget.value.blocked_user_id)
     unblockTarget.value = null
   } catch (error) {
-    logger.error('解除封鎖失敗:', error)
+    logger.error('解除封锁失败:', error)
   } finally {
     isUnblocking.value = null
   }
@@ -182,7 +182,7 @@ onMounted(() => {
   margin-bottom: 30px;
 }
 
-/* 載入中 */
+/* 载入中 */
 .loading {
   text-align: center;
   padding: 60px 20px;
@@ -207,7 +207,7 @@ onMounted(() => {
   }
 }
 
-/* 錯誤訊息 */
+/* 错误讯息 */
 .error-message {
   text-align: center;
   padding: 40px 20px;
@@ -236,7 +236,7 @@ onMounted(() => {
   transform: translateY(-2px);
 }
 
-/* 空狀態 */
+/* 空状态 */
 .empty-state {
   text-align: center;
   padding: 60px 20px;
@@ -277,14 +277,14 @@ onMounted(() => {
   box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
 }
 
-/* 封鎖列表 */
+/* 封锁列表 */
 .blocked-list {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-/* 封鎖卡片 */
+/* 封锁卡片 */
 .blocked-card {
   background: white;
   border-radius: var(--radius-lg);
@@ -377,7 +377,7 @@ onMounted(() => {
   cursor: not-allowed;
 }
 
-/* Modal 覆蓋層 */
+/* Modal 覆盖层 */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -413,7 +413,7 @@ onMounted(() => {
   }
 }
 
-/* Modal 內容 */
+/* Modal 内容 */
 .modal-content {
   padding: 40px 30px 30px;
   text-align: center;
@@ -477,7 +477,7 @@ onMounted(() => {
   cursor: not-allowed;
 }
 
-/* Modal 過渡效果 */
+/* Modal 过渡效果 */
 .modal-enter-active,
 .modal-leave-active {
   transition: opacity 0.3s ease;
@@ -488,7 +488,7 @@ onMounted(() => {
   opacity: 0;
 }
 
-/* 響應式設計 */
+/* 响应式设计 */
 @media (max-width: 768px) {
   .blocked-card {
     flex-direction: column;

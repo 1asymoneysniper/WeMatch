@@ -1,7 +1,7 @@
 <template>
   <div class="chat-page">
     <n-spin :show="chatStore.loading">
-      <!-- 聊天室頭部 -->
+      <!-- 聊天室头部 -->
       <div class="chat-header">
         <n-button text class="back-button" @click="goBack">
           <template #icon>
@@ -14,7 +14,7 @@
           class="chat-user-info clickable"
           role="button"
           tabindex="0"
-          :aria-label="`查看 ${currentConversation.other_user_name} 的詳情`"
+          :aria-label="`查看 ${currentConversation.other_user_name} 的详情`"
           @click="openUserDetail"
           @keydown.enter="openUserDetail"
         >
@@ -29,11 +29,11 @@
           />
           <div class="user-details">
             <div class="user-name">{{ currentConversation.other_user_name }}</div>
-            <div class="user-hint">點擊查看詳情</div>
+            <div class="user-hint">点击查看详情</div>
           </div>
         </div>
 
-        <!-- 更多選項按鈕 -->
+        <!-- 更多选项按钮 -->
         <n-dropdown
           v-if="currentConversation"
           :options="moreOptions"
@@ -42,26 +42,26 @@
         >
           <n-button text class="more-button">
             <template #icon>
-              <Icon name="ellipsis-vertical" size="md" label="更多選項" />
+              <Icon name="ellipsis-vertical" size="md" label="更多选项" />
             </template>
           </n-button>
         </n-dropdown>
       </div>
 
-      <!-- 訊息列表 -->
+      <!-- 讯息列表 -->
       <div ref="messageListRef" class="message-list" @scroll="handleScroll">
         <div v-if="!chatStore.currentMessages.length" class="empty-state">
-          <n-empty description="還沒有訊息，開始聊天吧！" />
+          <n-empty description="还没有讯息，开始聊天吧！" />
         </div>
 
         <div v-else class="messages-container">
-          <!-- 載入更多指示器 -->
+          <!-- 载入更多指示器 -->
           <div v-if="isLoadingMore" class="loading-more">
             <n-spin size="small" />
-            <span>載入中...</span>
+            <span>载入中...</span>
           </div>
           <div v-else-if="!hasMore && chatStore.currentMessages.length > 0" class="no-more">
-            <span>沒有更多訊息了</span>
+            <span>没有更多讯息了</span>
           </div>
 
           <MessageBubble
@@ -79,19 +79,19 @@
         </div>
       </div>
 
-      <!-- 打字指示器（固定在輸入框上方） -->
+      <!-- 打字指示器（固定在输入框上方） -->
       <div v-if="chatStore.isTyping" class="typing-indicator-fixed">
         <div class="typing-dots">
           <span></span>
           <span></span>
           <span></span>
         </div>
-        <span class="typing-text">{{ currentConversation?.other_user_name }} 正在輸入...</span>
+        <span class="typing-text">{{ currentConversation?.other_user_name }} 正在输入...</span>
       </div>
 
-      <!-- 輸入區域 -->
+      <!-- 输入区域 -->
       <div class="chat-input-area">
-        <!-- 圖片選擇器 -->
+        <!-- 图片选择器 -->
         <ChatImagePicker
           :match-id="matchId"
           :disabled="!wsStore.isConnected"
@@ -101,7 +101,7 @@
         <n-input
           v-model:value="messageInput"
           type="textarea"
-          placeholder="輸入訊息..."
+          placeholder="输入讯息..."
           :autosize="{
             minRows: 1,
             maxRows: 4
@@ -119,17 +119,17 @@
           <template #icon>
             <Icon name="send" size="sm" decorative />
           </template>
-          發送
+          发送
         </n-button>
       </div>
 
-      <!-- WebSocket 連接狀態提示（只在初始化完成後顯示，避免初始連接時閃現） -->
+      <!-- WebSocket 连接状态提示（只在初始化完成后显示，避免初始连接时闪现） -->
       <div v-if="!isInitializing && !wsStore.isConnected" class="connection-warning">
-        <n-alert type="warning" :show-icon="false"> 連接已斷開，正在重新連接... </n-alert>
+        <n-alert type="warning" :show-icon="false"> 连接已断开，正在重新连接... </n-alert>
       </div>
     </n-spin>
 
-    <!-- 舉報對話框 -->
+    <!-- 举报对话框 -->
     <ReportModal
       :show="showReportModal"
       :reported-user="reportedUserData"
@@ -137,10 +137,10 @@
       @reported="handleReported"
     />
 
-    <!-- 圖片預覽燈箱 -->
+    <!-- 图片预览灯箱 -->
     <ImagePreviewModal v-model:show="showImagePreview" :image-url="previewImageUrl" />
 
-    <!-- 用戶詳情彈窗 -->
+    <!-- 用户详情弹窗 -->
     <UserDetailModal :show="showUserDetail" :user="matchedUser || {}" @close="closeUserDetail" />
   </div>
 </template>
@@ -160,7 +160,7 @@ import {
   useMessage,
   useDialog
 } from 'naive-ui'
-// 保留 NIcon 和圖標導入用於 h() 渲染 dropdown 選項（n-dropdown API 要求）
+// 保留 NIcon 和图标导入用于 h() 渲染 dropdown 选项（n-dropdown API 要求）
 import { BanOutline, AlertCircleOutline } from '@vicons/ionicons5'
 import { useChatStore } from '@/stores/chat'
 import Icon from '@/components/ui/Icon.vue'
@@ -187,7 +187,7 @@ const discoveryStore = useDiscoveryStore()
 
 const matchId = computed(() => route.params.matchId)
 
-// 用戶詳情 Modal 狀態
+// 用户详情 Modal 状态
 const showUserDetail = ref(false)
 const matchedUser = ref(null)
 const messageInput = ref('')
@@ -195,22 +195,22 @@ const messageListRef = ref(null)
 const typingTimer = ref(null)
 const defaultAvatar = '/default-avatar.svg'
 
-// Cursor-based 分頁載入狀態
-const nextCursor = ref(null) // 下一頁的 cursor（最舊訊息 ID）
+// Cursor-based 分页载入状态
+const nextCursor = ref(null) // 下一页的 cursor（最旧讯息 ID）
 const hasMore = ref(true)
 const isLoadingMore = ref(false)
 
-// WebSocket 初始化狀態（避免初始化期間顯示斷線警告）
+// WebSocket 初始化状态（避免初始化期间显示断线警告）
 const isInitializing = ref(true)
 
-// WebSocket 錯誤處理器取消訂閱函數
+// WebSocket 错误处理器取消订阅函数
 let unsubscribeError = null
 
-// 圖片預覽燈箱
+// 图片预览灯箱
 const showImagePreview = ref(false)
 const previewImageUrl = ref('')
 
-// 舉報功能
+// 举报功能
 const showReportModal = ref(false)
 const reportedUserData = computed(() => {
   if (!currentConversation.value) return null
@@ -223,46 +223,46 @@ const reportedUserData = computed(() => {
 const currentConversation = computed(() => chatStore.currentConversation)
 const otherUserId = computed(() => currentConversation.value?.other_user_id)
 
-// 更多選項下拉選單
+// 更多选项下拉选单
 const moreOptions = computed(() => [
   {
-    label: '封鎖用戶',
+    label: '封锁用户',
     key: 'block',
     icon: () => h(NIcon, null, { default: () => h(BanOutline) })
   },
   {
-    label: '舉報用戶',
+    label: '举报用户',
     key: 'report',
     icon: () => h(NIcon, null, { default: () => h(AlertCircleOutline) })
   }
 ])
 
-// 返回上一頁
+// 返回上一页
 const goBack = () => {
   router.push('/messages')
 }
 
 /**
- * 開啟用戶詳情 Modal
- * 從 discoveryStore 獲取完整的 ProfileCard 資料
+ * 开启用户详情 Modal
+ * 从 discoveryStore 获取完整的 ProfileCard 资料
  */
 const openUserDetail = async () => {
   if (!currentConversation.value) return
 
   try {
-    // 確保已載入配對列表
+    // 确保已载入配对列表
     if (!discoveryStore.matches.length) {
       await discoveryStore.fetchMatches()
     }
 
-    // 從配對列表中找到對應的用戶資料
+    // 从配对列表中找到对应的用户资料
     const match = discoveryStore.matches.find((m) => m.match_id === matchId.value)
 
     if (match) {
       matchedUser.value = match.matched_user
       showUserDetail.value = true
     } else {
-      // 如果在配對列表中找不到，使用基本資訊
+      // 如果在配对列表中找不到，使用基本资讯
       matchedUser.value = {
         display_name: currentConversation.value.other_user_name,
         photos: currentConversation.value.other_user_avatar
@@ -272,41 +272,41 @@ const openUserDetail = async () => {
       showUserDetail.value = true
     }
   } catch (error) {
-    logger.error('無法載入用戶詳情:', error)
-    message.error('無法載入用戶詳情')
+    logger.error('无法载入用户详情:', error)
+    message.error('无法载入用户详情')
   }
 }
 
 /**
- * 關閉用戶詳情 Modal
+ * 关闭用户详情 Modal
  */
 const closeUserDetail = () => {
   showUserDetail.value = false
   matchedUser.value = null
 }
 
-// 刪除訊息
+// 删除讯息
 const handleDeleteMessage = (messageId) => {
   dialog.warning({
-    title: '刪除訊息',
-    content: '確定要刪除這則訊息嗎？此操作無法復原。',
-    positiveText: '刪除',
+    title: '删除讯息',
+    content: '确定要删除这则讯息吗？此操作无法复原。',
+    positiveText: '删除',
     negativeText: '取消',
     onPositiveClick: async () => {
       try {
         await chatStore.deleteMessage(messageId)
-        message.success('訊息已刪除')
+        message.success('讯息已删除')
       } catch (error) {
-        message.error(error.message || '刪除失敗')
+        message.error(error.message || '删除失败')
       }
     }
   })
 }
 
-// 處理更多選項動作
+// 处理更多选项动作
 const handleMoreAction = (key) => {
   if (!otherUserId.value) {
-    message.error('無法獲取用戶資訊')
+    message.error('无法获取用户资讯')
     return
   }
 
@@ -317,59 +317,59 @@ const handleMoreAction = (key) => {
   }
 }
 
-// 封鎖用戶
+// 封锁用户
 const handleBlockUser = () => {
   dialog.warning({
-    title: '封鎖用戶',
-    content: `確定要封鎖 ${currentConversation.value?.other_user_name} 嗎？封鎖後將無法看到對方的個人資料、無法配對，且對方無法向你發送訊息。`,
-    positiveText: '確定封鎖',
+    title: '封锁用户',
+    content: `确定要封锁 ${currentConversation.value?.other_user_name} 吗？封锁后将无法看到对方的个人资料、无法配对，且对方无法向你发送讯息。`,
+    positiveText: '确定封锁',
     negativeText: '取消',
     onPositiveClick: async () => {
       try {
-        await safetyStore.blockUser(otherUserId.value, '從聊天頁面封鎖')
-        message.success('已成功封鎖該用戶')
-        // 封鎖成功後返回訊息列表
+        await safetyStore.blockUser(otherUserId.value, '从聊天页面封锁')
+        message.success('已成功封锁该用户')
+        // 封锁成功后返回讯息列表
         router.push('/messages')
       } catch (error) {
-        message.error(error.message || '封鎖失敗')
+        message.error(error.message || '封锁失败')
       }
     }
   })
 }
 
-// 舉報用戶
+// 举报用户
 const handleReportUser = () => {
   if (!otherUserId.value) {
-    message.error('無法獲取用戶資訊')
+    message.error('无法获取用户资讯')
     return
   }
   showReportModal.value = true
 }
 
-// 舉報成功處理
+// 举报成功处理
 const handleReported = () => {
-  message.success('舉報已送出，感謝您的協助')
+  message.success('举报已送出，感谢您的协助')
   showReportModal.value = false
 }
 
-// 處理圖片預覽
+// 处理图片预览
 const handlePreviewImage = (imageUrl) => {
   previewImageUrl.value = imageUrl
   showImagePreview.value = true
 }
 
 /**
- * 處理 WebSocket 錯誤訊息（包含內容審核失敗提示）
+ * 处理 WebSocket 错误讯息（包含内容审核失败提示）
  */
 const handleWebSocketError = (data) => {
-  const errorMessage = data.message || '操作失敗'
+  const errorMessage = data.message || '操作失败'
 
-  // 檢查是否為內容審核相關錯誤
+  // 检查是否为内容审核相关错误
   if (
-    errorMessage.includes('不當內容') ||
-    errorMessage.includes('已被系統拒絕') ||
-    errorMessage.includes('內容違規') ||
-    errorMessage.includes('審核')
+    errorMessage.includes('不当内容') ||
+    errorMessage.includes('已被系统拒绝') ||
+    errorMessage.includes('内容违规') ||
+    errorMessage.includes('审核')
   ) {
     message.warning(errorMessage, { duration: 5000 })
     logger.warn('[Chat.vue] Content moderation error:', errorMessage)
@@ -379,17 +379,17 @@ const handleWebSocketError = (data) => {
   }
 }
 
-// 處理圖片發送完成
+// 处理图片发送完成
 const handleImageSent = () => {
-  // 滾動到底部
+  // 滚动到底部
   nextTick(() => {
     scrollToBottom()
   })
 }
 
-// 發送訊息
+// 发送讯息
 const handleSendMessage = async (event) => {
-  // 如果是 Shift + Enter，允許換行
+  // 如果是 Shift + Enter，允许换行
   if (event?.shiftKey) {
     return
   }
@@ -407,34 +407,34 @@ const handleSendMessage = async (event) => {
     // 停止打字指示器
     chatStore.sendTyping(matchId.value, false)
 
-    // 滾動到底部
+    // 滚动到底部
     await nextTick()
     scrollToBottom()
   } catch (error) {
-    message.error(error.message || '發送失敗')
+    message.error(error.message || '发送失败')
   }
 }
 
-// 處理打字事件
+// 处理打字事件
 const handleTyping = () => {
   logger.debug('[Chat.vue] User typing, matchId:', matchId.value)
 
-  // 發送正在打字的狀態
+  // 发送正在打字的状态
   chatStore.sendTyping(matchId.value, true)
 
-  // 清除之前的計時器
+  // 清除之前的计时器
   if (typingTimer.value) {
     clearTimeout(typingTimer.value)
   }
 
-  // 3 秒後自動停止打字狀態
+  // 3 秒后自动停止打字状态
   typingTimer.value = setTimeout(() => {
     logger.debug('[Chat.vue] Typing timeout, sending stop')
     chatStore.sendTyping(matchId.value, false)
   }, 3000)
 }
 
-// 滾動到底部
+// 滚动到底部
 const scrollToBottom = (smooth = true) => {
   if (messageListRef.value) {
     messageListRef.value.scrollTo({
@@ -444,7 +444,7 @@ const scrollToBottom = (smooth = true) => {
   }
 }
 
-// 載入更多歷史訊息 (Cursor-based pagination)
+// 载入更多历史讯息 (Cursor-based pagination)
 const loadMoreMessages = async () => {
   if (isLoadingMore.value || !hasMore.value || !nextCursor.value) {
     return
@@ -453,47 +453,47 @@ const loadMoreMessages = async () => {
   isLoadingMore.value = true
 
   try {
-    // 保存當前滾動高度
+    // 保存当前滚动高度
     const scrollHeightBefore = messageListRef.value?.scrollHeight || 0
     const scrollTopBefore = messageListRef.value?.scrollTop || 0
 
-    // 使用 cursor 載入更早的訊息
+    // 使用 cursor 载入更早的讯息
     const result = await chatStore.fetchChatHistory(matchId.value, nextCursor.value)
 
-    // 更新分頁狀態
+    // 更新分页状态
     hasMore.value = result.has_more
     nextCursor.value = result.next_cursor
 
-    // 等待 DOM 更新後恢復滾動位置
+    // 等待 DOM 更新后恢复滚动位置
     await nextTick()
 
-    // 恢復滾動位置（加上新載入內容的高度）
+    // 恢复滚动位置（加上新载入内容的高度）
     if (messageListRef.value) {
       const scrollHeightAfter = messageListRef.value.scrollHeight
       const heightDiff = scrollHeightAfter - scrollHeightBefore
       messageListRef.value.scrollTop = scrollTopBefore + heightDiff
     }
   } catch (error) {
-    logger.error('載入更多訊息失敗:', error)
-    message.error('載入更多訊息失敗')
+    logger.error('载入更多讯息失败:', error)
+    message.error('载入更多讯息失败')
   } finally {
     isLoadingMore.value = false
   }
 }
 
-// 處理滾動事件（實現滾動載入更多）
+// 处理滚动事件（实现滚动载入更多）
 const handleScroll = () => {
   if (messageListRef.value) {
     const { scrollTop } = messageListRef.value
 
-    // 如果滾動到頂部，載入更多歷史訊息
+    // 如果滚动到顶部，载入更多历史讯息
     if (scrollTop < 100 && !isLoadingMore.value && hasMore.value) {
       loadMoreMessages()
     }
   }
 }
 
-// 監聽訊息變化，自動滾動到底部
+// 监听讯息变化，自动滚动到底部
 watch(
   () => chatStore.currentMessages.length,
   async (newLength, oldLength) => {
@@ -505,58 +505,58 @@ watch(
 )
 
 onMounted(async () => {
-  // 重置分頁狀態
+  // 重置分页状态
   nextCursor.value = null
   hasMore.value = true
   isLoadingMore.value = false
 
-  // 註冊 WebSocket 錯誤處理器（用於內容審核失敗提示）
+  // 注册 WebSocket 错误处理器（用于内容审核失败提示）
   unsubscribeError = wsStore.onMessage('error', handleWebSocketError)
 
-  // 初始化 WebSocket 並等待連接成功
-  // 全域 WebSocket 已在 App.vue 中自動連接，這裡只需確認連接狀態
+  // 初始化 WebSocket 并等待连接成功
+  // 全域 WebSocket 已在 App.vue 中自动连接，这里只需确认连接状态
   if (!wsStore.isConnected) {
     try {
       await wsStore.connect()
       logger.debug('[Chat.vue] WebSocket connected successfully')
     } catch (error) {
       logger.error('[Chat.vue] Failed to connect WebSocket:', error)
-      message.error('WebSocket 連接失敗')
+      message.error('WebSocket 连接失败')
     }
   }
 
-  // 載入對話列表（如果還沒載入）
+  // 载入对话列表（如果还没载入）
   if (chatStore.conversations.length === 0) {
     await chatStore.fetchConversations()
   }
 
-  // 加入聊天室並取得 cursor 資訊
+  // 加入聊天室并取得 cursor 资讯
   const result = await chatStore.joinMatchRoom(matchId.value)
 
-  // 從 API 回應中取得分頁資訊
+  // 从 API 回应中取得分页资讯
   if (result) {
     hasMore.value = result.has_more ?? true
     nextCursor.value = result.next_cursor ?? null
   }
 
-  // 滾動到底部
+  // 滚动到底部
   await nextTick()
   scrollToBottom(false)
 
-  // 初始化完成，現在可以顯示斷線警告了
+  // 初始化完成，现在可以显示断线警告了
   isInitializing.value = false
 })
 
 onUnmounted(() => {
-  // 離開聊天室
+  // 离开聊天室
   chatStore.leaveMatchRoom()
 
-  // 清除打字計時器
+  // 清除打字计时器
   if (typingTimer.value) {
     clearTimeout(typingTimer.value)
   }
 
-  // 取消 WebSocket 錯誤處理器訂閱
+  // 取消 WebSocket 错误处理器订阅
   if (unsubscribeError) {
     unsubscribeError()
     unsubscribeError = null
@@ -572,13 +572,13 @@ onUnmounted(() => {
   background-color: var(--color-background-light);
 }
 
-/* 修復 n-spin 組件破壞 flex 佈局的問題 */
+/* 修复 n-spin 组件破坏 flex 布局的问题 */
 .chat-page :deep(.n-spin-container),
 .chat-page :deep(.n-spin-content) {
   display: flex;
   flex-direction: column;
   flex: 1;
-  min-height: 0; /* 關鍵：允許 flex 子元素縮小 */
+  min-height: 0; /* 关键：允许 flex 子元素缩小 */
   overflow: hidden;
 }
 
@@ -638,7 +638,7 @@ onUnmounted(() => {
   color: var(--color-text-primary);
 }
 
-/* 打字指示器（固定在輸入框上方） */
+/* 打字指示器（固定在输入框上方） */
 .typing-indicator-fixed {
   display: flex;
   align-items: center;
@@ -764,7 +764,7 @@ onUnmounted(() => {
   max-width: 400px;
 }
 
-/* 滾動條樣式 */
+/* 滚动条样式 */
 .message-list::-webkit-scrollbar {
   width: 6px;
 }

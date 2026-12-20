@@ -1,38 +1,38 @@
 <template>
   <div class="profile-page">
     <div class="container">
-      <!-- 返回主選單按鈕 -->
+      <!-- 返回主选单按钮 -->
       <router-link to="/" class="back-home-btn">
         <Icon name="home" size="sm" decorative />
-        <span class="btn-text">返回主選單</span>
+        <span class="btn-text">返回主选单</span>
       </router-link>
 
-      <!-- 載入中 -->
+      <!-- 载入中 -->
       <div v-if="profileStore.loading && !profileStore.profile" class="loading">
-        <HeartLoader text="載入個人檔案..." />
+        <HeartLoader text="载入个人档案..." />
       </div>
 
-      <!-- 尚未建立檔案 -->
+      <!-- 尚未建立档案 -->
       <div v-else-if="!profileStore.hasProfile && !isCreating" class="empty-state">
         <div class="card">
           <div class="welcome-animation">
             <span class="welcome-heart">💕</span>
           </div>
-          <h1>👋 歡迎！</h1>
-          <p class="subtitle">建立你的個人檔案，開始認識新朋友</p>
+          <h1>👋 欢迎！</h1>
+          <p class="subtitle">建立你的个人档案，开始认识新朋友</p>
           <AnimatedButton variant="primary" @click="startCreating">
-            <Icon name="flash" size="sm" decorative /> 建立個人檔案
+            <Icon name="flash" size="sm" decorative /> 建立个人档案
           </AnimatedButton>
         </div>
       </div>
 
-      <!-- 建立/編輯檔案表單 -->
+      <!-- 建立/编辑档案表单 -->
       <div v-else-if="isCreating || isEditing" class="profile-form">
         <div class="card">
-          <h2>{{ isCreating ? '建立個人檔案' : '編輯個人檔案' }}</h2>
+          <h2>{{ isCreating ? '建立个人档案' : '编辑个人档案' }}</h2>
 
-          <!-- 步驟指示器 -->
-          <div class="steps" role="list" aria-label="建立檔案步驟">
+          <!-- 步骤指示器 -->
+          <div class="steps" role="list" aria-label="建立档案步骤">
             <div
               class="step"
               role="listitem"
@@ -40,7 +40,7 @@
               :aria-current="currentStep === 1 ? 'step' : undefined"
             >
               <div class="step-number" aria-hidden="true">1</div>
-              <div class="step-label">基本資料</div>
+              <div class="step-label">基本资料</div>
             </div>
             <div
               class="step"
@@ -49,7 +49,7 @@
               :aria-current="currentStep === 2 ? 'step' : undefined"
             >
               <div class="step-number" aria-hidden="true">2</div>
-              <div class="step-label">上傳照片</div>
+              <div class="step-label">上传照片</div>
             </div>
             <div
               class="step"
@@ -58,52 +58,52 @@
               :aria-current="currentStep === 3 ? 'step' : undefined"
             >
               <div class="step-number" aria-hidden="true">3</div>
-              <div class="step-label">興趣標籤</div>
+              <div class="step-label">兴趣标签</div>
             </div>
           </div>
 
-          <!-- 步驟 1: 基本資料 -->
+          <!-- 步骤 1: 基本资料 -->
           <div v-show="currentStep === 1" class="step-content">
             <div class="form-group">
-              <label for="display_name">顯示名稱 *</label>
+              <label for="display_name">显示名称 *</label>
               <input
                 id="display_name"
                 v-model="formData.display_name"
                 type="text"
                 maxlength="100"
-                placeholder="輸入你的名字或暱稱"
+                placeholder="输入你的名字或昵称"
                 required
               />
             </div>
 
             <div class="form-group">
-              <label for="gender">性別 *</label>
+              <label for="gender">性别 *</label>
               <select id="gender" v-model="formData.gender" required>
-                <option value="">請選擇</option>
+                <option value="">请选择</option>
                 <option value="male">男性</option>
                 <option value="female">女性</option>
-                <option value="non_binary">非二元性別</option>
-                <option value="prefer_not_to_say">不願透露</option>
+                <option value="non_binary">非二元性别</option>
+                <option value="prefer_not_to_say">不愿透露</option>
               </select>
             </div>
 
             <div class="form-group">
-              <label for="bio">個人簡介 *</label>
+              <label for="bio">个人简介 *</label>
               <textarea
                 id="bio"
                 v-model="formData.bio"
                 maxlength="500"
                 rows="4"
-                placeholder="介紹一下自己吧..."
+                placeholder="介绍一下自己吧..."
                 required
               ></textarea>
               <small>{{ formData.bio?.length || 0 }} / 500</small>
             </div>
 
             <div class="form-group">
-              <label for="location_name">地點 *</label>
+              <label for="location_name">地点 *</label>
 
-              <!-- 自動定位按鈕 -->
+              <!-- 自动定位按钮 -->
               <div class="location-actions">
                 <button
                   type="button"
@@ -112,53 +112,53 @@
                   @click="getAutoLocation"
                 >
                   <span v-if="!gettingLocation"
-                    ><Icon name="location" size="sm" decorative /> 自動獲取我的位置</span
+                    ><Icon name="location" size="sm" decorative /> 自动获取我的位置</span
                   >
                   <span v-else><Icon name="sync" size="sm" decorative /> 定位中...</span>
                 </button>
-                <small class="hint">或手動選擇城市</small>
+                <small class="hint">或手动选择城市</small>
               </div>
 
-              <!-- 城市選擇下拉選單 -->
+              <!-- 城市选择下拉选单 -->
               <select id="location_name" v-model="formData.location_name" class="location-select">
-                <option value="">請選擇城市</option>
+                <option value="">请选择城市</option>
                 <optgroup label="北部">
                   <option value="台北市">台北市</option>
                   <option value="新北市">新北市</option>
                   <option value="基隆市">基隆市</option>
-                  <option value="桃園市">桃園市</option>
+                  <option value="桃园市">桃园市</option>
                   <option value="新竹市">新竹市</option>
-                  <option value="新竹縣">新竹縣</option>
+                  <option value="新竹县">新竹县</option>
                 </optgroup>
                 <optgroup label="中部">
-                  <option value="苗栗縣">苗栗縣</option>
+                  <option value="苗栗县">苗栗县</option>
                   <option value="台中市">台中市</option>
-                  <option value="彰化縣">彰化縣</option>
-                  <option value="南投縣">南投縣</option>
-                  <option value="雲林縣">雲林縣</option>
+                  <option value="彰化县">彰化县</option>
+                  <option value="南投县">南投县</option>
+                  <option value="云林县">云林县</option>
                 </optgroup>
                 <optgroup label="南部">
-                  <option value="嘉義市">嘉義市</option>
-                  <option value="嘉義縣">嘉義縣</option>
+                  <option value="嘉义市">嘉义市</option>
+                  <option value="嘉义县">嘉义县</option>
                   <option value="台南市">台南市</option>
                   <option value="高雄市">高雄市</option>
-                  <option value="屏東縣">屏東縣</option>
+                  <option value="屏东县">屏东县</option>
                 </optgroup>
-                <optgroup label="東部">
-                  <option value="宜蘭縣">宜蘭縣</option>
-                  <option value="花蓮縣">花蓮縣</option>
-                  <option value="台東縣">台東縣</option>
+                <optgroup label="东部">
+                  <option value="宜兰县">宜兰县</option>
+                  <option value="花莲县">花莲县</option>
+                  <option value="台东县">台东县</option>
                 </optgroup>
-                <optgroup label="離島">
-                  <option value="澎湖縣">澎湖縣</option>
-                  <option value="金門縣">金門縣</option>
-                  <option value="連江縣">連江縣（馬祖）</option>
+                <optgroup label="离岛">
+                  <option value="澎湖县">澎湖县</option>
+                  <option value="金门县">金门县</option>
+                  <option value="连江县">连江县（马祖）</option>
                 </optgroup>
               </select>
 
-              <!-- 顯示座標信息（GPS 定位成功時） -->
+              <!-- 显示座标信息（GPS 定位成功时） -->
               <small v-if="formData.gps_location" class="success-hint">
-                <Icon name="check-circle" size="sm" decorative /> GPS 定位成功（已模糊化保護隱私）
+                <Icon name="check-circle" size="sm" decorative /> GPS 定位成功（已模糊化保护隐私）
               </small>
             </div>
 
@@ -168,7 +168,7 @@
             </div>
           </div>
 
-          <!-- 步驟 2: 上傳照片 -->
+          <!-- 步骤 2: 上传照片 -->
           <div v-show="currentStep === 2" class="step-content">
             <PhotoUploader @photos-changed="fetchProfileData" />
 
@@ -178,7 +178,7 @@
             </div>
           </div>
 
-          <!-- 步驟 3: 興趣標籤 -->
+          <!-- 步骤 3: 兴趣标签 -->
           <div v-show="currentStep === 3" class="step-content">
             <InterestSelector v-model="selectedInterests" />
 
@@ -197,17 +197,17 @@
             </div>
           </div>
 
-          <!-- 錯誤訊息 -->
+          <!-- 错误讯息 -->
           <div v-if="profileStore.error" class="error-message">
             {{ profileStore.error }}
           </div>
         </div>
       </div>
 
-      <!-- 顯示檔案 -->
+      <!-- 显示档案 -->
       <div v-else class="profile-view">
         <div class="card">
-          <!-- 檔案頭部 -->
+          <!-- 档案头部 -->
           <div class="profile-header">
             <div class="profile-avatar">
               <img
@@ -222,7 +222,7 @@
             <div class="profile-info">
               <h1>{{ profileStore.profile.display_name }}</h1>
               <p v-if="profileStore.profile.age" class="profile-age">
-                {{ profileStore.profile.age }} 歲
+                {{ profileStore.profile.age }} 岁
               </p>
               <p v-if="profileStore.profile.location_name" class="profile-location">
                 <Icon name="location" size="sm" decorative />
@@ -230,17 +230,17 @@
               </p>
             </div>
             <AnimatedButton variant="primary" @click="startEditing">
-              <Icon name="edit" size="sm" decorative /> 編輯
+              <Icon name="edit" size="sm" decorative /> 编辑
             </AnimatedButton>
           </div>
 
-          <!-- 個人簡介 -->
+          <!-- 个人简介 -->
           <div class="profile-section">
-            <h3>關於我</h3>
+            <h3>关于我</h3>
             <p class="bio">{{ profileStore.profile.bio }}</p>
           </div>
 
-          <!-- 照片（駁回照片已下架，不在此顯示） -->
+          <!-- 照片（驳回照片已下架，不在此显示） -->
           <div
             v-if="profileStore.visiblePhotos.length > 0 || profileStore.rejectedPhotosCount > 0"
             class="profile-section"
@@ -249,10 +249,10 @@
             <div v-if="profileStore.visiblePhotos.length > 0" class="photo-grid">
               <div v-for="photo in profileStore.visiblePhotos" :key="photo.id" class="photo-item">
                 <img :src="photo.url" :alt="'Photo ' + photo.display_order" />
-                <div v-if="photo.is_profile_picture" class="photo-badge">主頭像</div>
-                <!-- 巡邏制：PENDING 照片已公開上架，角標僅提示審核進行中 -->
+                <div v-if="photo.is_profile_picture" class="photo-badge">主头像</div>
+                <!-- 巡逻制：PENDING 照片已公开上架，角标仅提示审核进行中 -->
                 <div v-if="photo.moderation_status === 'PENDING'" class="photo-pending-badge">
-                  審核中
+                  审核中
                 </div>
               </div>
             </div>
@@ -265,14 +265,14 @@
               <Icon name="warning" size="sm" decorative />
               <span>
                 有
-                {{ profileStore.rejectedPhotosCount }} 張照片未通過審核，前往編輯查看原因或提出申訴
+                {{ profileStore.rejectedPhotosCount }} 张照片未通过审核，前往编辑查看原因或提出申诉
               </span>
             </button>
           </div>
 
-          <!-- 興趣標籤 -->
+          <!-- 兴趣标签 -->
           <div v-if="profileStore.profileInterests.length > 0" class="profile-section">
-            <h3>興趣 ({{ profileStore.profileInterests.length }})</h3>
+            <h3>兴趣 ({{ profileStore.profileInterests.length }})</h3>
             <div class="interests-list">
               <span
                 v-for="interest in profileStore.profileInterests"
@@ -284,25 +284,25 @@
             </div>
           </div>
 
-          <!-- 配對偏好 -->
+          <!-- 配对偏好 -->
           <div class="profile-section">
-            <h3>配對偏好</h3>
+            <h3>配对偏好</h3>
             <div class="preferences">
               <div class="pref-item">
-                <span class="pref-label">年齡範圍:</span>
+                <span class="pref-label">年龄范围:</span>
                 <span class="pref-value">
                   {{ profileStore.profile.min_age_preference }}-{{
                     profileStore.profile.max_age_preference
                   }}
-                  歲
+                  岁
                 </span>
               </div>
               <div class="pref-item">
-                <span class="pref-label">距離:</span>
-                <span class="pref-value">{{ profileStore.profile.max_distance_km }} 公里內</span>
+                <span class="pref-label">距离:</span>
+                <span class="pref-value">{{ profileStore.profile.max_distance_km }} 公里内</span>
               </div>
               <div class="pref-item">
-                <span class="pref-label">性別偏好:</span>
+                <span class="pref-label">性别偏好:</span>
                 <span class="pref-value">{{
                   getGenderPreferenceText(profileStore.profile.gender_preference)
                 }}</span>
@@ -310,7 +310,7 @@
             </div>
           </div>
 
-          <!-- 檔案狀態 -->
+          <!-- 档案状态 -->
           <div class="profile-section">
             <div class="status-badges">
               <span
@@ -324,7 +324,7 @@
                   decorative
                 />
                 <Icon v-else name="warning" size="sm" decorative />
-                {{ profileStore.isProfileComplete ? '檔案完整' : '檔案不完整' }}
+                {{ profileStore.isProfileComplete ? '档案完整' : '档案不完整' }}
               </span>
               <span
                 class="badge"
@@ -332,7 +332,7 @@
               >
                 <Icon v-if="profileStore.profile.is_visible" name="eye" size="sm" decorative />
                 <Icon v-else name="lock" size="sm" decorative />
-                {{ profileStore.profile.is_visible ? '公開' : '隱藏' }}
+                {{ profileStore.profile.is_visible ? '公开' : '隐藏' }}
               </span>
             </div>
           </div>
@@ -362,22 +362,22 @@ const userStore = useUserStore()
 const message = useMessage()
 const dialog = useDialog()
 
-// 表單狀態
+// 表单状态
 const isCreating = ref(false)
 const isEditing = ref(false)
 const currentStep = ref(1)
 const gettingLocation = ref(false)
 
-// 表單資料
+// 表单资料
 const formData = ref({
   display_name: '',
   gender: '',
   bio: '',
   location_name: '',
-  gps_location: null // 存儲 GPS 定位結果 { latitude, longitude }
+  gps_location: null // 存储 GPS 定位结果 { latitude, longitude }
 })
 
-// 原始表單資料（用於髒狀態檢測）
+// 原始表单资料（用于脏状态检测）
 const originalFormData = ref({
   display_name: '',
   gender: '',
@@ -386,19 +386,19 @@ const originalFormData = ref({
   gps_location: null
 })
 
-// 選擇的興趣標籤
+// 选择的兴趣标签
 const selectedInterests = ref([])
 
-// 表單髒狀態追蹤（僅在編輯模式下啟用）
+// 表单脏状态追踪（仅在编辑模式下启用）
 const isFormActive = computed(() => isCreating.value || isEditing.value)
 const { isDirty, setClean } = useFormDirty(formData, originalFormData, {
-  confirmMessage: '您的個人檔案有未儲存的變更，確定要離開嗎？',
-  // 只有在編輯/建立模式下才啟用確認
+  confirmMessage: '您的个人档案有未储存的变更，确定要离开吗？',
+  // 只有在编辑/建立模式下才启用确认
   confirmOnLeave: true
 })
 
 /**
- * 開始建立檔案
+ * 开始建立档案
  */
 const startCreating = () => {
   isCreating.value = true
@@ -407,12 +407,12 @@ const startCreating = () => {
 }
 
 /**
- * 開始編輯檔案
+ * 开始编辑档案
  */
 const startEditing = () => {
   isEditing.value = true
   currentStep.value = 1
-  // 填充現有資料
+  // 填充现有资料
   const existingData = {
     display_name: profileStore.profile.display_name,
     gender: profileStore.profile.gender,
@@ -421,13 +421,13 @@ const startEditing = () => {
     gps_location: null
   }
   formData.value = { ...existingData }
-  // 儲存原始資料用於髒狀態檢測
+  // 储存原始资料用于脏状态检测
   originalFormData.value = { ...existingData }
   selectedInterests.value = profileStore.profileInterests.map((i) => i.id)
 }
 
 /**
- * 從檢視模式直接前往照片編輯步驟（處理未通過審核的照片）
+ * 从检视模式直接前往照片编辑步骤（处理未通过审核的照片）
  */
 const goToPhotoStep = () => {
   startEditing()
@@ -435,7 +435,7 @@ const goToPhotoStep = () => {
 }
 
 /**
- * 取消編輯
+ * 取消编辑
  */
 const cancelEdit = () => {
   isCreating.value = false
@@ -445,7 +445,7 @@ const cancelEdit = () => {
 }
 
 /**
- * 重置表單資料
+ * 重置表单资料
  */
 const resetFormData = () => {
   formData.value = {
@@ -461,34 +461,34 @@ const resetFormData = () => {
  * 下一步
  */
 const nextStep = async () => {
-  // 驗證步驟 1
+  // 验证步骤 1
   if (currentStep.value === 1) {
     if (!formData.value.display_name || !formData.value.gender || !formData.value.bio) {
-      message.warning('請填寫所有必填欄位')
+      message.warning('请填写所有必填栏位')
       return
     }
-    // 如果是建立模式，先儲存基本資料
+    // 如果是建立模式，先储存基本资料
     if (isCreating.value) {
       await saveBasicInfo()
-      // 如果建立失敗，不繼續下一步
+      // 如果建立失败，不继续下一步
       if (!profileStore.profile) {
         return
       }
-      // 建立成功後直接進入下一步
+      // 建立成功后直接进入下一步
       currentStep.value++
       return
     }
   }
 
-  // 驗證步驟 2（可選提示）
+  // 验证步骤 2（可选提示）
   if (currentStep.value === 2) {
     if (profileStore.profilePhotos.length === 0) {
-      // 使用 Promise 包裝 dialog 調用
+      // 使用 Promise 包装 dialog 调用
       return new Promise((resolve) => {
         dialog.warning({
           title: '提醒',
-          content: '建議至少上傳 1 張照片以提高配對成功率，確定要跳過嗎？',
-          positiveText: '繼續',
+          content: '建议至少上传 1 张照片以提高配对成功率，确定要跳过吗？',
+          positiveText: '继续',
           negativeText: '返回',
           onPositiveClick: () => {
             currentStep.value++
@@ -499,31 +499,31 @@ const nextStep = async () => {
     }
   }
 
-  // 驗證步驟 3
+  // 验证步骤 3
   if (currentStep.value === 3) {
     if (selectedInterests.value.length < 3 || selectedInterests.value.length > 10) {
-      message.warning('請選擇 3-10 個興趣標籤')
+      message.warning('请选择 3-10 个兴趣标签')
       return
     }
   }
 
-  // 只有在步驟 2 沒有返回 Promise 時才前進到下一步
+  // 只有在步骤 2 没有返回 Promise 时才前进到下一步
   if (currentStep.value !== 2 || profileStore.profilePhotos.length > 0) {
     currentStep.value++
   }
 }
 
 /**
- * 位置模糊化（保護隱私）
- * 添加 500m-1km 隨機偏移，避免洩漏精確位置
+ * 位置模糊化（保护隐私）
+ * 添加 500m-1km 随机偏移，避免泄漏精确位置
  */
 const fuzzyLocation = (latitude, longitude) => {
-  // 添加 0.005 度隨機偏移（約 500m-1km）
+  // 添加 0.005 度随机偏移（约 500m-1km）
   const offset = 0.005
   const randomLat = latitude + (Math.random() - 0.5) * offset
   const randomLng = longitude + (Math.random() - 0.5) * offset
 
-  // 保留 4 位小數（約 10m 精度）
+  // 保留 4 位小数（约 10m 精度）
   return {
     latitude: Math.round(randomLat * 10000) / 10000,
     longitude: Math.round(randomLng * 10000) / 10000
@@ -531,11 +531,11 @@ const fuzzyLocation = (latitude, longitude) => {
 }
 
 /**
- * 自動獲取用戶位置（使用瀏覽器 Geolocation API）
+ * 自动获取用户位置（使用浏览器 Geolocation API）
  */
 const getAutoLocation = async () => {
   if (!navigator.geolocation) {
-    message.warning('您的瀏覽器不支援定位功能，請手動選擇城市')
+    message.warning('您的浏览器不支援定位功能，请手动选择城市')
     return
   }
 
@@ -545,39 +545,39 @@ const getAutoLocation = async () => {
     const position = await new Promise((resolve, reject) => {
       navigator.geolocation.getCurrentPosition(resolve, reject, {
         enableHighAccuracy: true, // 高精度定位
-        timeout: 10000, // 10 秒超時
+        timeout: 10000, // 10 秒超时
         maximumAge: 0 // 不使用快取位置
       })
     })
 
     const { latitude, longitude } = position.coords
 
-    // 位置模糊化保護隱私
+    // 位置模糊化保护隐私
     const fuzzyCoords = fuzzyLocation(latitude, longitude)
 
-    // 存儲 GPS 座標
+    // 存储 GPS 座标
     formData.value.gps_location = fuzzyCoords
 
-    // 反向地理編碼（簡化版：根據座標判斷大概城市）
+    // 反向地理编码（简化版：根据座标判断大概城市）
     const cityName = getCityFromCoords(latitude, longitude)
     if (cityName) {
       formData.value.location_name = cityName
     }
 
-    message.success('✅ 定位成功！已自動獲取您的位置')
+    message.success('✅ 定位成功！已自动获取您的位置')
     logger.log('GPS location obtained:', fuzzyCoords)
   } catch (error) {
-    logger.error('定位失敗:', error)
+    logger.error('定位失败:', error)
 
-    // 根據錯誤類型顯示不同訊息
+    // 根据错误类型显示不同讯息
     if (error.code === 1) {
-      message.warning('您拒絕了定位權限，請手動選擇城市')
+      message.warning('您拒绝了定位权限，请手动选择城市')
     } else if (error.code === 2) {
-      message.error('無法獲取位置，請檢查 GPS 或網路連接')
+      message.error('无法获取位置，请检查 GPS 或网路连接')
     } else if (error.code === 3) {
-      message.warning('定位超時，請手動選擇城市')
+      message.warning('定位超时，请手动选择城市')
     } else {
-      message.warning('定位失敗，請手動選擇城市')
+      message.warning('定位失败，请手动选择城市')
     }
   } finally {
     gettingLocation.value = false
@@ -585,15 +585,15 @@ const getAutoLocation = async () => {
 }
 
 /**
- * 根據座標判斷城市（簡化版反向地理編碼）
+ * 根据座标判断城市（简化版反向地理编码）
  */
 const getCityFromCoords = (lat, lng) => {
-  // 台灣主要城市的大概範圍（簡化判斷）
+  // 台湾主要城市的大概范围（简化判断）
   const cityRanges = [
     { name: '台北市', lat: [24.95, 25.25], lng: [121.45, 121.65] },
     { name: '新北市', lat: [24.8, 25.3], lng: [121.3, 122.0] },
     { name: '基隆市', lat: [25.08, 25.18], lng: [121.68, 121.8] },
-    { name: '桃園市', lat: [24.8, 25.1], lng: [120.9, 121.5] },
+    { name: '桃园市', lat: [24.8, 25.1], lng: [120.9, 121.5] },
     { name: '新竹市', lat: [24.75, 24.85], lng: [120.9, 121.0] },
     { name: '台中市', lat: [24.0, 24.3], lng: [120.5, 120.9] },
     { name: '台南市', lat: [22.9, 23.1], lng: [120.1, 120.35] },
@@ -606,68 +606,68 @@ const getCityFromCoords = (lat, lng) => {
     }
   }
 
-  return '台灣' // 預設值
+  return '台湾' // 预设值
 }
 
 /**
- * 將地點名稱轉換為經緯度（擴展版）
+ * 将地点名称转换为经纬度（扩展版）
  */
 const geocodeLocation = (locationName) => {
-  // 輸入驗證
+  // 输入验证
   if (!locationName || typeof locationName !== 'string') {
-    logger.warn('地點名稱無效')
+    logger.warn('地点名称无效')
     return null
   }
 
-  // 長度限制
+  // 长度限制
   if (locationName.length > 50) {
-    logger.warn('地點名稱過長')
+    logger.warn('地点名称过长')
     return null
   }
 
-  // 只允許中文、英文、數字和常見符號
+  // 只允许中文、英文、数字和常见符号
   const validPattern = /^[\u4e00-\u9fa5a-zA-Z0-9\s-]+$/
   if (!validPattern.test(locationName)) {
-    logger.warn('地點名稱包含無效字符')
+    logger.warn('地点名称包含无效字符')
     return null
   }
 
-  // 台灣所有縣市的經緯度（城市中心點座標）
+  // 台湾所有县市的经纬度（城市中心点座标）
   const cityCoordinates = {
     // 北部
     台北市: { latitude: 25.033, longitude: 121.5654 },
     新北市: { latitude: 25.012, longitude: 121.4659 },
     基隆市: { latitude: 25.1276, longitude: 121.7392 },
-    桃園市: { latitude: 24.9936, longitude: 121.301 },
+    桃园市: { latitude: 24.9936, longitude: 121.301 },
     新竹市: { latitude: 24.8138, longitude: 120.9675 },
-    新竹縣: { latitude: 24.8387, longitude: 121.0177 },
+    新竹县: { latitude: 24.8387, longitude: 121.0177 },
     // 中部
-    苗栗縣: { latitude: 24.5602, longitude: 120.8214 },
+    苗栗县: { latitude: 24.5602, longitude: 120.8214 },
     台中市: { latitude: 24.1477, longitude: 120.6736 },
-    彰化縣: { latitude: 24.0518, longitude: 120.5161 },
-    南投縣: { latitude: 23.9609, longitude: 120.9719 },
-    雲林縣: { latitude: 23.7092, longitude: 120.4313 },
+    彰化县: { latitude: 24.0518, longitude: 120.5161 },
+    南投县: { latitude: 23.9609, longitude: 120.9719 },
+    云林县: { latitude: 23.7092, longitude: 120.4313 },
     // 南部
-    嘉義市: { latitude: 23.48, longitude: 120.4491 },
-    嘉義縣: { latitude: 23.4518, longitude: 120.2554 },
+    嘉义市: { latitude: 23.48, longitude: 120.4491 },
+    嘉义县: { latitude: 23.4518, longitude: 120.2554 },
     台南市: { latitude: 22.9997, longitude: 120.227 },
     高雄市: { latitude: 22.6273, longitude: 120.3014 },
-    屏東縣: { latitude: 22.5519, longitude: 120.5487 },
-    // 東部
-    宜蘭縣: { latitude: 24.7021, longitude: 121.7378 },
-    花蓮縣: { latitude: 23.9871, longitude: 121.6015 },
-    台東縣: { latitude: 22.7583, longitude: 121.1444 },
-    // 離島
-    澎湖縣: { latitude: 23.5712, longitude: 119.5793 },
-    金門縣: { latitude: 24.4324, longitude: 118.317 },
-    連江縣: { latitude: 26.1605, longitude: 119.9515 } // 馬祖
+    屏东县: { latitude: 22.5519, longitude: 120.5487 },
+    // 东部
+    宜兰县: { latitude: 24.7021, longitude: 121.7378 },
+    花莲县: { latitude: 23.9871, longitude: 121.6015 },
+    台东县: { latitude: 22.7583, longitude: 121.1444 },
+    // 离岛
+    澎湖县: { latitude: 23.5712, longitude: 119.5793 },
+    金门县: { latitude: 24.4324, longitude: 118.317 },
+    连江县: { latitude: 26.1605, longitude: 119.9515 } // 马祖
   }
 
-  // 直接匹配完整地點名稱
+  // 直接匹配完整地点名称
   const coords = cityCoordinates[locationName]
 
   if (!coords) {
-    logger.warn(`未找到城市座標: ${locationName}`)
+    logger.warn(`未找到城市座标: ${locationName}`)
     return null
   }
 
@@ -675,22 +675,22 @@ const geocodeLocation = (locationName) => {
 }
 
 /**
- * 將 formData 中的位置欄位（gps_location / location_name）
- * 轉換為 API 所需的 location 物件，並清理臨時欄位。
- * @returns 處理後的 profileData，若地點無法識別則回傳 null
+ * 将 formData 中的位置栏位（gps_location / location_name）
+ * 转换为 API 所需的 location 物件，并清理临时栏位。
+ * @returns 处理后的 profileData，若地点无法识别则回传 null
  */
 const resolveLocationData = (profileData) => {
-  // 優先使用 GPS 定位座標（更精確）
+  // 优先使用 GPS 定位座标（更精确）
   if (profileData.gps_location) {
     profileData.location = {
       latitude: profileData.gps_location.latitude,
       longitude: profileData.gps_location.longitude,
-      location_name: profileData.location_name || '台灣'
+      location_name: profileData.location_name || '台湾'
     }
     delete profileData.gps_location
     delete profileData.location_name
   }
-  // 降級：使用城市中心座標
+  // 降级：使用城市中心座标
   else if (profileData.location_name) {
     const coords = geocodeLocation(profileData.location_name)
     if (!coords) {
@@ -707,46 +707,46 @@ const resolveLocationData = (profileData) => {
 }
 
 /**
- * 儲存基本資料
+ * 储存基本资料
  */
 const saveBasicInfo = async () => {
   try {
     const profileData = resolveLocationData({ ...formData.value })
     if (!profileData) {
-      message.error('無法識別該地點，請選擇有效的城市')
+      message.error('无法识别该地点，请选择有效的城市')
       return
     }
 
     await profileStore.createProfile(profileData)
-    // 只有成功後才切換狀態
+    // 只有成功后才切换状态
     isCreating.value = false
     isEditing.value = true
-    setClean() // 標記表單為乾淨狀態
-    message.success('個人檔案創建成功')
+    setClean() // 标记表单为干净状态
+    message.success('个人档案创建成功')
   } catch (error) {
-    logger.error('建立個人檔案失敗:', error)
-    message.error('創建失敗，請檢查網絡連接')
-    // 不改變狀態，讓用戶可以重試
+    logger.error('建立个人档案失败:', error)
+    message.error('创建失败，请检查网络连接')
+    // 不改变状态，让用户可以重试
   }
 }
 
 /**
- * 提交完整檔案
+ * 提交完整档案
  */
 const submitProfile = async () => {
   try {
-    // 更新基本資料（如果有修改）
+    // 更新基本资料（如果有修改）
     if (isEditing.value) {
       const profileData = resolveLocationData({ ...formData.value })
       if (!profileData) {
-        message.error('無法識別該地點，請選擇有效的城市')
+        message.error('无法识别该地点，请选择有效的城市')
         return
       }
 
       await profileStore.updateProfile(profileData)
     }
 
-    // 更新興趣標籤
+    // 更新兴趣标签
     if (selectedInterests.value.length >= 3 && selectedInterests.value.length <= 10) {
       await profileStore.updateInterests(selectedInterests.value)
     }
@@ -755,28 +755,28 @@ const submitProfile = async () => {
     isCreating.value = false
     isEditing.value = false
     currentStep.value = 1
-    setClean() // 標記表單為乾淨狀態
+    setClean() // 标记表单为干净状态
 
-    // 重新載入檔案
+    // 重新载入档案
     await fetchProfileData()
   } catch (error) {
-    logger.error('儲存檔案失敗:', error)
+    logger.error('储存档案失败:', error)
   }
 }
 
 /**
- * 取得檔案資料
+ * 取得档案资料
  */
 const fetchProfileData = async () => {
   try {
     await profileStore.fetchProfile()
   } catch (error) {
-    logger.error('取得檔案失敗:', error)
+    logger.error('取得档案失败:', error)
   }
 }
 
 /**
- * 取得性別偏好文字
+ * 取得性别偏好文字
  */
 const getGenderPreferenceText = (preference) => {
   const map = {
@@ -785,21 +785,21 @@ const getGenderPreferenceText = (preference) => {
     both: '不限',
     all: '所有人'
   }
-  return map[preference] || '未設定'
+  return map[preference] || '未设定'
 }
 
 // 初始化
 onMounted(async () => {
-  // 檢查登入狀態
+  // 检查登入状态
   if (!userStore.isAuthenticated) {
     router.push('/login')
     return
   }
 
-  // 取得檔案
+  // 取得档案
   await fetchProfileData()
 
-  // 取得興趣標籤
+  // 取得兴趣标签
   await profileStore.fetchInterestTags()
 })
 </script>
@@ -816,7 +816,7 @@ onMounted(async () => {
   margin: 0 auto;
 }
 
-/* 返回主選單按鈕 */
+/* 返回主选单按钮 */
 .back-home-btn {
   display: inline-flex;
   align-items: center;
@@ -854,7 +854,7 @@ onMounted(async () => {
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
 }
 
-/* 載入中 */
+/* 载入中 */
 .loading {
   display: flex;
   justify-content: center;
@@ -862,7 +862,7 @@ onMounted(async () => {
   padding: 100px 20px;
 }
 
-/* 空狀態 */
+/* 空状态 */
 .empty-state {
   text-align: center;
   animation: fadeIn 0.6s ease;
@@ -922,7 +922,7 @@ onMounted(async () => {
   font-weight: 500;
 }
 
-/* 步驟指示器 */
+/* 步骤指示器 */
 .steps {
   display: flex;
   justify-content: space-between;
@@ -991,7 +991,7 @@ onMounted(async () => {
   color: var(--color-primary-500);
 }
 
-/* 表單 */
+/* 表单 */
 .form-group {
   margin-bottom: 1.75rem;
 }
@@ -1056,7 +1056,7 @@ onMounted(async () => {
   display: block;
 }
 
-/* 位置相關樣式 */
+/* 位置相关样式 */
 .location-actions {
   display: flex;
   flex-direction: column;
@@ -1117,7 +1117,7 @@ onMounted(async () => {
   color: var(--color-primary-500);
 }
 
-/* 按鈕 */
+/* 按钮 */
 .button-group {
   display: flex;
   gap: 1rem;
@@ -1149,7 +1149,7 @@ onMounted(async () => {
   }
 }
 
-/* 檔案顯示 */
+/* 档案显示 */
 .profile-header {
   display: flex;
   align-items: center;
@@ -1237,7 +1237,7 @@ onMounted(async () => {
   font-weight: 400;
 }
 
-/* 照片網格 */
+/* 照片网格 */
 .photo-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
@@ -1295,7 +1295,7 @@ onMounted(async () => {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
-/* 未通過審核提示 */
+/* 未通过审核提示 */
 .rejected-notice {
   display: flex;
   align-items: center;
@@ -1319,7 +1319,7 @@ onMounted(async () => {
   transform: translateY(-1px);
 }
 
-/* 興趣標籤 */
+/* 兴趣标签 */
 .interests-list {
   display: flex;
   flex-wrap: wrap;
@@ -1342,7 +1342,7 @@ onMounted(async () => {
   background: linear-gradient(135deg, rgba(225, 29, 72, 0.15), rgba(225, 29, 72, 0.15));
 }
 
-/* 偏好設定 */
+/* 偏好设定 */
 .preferences {
   display: flex;
   flex-direction: column;
@@ -1376,7 +1376,7 @@ onMounted(async () => {
   font-size: 0.95rem;
 }
 
-/* 狀態標籤 */
+/* 状态标签 */
 .status-badges {
   display: flex;
   gap: 1rem;
@@ -1413,7 +1413,7 @@ onMounted(async () => {
   border: 2px solid rgba(0, 0, 0, 0.1);
 }
 
-/* 響應式 */
+/* 响应式 */
 @media (max-width: 768px) {
   .card {
     padding: 1.5rem;

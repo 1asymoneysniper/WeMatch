@@ -1,16 +1,16 @@
 <template>
   <div class="my-reports-page">
     <div class="container">
-      <!-- 返回按鈕 -->
+      <!-- 返回按钮 -->
       <router-link to="/settings" class="back-btn">
         <span class="btn-icon">←</span>
-        <span class="btn-text">返回設定</span>
+        <span class="btn-text">返回设定</span>
       </router-link>
 
-      <h1 class="page-title">我的記錄</h1>
+      <h1 class="page-title">我的记录</h1>
 
-      <!-- Tab 切換 -->
-      <div class="tabs" role="tablist" aria-label="記錄類型">
+      <!-- Tab 切换 -->
+      <div class="tabs" role="tablist" aria-label="记录类型">
         <button
           id="tab-reports"
           class="tab-btn"
@@ -20,7 +20,7 @@
           aria-controls="panel-reports"
           @click="activeTab = 'reports'"
         >
-          舉報記錄
+          举报记录
         </button>
         <button
           id="tab-appeals"
@@ -31,34 +31,34 @@
           aria-controls="panel-appeals"
           @click="activeTab = 'appeals'"
         >
-          照片申訴
+          照片申诉
         </button>
       </div>
 
-      <!-- 載入中 -->
+      <!-- 载入中 -->
       <div v-if="safetyStore.loading" class="loading-state">
         <div class="spinner"></div>
-        <p>載入中...</p>
+        <p>载入中...</p>
       </div>
 
-      <!-- 舉報記錄 Tab -->
+      <!-- 举报记录 Tab -->
       <div
         v-else-if="activeTab === 'reports'"
         id="panel-reports"
         role="tabpanel"
         aria-labelledby="tab-reports"
       >
-        <!-- 空狀態 -->
+        <!-- 空状态 -->
         <div v-if="safetyStore.myReports.length === 0" class="empty-state">
           <div class="empty-icon">📋</div>
-          <h2>暫無舉報記錄</h2>
-          <p>您尚未提交任何舉報</p>
+          <h2>暂无举报记录</h2>
+          <p>您尚未提交任何举报</p>
         </div>
 
-        <!-- 舉報列表 -->
+        <!-- 举报列表 -->
         <div v-else class="reports-list">
           <div v-for="report in safetyStore.myReports" :key="report.id" class="report-item">
-            <!-- 舉報頭部 -->
+            <!-- 举报头部 -->
             <div class="report-header">
               <span class="report-type" :class="getTypeClass(report.report_type)">
                 {{ getTypeText(report.report_type) }}
@@ -68,12 +68,12 @@
               </span>
             </div>
 
-            <!-- 舉報內容 -->
+            <!-- 举报内容 -->
             <div class="report-content">
               <p class="report-reason">{{ report.reason }}</p>
             </div>
 
-            <!-- 舉報時間 -->
+            <!-- 举报时间 -->
             <div class="report-footer">
               <span class="report-time">{{ formatTime(report.created_at) }}</span>
             </div>
@@ -81,24 +81,24 @@
         </div>
       </div>
 
-      <!-- 照片申訴 Tab -->
+      <!-- 照片申诉 Tab -->
       <div
         v-else-if="activeTab === 'appeals'"
         id="panel-appeals"
         role="tabpanel"
         aria-labelledby="tab-appeals"
       >
-        <!-- 空狀態 -->
+        <!-- 空状态 -->
         <div v-if="safetyStore.myAppeals.length === 0" class="empty-state">
           <div class="empty-icon">📷</div>
-          <h2>暫無申訴記錄</h2>
-          <p>您尚未提交任何照片申訴</p>
+          <h2>暂无申诉记录</h2>
+          <p>您尚未提交任何照片申诉</p>
         </div>
 
-        <!-- 申訴列表 -->
+        <!-- 申诉列表 -->
         <div v-else class="reports-list">
           <div v-for="appeal in safetyStore.myAppeals" :key="appeal.id" class="report-item">
-            <!-- 申訴頭部 -->
+            <!-- 申诉头部 -->
             <div class="report-header">
               <span class="report-type type-photo">
                 {{ getAppealTypeText(appeal.appeal_type) }}
@@ -108,23 +108,23 @@
               </span>
             </div>
 
-            <!-- 申訴內容 -->
+            <!-- 申诉内容 -->
             <div class="report-content">
-              <p class="appeal-label">申訴理由：</p>
+              <p class="appeal-label">申诉理由：</p>
               <p class="report-reason">{{ appeal.reason }}</p>
             </div>
 
-            <!-- 管理員回覆 -->
+            <!-- 管理员回覆 -->
             <div v-if="appeal.admin_response" class="admin-response">
-              <p class="response-label">管理員回覆：</p>
+              <p class="response-label">管理员回覆：</p>
               <p class="response-content">{{ appeal.admin_response }}</p>
             </div>
 
-            <!-- 申訴時間 -->
+            <!-- 申诉时间 -->
             <div class="report-footer">
               <span class="report-time">{{ formatTime(appeal.created_at) }}</span>
               <span v-if="appeal.reviewed_at" class="reviewed-time">
-                審核於 {{ formatTime(appeal.reviewed_at) }}
+                审核于 {{ formatTime(appeal.reviewed_at) }}
               </span>
             </div>
           </div>
@@ -141,76 +141,76 @@ import { logger } from '@/utils/logger'
 
 const safetyStore = useSafetyStore()
 
-// Tab 狀態
+// Tab 状态
 const activeTab = ref('reports')
 
 /**
- * 舉報類型文字
+ * 举报类型文字
  */
 const getTypeText = (type) => {
   const types = {
-    INAPPROPRIATE: '不當內容',
-    HARASSMENT: '騷擾行為',
-    FAKE: '假帳號',
-    SCAM: '詐騙',
+    INAPPROPRIATE: '不当内容',
+    HARASSMENT: '骚扰行为',
+    FAKE: '假帐号',
+    SCAM: '诈骗',
     OTHER: '其他'
   }
   return types[type] || type
 }
 
 /**
- * 狀態文字
+ * 状态文字
  */
 const getStatusText = (status) => {
   const statuses = {
-    PENDING: '處理中',
-    UNDER_REVIEW: '審核中',
-    RESOLVED: '已處理',
-    DISMISSED: '已駁回'
+    PENDING: '处理中',
+    UNDER_REVIEW: '审核中',
+    RESOLVED: '已处理',
+    DISMISSED: '已驳回'
   }
   return statuses[status] || status
 }
 
 /**
- * 申訴類型文字
+ * 申诉类型文字
  */
 const getAppealTypeText = (type) => {
   const types = {
-    PHOTO: '照片申訴',
-    MESSAGE: '訊息申訴',
-    PROFILE: '個人檔案申訴'
+    PHOTO: '照片申诉',
+    MESSAGE: '讯息申诉',
+    PROFILE: '个人档案申诉'
   }
   return types[type] || type
 }
 
 /**
- * 申訴狀態文字
+ * 申诉状态文字
  */
 const getAppealStatusText = (status) => {
   const statuses = {
-    PENDING: '處理中',
-    APPROVED: '已通過',
-    REJECTED: '已駁回'
+    PENDING: '处理中',
+    APPROVED: '已通过',
+    REJECTED: '已驳回'
   }
   return statuses[status] || status
 }
 
 /**
- * 類型樣式
+ * 类型样式
  */
 const getTypeClass = (type) => {
   return `type-${(type || 'other').toLowerCase()}`
 }
 
 /**
- * 狀態樣式
+ * 状态样式
  */
 const getStatusClass = (status) => {
   return `status-${(status || 'pending').toLowerCase()}`
 }
 
 /**
- * 申訴狀態樣式
+ * 申诉状态样式
  */
 const getAppealStatusClass = (status) => {
   const classMap = {
@@ -222,7 +222,7 @@ const getAppealStatusClass = (status) => {
 }
 
 /**
- * 格式化時間
+ * 格式化时间
  */
 const formatTime = (timestamp) => {
   if (!timestamp) return ''
@@ -237,7 +237,7 @@ const formatTime = (timestamp) => {
 }
 
 /**
- * 載入資料
+ * 载入资料
  */
 const loadData = async () => {
   try {
@@ -251,7 +251,7 @@ const loadData = async () => {
   }
 }
 
-// 監聽 Tab 切換
+// 监听 Tab 切换
 watch(activeTab, () => {
   loadData()
 })
@@ -274,7 +274,7 @@ onMounted(() => {
   margin: 0 auto;
 }
 
-/* 返回按鈕 */
+/* 返回按钮 */
 .back-btn {
   display: inline-flex;
   align-items: center;
@@ -309,7 +309,7 @@ onMounted(() => {
   margin-bottom: 20px;
 }
 
-/* Tab 切換 */
+/* Tab 切换 */
 .tabs {
   display: flex;
   gap: 12px;
@@ -340,7 +340,7 @@ onMounted(() => {
   box-shadow: 0 4px 15px rgba(199, 58, 58, 0.4);
 }
 
-/* 載入狀態 */
+/* 载入状态 */
 .loading-state {
   text-align: center;
   padding: 60px 20px;
@@ -365,7 +365,7 @@ onMounted(() => {
   }
 }
 
-/* 空狀態 */
+/* 空状态 */
 .empty-state {
   text-align: center;
   padding: 60px 20px;
@@ -391,7 +391,7 @@ onMounted(() => {
   margin: 0;
 }
 
-/* 舉報列表 */
+/* 举报列表 */
 .reports-list {
   display: flex;
   flex-direction: column;
@@ -405,7 +405,7 @@ onMounted(() => {
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 }
 
-/* 舉報頭部 */
+/* 举报头部 */
 .report-header {
   display: flex;
   justify-content: space-between;
@@ -475,7 +475,7 @@ onMounted(() => {
   color: var(--color-text-light);
 }
 
-/* 舉報內容 */
+/* 举报内容 */
 .report-content {
   margin-bottom: 12px;
 }
@@ -487,7 +487,7 @@ onMounted(() => {
   line-height: 1.5;
 }
 
-/* 申訴標籤 */
+/* 申诉标签 */
 .appeal-label,
 .response-label {
   font-size: var(--font-size-sm);
@@ -496,7 +496,7 @@ onMounted(() => {
   font-weight: 600;
 }
 
-/* 管理員回覆 */
+/* 管理员回覆 */
 .admin-response {
   background: var(--color-background-light);
   border-radius: var(--radius-md);
@@ -512,7 +512,7 @@ onMounted(() => {
   line-height: 1.5;
 }
 
-/* 舉報時間 */
+/* 举报时间 */
 .report-footer {
   border-top: 1px solid var(--color-border-light);
   padding-top: 12px;
@@ -529,7 +529,7 @@ onMounted(() => {
   color: var(--color-text-muted);
 }
 
-/* 響應式設計 */
+/* 响应式设计 */
 @media (max-width: 768px) {
   .report-item {
     padding: 16px;

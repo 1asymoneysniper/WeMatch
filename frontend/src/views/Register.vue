@@ -8,8 +8,8 @@
             <Icon name="heart" size="lg" decorative class="heart-icon heart-small" />
           </div>
         </div>
-        <h1>加入 MergeMeet</h1>
-        <p>開始你的交友之旅</p>
+        <h1>加入 WeMatch</h1>
+        <p>开始你的交友之旅</p>
       </div>
 
       <form class="auth-form" @submit.prevent="handleRegister">
@@ -23,12 +23,12 @@
           :required="true"
         />
 
-        <!-- 密碼 -->
+        <!-- 密码 -->
         <div class="password-group">
           <FloatingInput
             id="password"
             v-model="formData.password"
-            label="密碼"
+            label="密码"
             type="password"
             :disabled="isLoading"
             :required="true"
@@ -37,14 +37,14 @@
           <div class="password-strength">
             <div class="strength-bar" :class="passwordStrengthClass"></div>
           </div>
-          <small class="hint">必須包含大小寫字母和數字，至少 8 個字元</small>
+          <small class="hint">必须包含大小写字母和数字，至少 8 个字元</small>
         </div>
 
-        <!-- 確認密碼 -->
+        <!-- 确认密码 -->
         <FloatingInput
           id="confirmPassword"
           v-model="formData.confirmPassword"
-          label="確認密碼"
+          label="确认密码"
           type="password"
           :disabled="isLoading"
           :required="true"
@@ -64,36 +64,36 @@
             :disabled="isLoading"
             :max="maxDate"
           />
-          <small class="hint">必須年滿 18 歲</small>
+          <small class="hint">必须年满 18 岁</small>
         </div>
 
-        <!-- 錯誤訊息 -->
+        <!-- 错误讯息 -->
         <div v-if="error" class="error-message">
           <Icon name="warning" size="sm" decorative />
           <span>{{ error }}</span>
         </div>
 
-        <!-- 送出按鈕 -->
+        <!-- 送出按钮 -->
         <AnimatedButton
           type="submit"
           variant="secondary"
           :disabled="!isFormValid"
           :loading="isLoading"
         >
-          <span v-if="!isLoading"><Icon name="rocket" size="sm" decorative /> 註冊</span>
+          <span v-if="!isLoading"><Icon name="rocket" size="sm" decorative /> 注册</span>
         </AnimatedButton>
       </form>
 
       <!-- 前往登入 -->
       <div class="auth-footer">
         <p>
-          已有帳號？
+          已有帐号？
           <router-link to="/login" class="login-link">立即登入 →</router-link>
         </p>
       </div>
     </div>
 
-    <!-- 裝飾性背景元素 -->
+    <!-- 装饰性背景元素 -->
     <div class="bg-decoration">
       <div class="circle circle-1"></div>
       <div class="circle circle-2"></div>
@@ -113,7 +113,7 @@ import Icon from '@/components/ui/Icon.vue'
 const router = useRouter()
 const userStore = useUserStore()
 
-// 表單資料
+// 表单资料
 const formData = ref({
   email: '',
   password: '',
@@ -121,20 +121,20 @@ const formData = ref({
   date_of_birth: ''
 })
 
-// 錯誤訊息
+// 错误讯息
 const error = ref('')
 
-// 載入狀態
+// 载入状态
 const isLoading = computed(() => userStore.isLoading)
 
-// 計算 18 年前的日期（用於日期選擇器的最大值）
+// 计算 18 年前的日期（用于日期选择器的最大值）
 const maxDate = computed(() => {
   const date = new Date()
   date.setFullYear(date.getFullYear() - 18)
   return date.toISOString().split('T')[0]
 })
 
-// 密碼強度計算
+// 密码强度计算
 const passwordStrength = computed(() => {
   const password = formData.value.password
   if (!password) return 0
@@ -156,16 +156,16 @@ const passwordStrengthClass = computed(() => {
   return 'strong'
 })
 
-// 密碼不匹配錯誤
+// 密码不匹配错误
 const passwordMismatchError = computed(() => {
   if (!formData.value.confirmPassword) return ''
   if (formData.value.password !== formData.value.confirmPassword) {
-    return '密碼不一致'
+    return '密码不一致'
   }
   return ''
 })
 
-// 表單驗證
+// 表单验证
 const isFormValid = computed(() => {
   return (
     formData.value.email &&
@@ -177,29 +177,29 @@ const isFormValid = computed(() => {
 })
 
 /**
- * 處理註冊
+ * 处理注册
  */
 const handleRegister = async () => {
   error.value = ''
 
-  // 驗證密碼一致
+  // 验证密码一致
   if (formData.value.password !== formData.value.confirmPassword) {
-    error.value = '密碼不一致'
+    error.value = '密码不一致'
     return
   }
 
-  // 驗證密碼強度
+  // 验证密码强度
   const password = formData.value.password
   if (!/[A-Z]/.test(password)) {
-    error.value = '密碼必須包含至少一個大寫字母'
+    error.value = '密码必须包含至少一个大写字母'
     return
   }
   if (!/[a-z]/.test(password)) {
-    error.value = '密碼必須包含至少一個小寫字母'
+    error.value = '密码必须包含至少一个小写字母'
     return
   }
   if (!/\d/.test(password)) {
-    error.value = '密碼必須包含至少一個數字'
+    error.value = '密码必须包含至少一个数字'
     return
   }
 
@@ -211,10 +211,10 @@ const handleRegister = async () => {
   })
 
   if (success) {
-    // 註冊成功，導向 Email 驗證頁面
+    // 注册成功，导向 Email 验证页面
     router.push('/verify-email')
   } else {
-    // 顯示錯誤訊息
+    // 显示错误讯息
     error.value = userStore.error
   }
 }
@@ -232,7 +232,7 @@ const handleRegister = async () => {
   overflow: hidden;
 }
 
-/* 裝飾性背景動畫 */
+/* 装饰性背景动画 */
 .bg-decoration {
   position: absolute;
   top: 0;
@@ -523,7 +523,7 @@ const handleRegister = async () => {
   gap: var(--space-2);
 }
 
-/* 自定義滾動條 */
+/* 自定义滚动条 */
 .auth-card::-webkit-scrollbar {
   width: 6px;
 }
@@ -537,7 +537,7 @@ const handleRegister = async () => {
   border-radius: 3px;
 }
 
-/* 響應式設計 */
+/* 响应式设计 */
 @media (max-width: 480px) {
   .auth-card {
     padding: 32px 24px;
@@ -553,5 +553,5 @@ const handleRegister = async () => {
   }
 }
 
-/* prefers-reduced-motion 由 tokens.css 全域處理 */
+/* prefers-reduced-motion 由 tokens.css 全域处理 */
 </style>

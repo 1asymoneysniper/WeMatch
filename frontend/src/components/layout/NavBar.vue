@@ -1,23 +1,23 @@
 <!--
   NavBar.vue
-  全域導航欄 - 頁面頂部 Header
+  全域导航栏 - 页面顶部 Header
 
   功能：
-  - 顯示應用 Logo/標題
-  - 整合 NotificationBell 通知鈴鐺組件
-  - 提供導航連結
+  - 显示应用 Logo/标题
+  - 整合 NotificationBell 通知铃铛组件
+  - 提供导航连结
 -->
 <template>
   <header v-if="userStore.isAuthenticated" class="navbar">
     <div class="navbar-content">
-      <!-- 左側：Logo/標題 -->
+      <!-- 左侧：Logo/标题 -->
       <div class="navbar-left">
         <router-link to="/" class="logo-link">
-          <span class="logo-text">MergeMeet</span>
+          <span class="logo-text">WeMatch</span>
         </router-link>
       </div>
 
-      <!-- 中間：導航連結 -->
+      <!-- 中间：导航连结 -->
       <nav class="navbar-center">
         <router-link to="/discovery" class="nav-link" active-class="active">
           <Icon name="search" size="sm" decorative />
@@ -25,24 +25,24 @@
         </router-link>
         <router-link to="/likes-you" class="nav-link" active-class="active">
           <Icon name="heart-half" size="sm" decorative />
-          <span class="nav-text">喜歡你</span>
+          <span class="nav-text">喜欢你</span>
         </router-link>
         <router-link to="/matches" class="nav-link" active-class="active">
           <Icon name="heart" size="sm" decorative />
-          <span class="nav-text">配對</span>
+          <span class="nav-text">配对</span>
         </router-link>
         <router-link to="/messages" class="nav-link" active-class="active">
           <Icon name="chat" size="sm" decorative />
-          <span class="nav-text">訊息</span>
+          <span class="nav-text">讯息</span>
         </router-link>
       </nav>
 
-      <!-- 右側：通知鈴鐺 + 用戶選單 -->
+      <!-- 右侧：通知铃铛 + 用户选单 -->
       <div class="navbar-right">
-        <!-- 通知鈴鐺 -->
+        <!-- 通知铃铛 -->
         <NotificationBell />
 
-        <!-- 用戶選單 -->
+        <!-- 用户选单 -->
         <n-dropdown :options="userMenuOptions" @select="handleUserMenuSelect">
           <n-button text class="user-menu-btn">
             <n-avatar v-if="userAvatar" :src="userAvatar" :size="32" round object-fit="cover" />
@@ -71,7 +71,7 @@ const userStore = useUserStore()
 const profileStore = useProfileStore()
 
 /**
- * 用戶頭像（優先用正方形縮圖節省流量，無縮圖時退回原圖）
+ * 用户头像（优先用正方形缩图节省流量，无缩图时退回原图）
  */
 const userAvatar = computed(() => {
   const profile = profileStore.profile
@@ -83,7 +83,7 @@ const userAvatar = computed(() => {
 })
 
 /**
- * 用戶名稱首字母（無頭像時顯示）
+ * 用户名称首字母（无头像时显示）
  */
 const userInitial = computed(() => {
   const name = profileStore.profile?.display_name || userStore.user?.email || ''
@@ -91,37 +91,37 @@ const userInitial = computed(() => {
 })
 
 /**
- * 渲染圖示
+ * 渲染图示
  */
 const renderIcon = (icon) => {
   return () => h(NIcon, null, { default: () => h(icon) })
 }
 
 /**
- * 用戶選單選項（根據用戶角色動態生成）
+ * 用户选单选项（根据用户角色动态生成）
  */
 const userMenuOptions = computed(() => {
   const options = [
     {
-      label: '個人檔案',
+      label: '个人档案',
       key: 'profile',
       icon: renderIcon(PersonOutline)
     },
     {
-      label: '設定',
+      label: '设定',
       key: 'settings',
       icon: renderIcon(SettingsOutline)
     }
   ]
 
-  // 管理員用戶顯示管理後台入口
+  // 管理员用户显示管理后台入口
   if (userStore.isAdmin) {
     options.push({
       type: 'divider',
       key: 'd1'
     })
     options.push({
-      label: '管理後台',
+      label: '管理后台',
       key: 'admin',
       icon: renderIcon(ShieldOutline)
     })
@@ -141,7 +141,7 @@ const userMenuOptions = computed(() => {
 })
 
 /**
- * 處理用戶選單選擇
+ * 处理用户选单选择
  */
 const handleUserMenuSelect = (key) => {
   switch (key) {
@@ -185,7 +185,7 @@ const handleUserMenuSelect = (key) => {
   padding: 0 16px;
 }
 
-/* 左側 */
+/* 左侧 */
 .navbar-left {
   flex: 0 0 auto;
 }
@@ -203,7 +203,7 @@ const handleUserMenuSelect = (key) => {
   background-clip: text;
 }
 
-/* 中間導航 */
+/* 中间导航 */
 .navbar-center {
   display: flex;
   gap: 8px;
@@ -242,7 +242,7 @@ const handleUserMenuSelect = (key) => {
   font-weight: var(--font-weight-medium);
 }
 
-/* 右側 */
+/* 右侧 */
 .navbar-right {
   display: flex;
   align-items: center;
@@ -263,7 +263,7 @@ const handleUserMenuSelect = (key) => {
   background-color: var(--color-background-light);
 }
 
-/* 響應式 */
+/* 响应式 */
 @media (max-width: 768px) {
   .nav-text {
     display: none;
@@ -280,7 +280,7 @@ const handleUserMenuSelect = (key) => {
   }
 }
 
-/* 極小螢幕 */
+/* 极小荧幕 */
 @media (max-width: 360px) {
   .navbar-content {
     padding: 0 var(--space-2);

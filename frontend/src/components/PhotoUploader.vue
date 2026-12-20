@@ -1,9 +1,9 @@
 <template>
   <div class="photo-uploader">
     <h3>照片 ({{ profileStore.profilePhotos.length }}/6)</h3>
-    <p class="hint">上傳最多 6 張照片，拖拽可調整順序，點擊⭐設為主頭像</p>
+    <p class="hint">上传最多 6 张照片，拖拽可调整顺序，点击⭐设为主头像</p>
 
-    <!-- 照片網格 -->
+    <!-- 照片网格 -->
     <draggable
       v-model="localPhotos"
       item-key="id"
@@ -23,35 +23,35 @@
             'photo-rejected': photo.moderation_status === 'REJECTED'
           }"
         >
-          <!-- 駁回照片的實體檔案已下架，不載入避免破圖（卡片底色 + 遮罩仍完整呈現狀態） -->
+          <!-- 驳回照片的实体档案已下架，不载入避免破图（卡片底色 + 遮罩仍完整呈现状态） -->
           <img
             v-if="photo.moderation_status !== 'REJECTED'"
             :src="photo.url"
             :alt="'Photo ' + photo.display_order"
           />
-          <!-- 駁回卡片的操作集中在 rejected-mask（設主頭像後端會拒絕，拖拽也已停用） -->
+          <!-- 驳回卡片的操作集中在 rejected-mask（设主头像后端会拒绝，拖拽也已停用） -->
           <div v-if="photo.moderation_status !== 'REJECTED'" class="photo-overlay">
             <button
               class="btn-delete"
-              title="刪除"
-              aria-label="刪除此照片"
+              title="删除"
+              aria-label="删除此照片"
               @click="handleDelete(photo.id)"
             >
               <Icon name="trash" size="sm" decorative />
             </button>
-            <!-- 審核中的照片不提供手動設主頭像（後端允許，但 UI 引導用戶等審核通過） -->
+            <!-- 审核中的照片不提供手动设主头像（后端允许，但 UI 引导用户等审核通过） -->
             <button
               v-if="!photo.is_profile_picture && photo.moderation_status !== 'PENDING'"
               class="btn-set-primary"
-              title="設為主頭像"
-              aria-label="將此照片設為主頭像"
+              title="设为主头像"
+              aria-label="将此照片设为主头像"
               @click="handleSetPrimary(photo.id)"
             >
               <Icon name="star" size="sm" decorative />
             </button>
-            <div v-if="photo.is_profile_picture" class="photo-badge">主頭像</div>
+            <div v-if="photo.is_profile_picture" class="photo-badge">主头像</div>
           </div>
-          <!-- 審核狀態標籤（REJECTED 已有整面遮罩呈現狀態與原因，不重複顯示角標） -->
+          <!-- 审核状态标签（REJECTED 已有整面遮罩呈现状态与原因，不重复显示角标） -->
           <div
             v-if="photo.moderation_status && photo.moderation_status !== 'REJECTED'"
             class="moderation-badge"
@@ -59,22 +59,22 @@
           >
             {{ getModerationStatusText(photo.moderation_status) }}
           </div>
-          <!-- 待審核遮罩 -->
+          <!-- 待审核遮罩 -->
           <div v-if="photo.moderation_status === 'PENDING'" class="pending-mask">
-            <span>⏳ 審核中</span>
+            <span>⏳ 审核中</span>
           </div>
-          <!-- 被拒絕提示 -->
+          <!-- 被拒绝提示 -->
           <div v-if="photo.moderation_status === 'REJECTED'" class="rejected-mask">
-            <span>❌ 未通過</span>
+            <span>❌ 未通过</span>
             <small v-if="photo.rejection_reason">{{ photo.rejection_reason }}</small>
             <div class="rejected-actions">
-              <button class="appeal-btn" @click.stop="openAppealModal(photo)">提出申訴</button>
+              <button class="appeal-btn" @click.stop="openAppealModal(photo)">提出申诉</button>
               <button
                 class="rejected-delete-btn"
-                aria-label="刪除此照片"
+                aria-label="删除此照片"
                 @click.stop="handleDelete(photo.id)"
               >
-                刪除照片
+                删除照片
               </button>
             </div>
           </div>
@@ -84,31 +84,31 @@
       </template>
     </draggable>
 
-    <!-- 上傳按鈕（獨立於 draggable 外部） -->
+    <!-- 上传按钮（独立于 draggable 外部） -->
     <div v-if="localPhotos.length < 6" class="upload-section">
       <div class="photo-card upload-card" @click="triggerFileInput">
         <div class="upload-icon">
           <span v-if="!uploading">📷</span>
           <div v-else class="spinner-small"></div>
         </div>
-        <p>{{ uploading ? '上傳中...' : '新增照片' }}</p>
+        <p>{{ uploading ? '上传中...' : '新增照片' }}</p>
         <input
           ref="fileInput"
           type="file"
           accept="image/*"
-          aria-label="選擇要上傳的照片"
+          aria-label="选择要上传的照片"
           style="display: none"
           @change="handleFileSelect"
         />
       </div>
     </div>
 
-    <!-- 錯誤訊息 -->
+    <!-- 错误讯息 -->
     <div v-if="error" class="error-message">
       {{ error }}
     </div>
 
-    <!-- 申訴 Modal -->
+    <!-- 申诉 Modal -->
     <Teleport to="body">
       <Transition name="modal">
         <div
@@ -116,48 +116,48 @@
           class="appeal-modal-overlay"
           role="dialog"
           aria-modal="true"
-          aria-label="照片申訴"
+          aria-label="照片申诉"
           @click="closeAppealModal"
           @keydown.escape="closeAppealModal"
         >
           <div class="appeal-modal" @click.stop>
-            <h3>照片申訴</h3>
+            <h3>照片申诉</h3>
 
-            <!-- 照片預覽（駁回照片的實體檔案已下架，顯示佔位提示） -->
+            <!-- 照片预览（驳回照片的实体档案已下架，显示占位提示） -->
             <div class="appeal-photo-preview appeal-photo-offline">
               <span>📷 照片已下架</span>
             </div>
 
-            <!-- 拒絕原因 -->
+            <!-- 拒绝原因 -->
             <div class="appeal-reason-display">
-              <label>拒絕原因：</label>
-              <p>{{ appealingPhoto?.rejection_reason || '未說明' }}</p>
+              <label>拒绝原因：</label>
+              <p>{{ appealingPhoto?.rejection_reason || '未说明' }}</p>
             </div>
 
-            <!-- 申訴結果說明 -->
+            <!-- 申诉结果说明 -->
             <p class="appeal-note">
-              申訴通過後照片將自動恢復上架，並退還被扣除的信任分數；每張照片僅能申訴一次。
+              申诉通过后照片将自动恢复上架，并退还被扣除的信任分数；每张照片仅能申诉一次。
             </p>
 
-            <!-- 申訴理由 -->
+            <!-- 申诉理由 -->
             <div class="appeal-form">
-              <label for="appeal-reason">申訴理由：</label>
+              <label for="appeal-reason">申诉理由：</label>
               <textarea
                 id="appeal-reason"
                 v-model="appealReason"
-                placeholder="請詳細說明為什麼您認為這張照片應該通過審核（至少 20 字）"
+                placeholder="请详细说明为什么您认为这张照片应该通过审核（至少 20 字）"
                 maxlength="1000"
                 rows="4"
               ></textarea>
               <div class="char-count" :class="{ 'char-count-short': appealReason.length < 20 }">
                 <template v-if="appealReason.length < 20">
-                  至少需要 20 字，還差 {{ 20 - appealReason.length }} 字
+                  至少需要 20 字，还差 {{ 20 - appealReason.length }} 字
                 </template>
                 <template v-else>{{ appealReason.length }}/1000</template>
               </div>
             </div>
 
-            <!-- 操作按鈕 -->
+            <!-- 操作按钮 -->
             <div class="appeal-actions">
               <button class="btn-cancel" @click="closeAppealModal">取消</button>
               <button
@@ -165,7 +165,7 @@
                 :disabled="appealLoading || appealReason.length < 20"
                 @click="submitAppeal"
               >
-                {{ appealLoading ? '提交中...' : '提交申訴' }}
+                {{ appealLoading ? '提交中...' : '提交申诉' }}
               </button>
             </div>
           </div>
@@ -191,10 +191,10 @@ const uploading = ref(false)
 const error = ref(null)
 const reordering = ref(false)
 
-// 本地照片順序狀態（用於拖拽）
+// 本地照片顺序状态（用于拖拽）
 const localPhotos = ref([])
 
-// 同步 store 照片到本地（以陣列長度和 ID 順序作為淺層比較依據）
+// 同步 store 照片到本地（以阵列长度和 ID 顺序作为浅层比较依据）
 watch(
   () => profileStore.profilePhotos.map((p) => p.id).join(','),
   () => {
@@ -203,14 +203,14 @@ watch(
   { immediate: true }
 )
 
-// 申訴相關狀態
+// 申诉相关状态
 const showAppealModal = ref(false)
 const appealingPhoto = ref(null)
 const appealReason = ref('')
 const appealLoading = ref(false)
 
 /**
- * 觸發檔案選擇
+ * 触发档案选择
  */
 const triggerFileInput = () => {
   if (!uploading.value) {
@@ -219,56 +219,56 @@ const triggerFileInput = () => {
 }
 
 /**
- * 處理檔案選擇
+ * 处理档案选择
  */
 const handleFileSelect = async (event) => {
   const file = event.target.files?.[0]
   if (!file) return
 
-  // 驗證檔案類型
+  // 验证档案类型
   if (!file.type.startsWith('image/')) {
-    error.value = '只能上傳圖片檔案'
+    error.value = '只能上传图片档案'
     return
   }
 
-  // 驗證檔案大小 (5MB，與後端 MAX_UPLOAD_SIZE 一致)
+  // 验证档案大小 (5MB，与后端 MAX_UPLOAD_SIZE 一致)
   if (file.size > 5 * 1024 * 1024) {
-    error.value = '圖片大小不能超過 5MB'
+    error.value = '图片大小不能超过 5MB'
     return
   }
 
-  // 上傳
+  // 上传
   uploading.value = true
   error.value = null
 
   try {
     await profileStore.uploadPhoto(file)
     emit('photos-changed')
-    // 清除檔案輸入
+    // 清除档案输入
     if (fileInput.value) {
       fileInput.value.value = ''
     }
   } catch (err) {
-    error.value = err.response?.data?.detail || '上傳失敗'
+    error.value = err.response?.data?.detail || '上传失败'
   } finally {
     uploading.value = false
   }
 }
 
 /**
- * 取得審核狀態文字
+ * 取得审核状态文字
  */
 const getModerationStatusText = (status) => {
   const statusText = {
-    PENDING: '審核中',
-    APPROVED: '已通過',
-    REJECTED: '未通過'
+    PENDING: '审核中',
+    APPROVED: '已通过',
+    REJECTED: '未通过'
   }
   return statusText[status] || status
 }
 
 /**
- * 取得審核狀態樣式類別
+ * 取得审核状态样式类别
  */
 const getModerationStatusClass = (status) => {
   return {
@@ -279,14 +279,14 @@ const getModerationStatusClass = (status) => {
 }
 
 /**
- * 處理拖拽結束
+ * 处理拖拽结束
  */
 const handleDragEnd = async () => {
-  // 檢查順序是否有變化
+  // 检查顺序是否有变化
   const currentOrder = profileStore.profilePhotos.map((p) => p.id)
   const newOrder = localPhotos.value.map((p) => p.id)
 
-  // 如果順序相同，不需要更新
+  // 如果顺序相同，不需要更新
   if (JSON.stringify(currentOrder) === JSON.stringify(newOrder)) {
     return
   }
@@ -299,9 +299,9 @@ const handleDragEnd = async () => {
     emit('photos-changed')
     logger.debug('[PhotoUploader] Photos reordered successfully')
   } catch (err) {
-    // 失敗時恢復原順序
+    // 失败时恢复原顺序
     localPhotos.value = [...profileStore.profilePhotos]
-    error.value = err.response?.data?.detail || '調整順序失敗'
+    error.value = err.response?.data?.detail || '调整顺序失败'
     logger.error('[PhotoUploader] Reorder failed:', err)
   } finally {
     reordering.value = false
@@ -309,10 +309,10 @@ const handleDragEnd = async () => {
 }
 
 /**
- * 處理刪除照片
+ * 处理删除照片
  */
 const handleDelete = async (photoId) => {
-  if (!confirm('確定要刪除這張照片嗎？')) {
+  if (!confirm('确定要删除这张照片吗？')) {
     return
   }
 
@@ -322,12 +322,12 @@ const handleDelete = async (photoId) => {
     await profileStore.deletePhoto(photoId)
     emit('photos-changed')
   } catch (err) {
-    error.value = err.response?.data?.detail || '刪除失敗'
+    error.value = err.response?.data?.detail || '删除失败'
   }
 }
 
 /**
- * 處理設定主頭像
+ * 处理设定主头像
  */
 const handleSetPrimary = async (photoId) => {
   error.value = null
@@ -337,13 +337,13 @@ const handleSetPrimary = async (photoId) => {
     emit('photos-changed')
     logger.debug('[PhotoUploader] Profile picture set successfully')
   } catch (err) {
-    error.value = err.response?.data?.detail || '設定主頭像失敗'
+    error.value = err.response?.data?.detail || '设定主头像失败'
     logger.error('[PhotoUploader] Set profile picture failed:', err)
   }
 }
 
 /**
- * 開啟申訴 Modal
+ * 开启申诉 Modal
  */
 const openAppealModal = (photo) => {
   appealingPhoto.value = photo
@@ -352,7 +352,7 @@ const openAppealModal = (photo) => {
 }
 
 /**
- * 關閉申訴 Modal
+ * 关闭申诉 Modal
  */
 const closeAppealModal = () => {
   showAppealModal.value = false
@@ -361,11 +361,11 @@ const closeAppealModal = () => {
 }
 
 /**
- * 提交申訴
+ * 提交申诉
  */
 const submitAppeal = async () => {
   if (appealReason.value.length < 20) {
-    error.value = '申訴理由至少需要 20 字'
+    error.value = '申诉理由至少需要 20 字'
     return
   }
 
@@ -376,18 +376,18 @@ const submitAppeal = async () => {
     await apiClient.post('/moderation/appeals', {
       appeal_type: 'PHOTO',
       rejected_content: appealingPhoto.value.url,
-      violations: appealingPhoto.value.rejection_reason || '未說明',
+      violations: appealingPhoto.value.rejection_reason || '未说明',
       reason: appealReason.value
     })
 
     logger.debug('[PhotoUploader] Appeal submitted successfully')
-    alert('申訴已提交，請等待審核')
+    alert('申诉已提交，请等待审核')
     closeAppealModal()
   } catch (err) {
     logger.error('[PhotoUploader] Appeal failed:', err)
-    // 422 驗證錯誤的 detail 是陣列，直接顯示會變成 [object Object]
+    // 422 验证错误的 detail 是阵列，直接显示会变成 [object Object]
     const detail = err.response?.data?.detail
-    const msg = typeof detail === 'string' ? detail : '申訴提交失敗'
+    const msg = typeof detail === 'string' ? detail : '申诉提交失败'
     error.value = msg
     alert(msg)
   } finally {
@@ -432,7 +432,7 @@ const submitAppeal = async () => {
   cursor: grabbing;
 }
 
-/* 拖拽時的幽靈效果 */
+/* 拖拽时的幽灵效果 */
 .photo-ghost {
   opacity: 0.5;
   background: var(--color-primary-100) !important;
@@ -446,7 +446,7 @@ const submitAppeal = async () => {
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
 }
 
-/* 拖拽提示圖標 */
+/* 拖拽提示图标 */
 .drag-hint {
   position: absolute;
   top: 8px;
@@ -542,7 +542,7 @@ const submitAppeal = async () => {
   font-weight: 600;
 }
 
-/* 上傳區域 */
+/* 上传区域 */
 .upload-section {
   margin-top: 1rem;
   display: grid;
@@ -604,7 +604,7 @@ const submitAppeal = async () => {
   font-size: 0.9rem;
 }
 
-/* 審核狀態相關樣式 */
+/* 审核状态相关样式 */
 .photo-pending {
   opacity: 0.7;
 }
@@ -706,14 +706,14 @@ const submitAppeal = async () => {
   }
 }
 
-/* 駁回卡片操作列 */
+/* 驳回卡片操作列 */
 .rejected-actions {
   display: flex;
   gap: 8px;
   margin-top: 8px;
 }
 
-/* 申訴按鈕 */
+/* 申诉按钮 */
 .appeal-btn {
   padding: 6px 12px;
   background: rgba(255, 255, 255, 0.9);
@@ -732,7 +732,7 @@ const submitAppeal = async () => {
   color: white;
 }
 
-/* 駁回卡片刪除按鈕 */
+/* 驳回卡片删除按钮 */
 .rejected-delete-btn {
   padding: 6px 12px;
   background: rgba(0, 0, 0, 0.7);
@@ -751,7 +751,7 @@ const submitAppeal = async () => {
   border-color: white;
 }
 
-/* 申訴 Modal */
+/* 申诉 Modal */
 .appeal-modal-overlay {
   position: fixed;
   inset: 0;
@@ -909,7 +909,7 @@ const submitAppeal = async () => {
   cursor: not-allowed;
 }
 
-/* Modal 過渡效果 */
+/* Modal 过渡效果 */
 .modal-enter-active,
 .modal-leave-active {
   transition: opacity 0.3s ease;

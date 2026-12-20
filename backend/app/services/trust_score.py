@@ -1,17 +1,17 @@
-"""信任分數服務
+"""信任分数服务
 
-管理用戶信任分數的調整、查詢和限制功能。
+管理用户信任分数的调整、查询和限制功能。
 
-Redis Key 設計:
-- trust:daily_messages:{user_id}:{YYYY-MM-DD} - 每日訊息計數 (TTL: 86400 秒)
-- chat:last_sender:{match_id} - 配對最後發送者 (TTL: 86400 秒)
-- trust:positive_interaction:{match_id}:{YYYY-MM-DD} - 配對每日正向互動狀態 (TTL: 86400 秒)
-- trust:positive_daily_total:{user_id}:{YYYY-MM-DD} - 用戶每日正向互動總獲得量 (TTL: 86400 秒)
+Redis Key 设计:
+- trust:daily_messages:{user_id}:{YYYY-MM-DD} - 每日讯息计数 (TTL: 86400 秒)
+- chat:last_sender:{match_id} - 配对最后发送者 (TTL: 86400 秒)
+- trust:positive_interaction:{match_id}:{YYYY-MM-DD} - 配对每日正向互动状态 (TTL: 86400 秒)
+- trust:positive_daily_total:{user_id}:{YYYY-MM-DD} - 用户每日正向互动总获得量 (TTL: 86400 秒)
 
-分數範圍: 0-100
-- 100: 高度信任用戶
-- 50: 新用戶預設值
-- 20: 限制閾值
+分数范围: 0-100
+- 100: 高度信任用户
+- 50: 新用户预设值
+- 20: 限制阈值
 - 0: 最低分（高度可疑）
 """
 
@@ -27,39 +27,39 @@ from app.models.user import User
 
 
 class TrustScoreService:
-    """信任分數管理服務"""
+    """信任分数管理服务"""
 
-    # 分數邊界
+    # 分数边界
     MIN_SCORE = 0
     MAX_SCORE = 100
     DEFAULT_SCORE = 50
 
-    # 限制閾值
+    # 限制阈值
     RESTRICTION_THRESHOLD = 20
 
-    # 低信任用戶每日訊息上限
+    # 低信任用户每日讯息上限
     LOW_TRUST_MESSAGE_LIMIT = 20
 
-    # 分數調整值
+    # 分数调整值
     ADJUSTMENTS = {
-        # 正向行為
+        # 正向行为
         "email_verified": +5,
         "received_like": +1,
         "match_created": +2,
-        # 配對內雙向回訊（websocket 觸發，每配對每日 3 次、每人每日 +3 上限）
+        # 配对内双向回讯（websocket 触发，每配对每日 3 次、每人每日 +3 上限）
         "positive_interaction": +1,
-        # 負向行為（舉報需管理員確認後才扣分）
+        # 负向行为（举报需管理员确认后才扣分）
         "report_confirmed": -10,
         "content_violation": -3,
         "blocked": -2,
-        # 恢復行為（上限為預設分 50，不降低現有分數）
-        "report_rejected": +5,  # 舉報被駁回的補償
-        "daily_recovery": +1,  # 每日自動恢復（由 trust_score_recovery 批次套用）
-        # 誤判救濟：content_violation 的鏡像退還，不設 50 分上限
+        # 恢复行为（上限为预设分 50，不降低现有分数）
+        "report_rejected": +5,  # 举报被驳回的补偿
+        "daily_recovery": +1,  # 每日自动恢复（由 trust_score_recovery 批次套用）
+        # 误判救济：content_violation 的镜像退还，不设 50 分上限
         "appeal_approved": +3,
     }
 
-    # 恢復類行為：加分以 DEFAULT_SCORE 為上限，避免違規者輕易恢復高信任狀態
+    # 恢复类行为：加分以 DEFAULT_SCORE 为上限，避免违规者轻易恢复高信任状态
     RECOVERY_ACTIONS = frozenset({"report_rejected", "daily_recovery"})
 
     @classmethod
@@ -67,27 +67,27 @@ class TrustScoreService:
         cls, db: AsyncSession, user_id: uuid.UUID, action: str, reason: str | None = None
     ) -> int:
         """
-        調整用戶信任分數
+        调整用户信任分数
 
         Args:
-            db: 資料庫 Session
-            user_id: 用戶 ID
-            action: 行為類型（見 ADJUSTMENTS）
-            reason: 調整原因（可選，寫入審計日誌）
+            db: 资料库 Session
+            user_id: 用户 ID
+            action: 行为类型（见 ADJUSTMENTS）
+            reason: 调整原因（可选，写入审计日志）
 
         Returns:
-            調整後的分數
+            调整后的分数
 
         Raises:
-            ValueError: 未知的行為類型
+            ValueError: 未知的行为类型
         """
         if action not in cls.ADJUSTMENTS:
-            raise ValueError(f"未知的行為類型: {action}")
+            raise ValueError(f"未知的行为类型: {action}")
 
         adjustment = cls.ADJUSTMENTS[action]
 
         if action in cls.RECOVERY_ACTIONS:
-            # 恢復類行為：以預設分為上限，且不降低已高於上限的分數
+            # 恢复类行为：以预设分为上限，且不降低已高于上限的分数
             new_score_expr = func.greatest(
                 User.trust_score,
                 func.least(cls.DEFAULT_SCORE, User.trust_score + adjustment),
@@ -98,7 +98,7 @@ class TrustScoreService:
                 func.greatest(cls.MIN_SCORE, User.trust_score + adjustment),
             )
 
-        # 原子更新：在資料庫端計算新分數，避免 read-then-write 競態條件
+        # 原子更新：在资料库端计算新分数，避免 read-then-write 竞态条件
         result = await db.execute(
             update(User)
             .where(User.id == user_id)
@@ -108,9 +108,9 @@ class TrustScoreService:
         row = result.scalar_one_or_none()
 
         if row is None:
-            raise ValueError(f"用戶不存在: {user_id}")
+            raise ValueError(f"用户不存在: {user_id}")
 
-        # 審計日誌與分數更新在同一交易提交
+        # 审计日志与分数更新在同一交易提交
         db.add(
             TrustScoreLog(
                 user_id=user_id,
@@ -127,14 +127,14 @@ class TrustScoreService:
     @classmethod
     async def get_score(cls, db: AsyncSession, user_id: uuid.UUID) -> int:
         """
-        獲取用戶當前信任分數
+        获取用户当前信任分数
 
         Args:
-            db: 資料庫 Session
-            user_id: 用戶 ID
+            db: 资料库 Session
+            user_id: 用户 ID
 
         Returns:
-            信任分數（用戶不存在時返回預設值）
+            信任分数（用户不存在时返回预设值）
         """
         result = await db.execute(select(User.trust_score).where(User.id == user_id))
         score = result.scalar_one_or_none()
@@ -144,11 +144,11 @@ class TrustScoreService:
     @classmethod
     async def is_restricted(cls, db: AsyncSession, user_id: uuid.UUID) -> bool:
         """
-        檢查用戶是否處於受限狀態
+        检查用户是否处于受限状态
 
         Args:
-            db: 資料庫 Session
-            user_id: 用戶 ID
+            db: 资料库 Session
+            user_id: 用户 ID
 
         Returns:
             True 表示受限，False 表示正常
@@ -161,23 +161,23 @@ class TrustScoreService:
         cls, user_id: uuid.UUID, trust_score: int, redis
     ) -> tuple[bool, int]:
         """
-        檢查低信任用戶的訊息速率限制
+        检查低信任用户的讯息速率限制
 
         Args:
-            user_id: 用戶 ID
-            trust_score: 用戶當前信任分數
-            redis: Redis 連線
+            user_id: 用户 ID
+            trust_score: 用户当前信任分数
+            redis: Redis 连线
 
         Returns:
-            (can_send, remaining): 是否可發送, 剩餘可發送數量
-            - can_send: True 表示可以發送
-            - remaining: 剩餘可發送數量（-1 表示無限制）
+            (can_send, remaining): 是否可发送, 剩余可发送数量
+            - can_send: True 表示可以发送
+            - remaining: 剩余可发送数量（-1 表示无限制）
         """
-        # 正常用戶無限制
+        # 正常用户无限制
         if trust_score >= cls.RESTRICTION_THRESHOLD:
             return True, -1
 
-        # 獲取今日已發送數量
+        # 获取今日已发送数量
         today = datetime.now(UTC).strftime("%Y-%m-%d")
         key = f"trust:daily_messages:{user_id}:{today}"
 
@@ -192,22 +192,22 @@ class TrustScoreService:
     @classmethod
     async def record_message_sent(cls, user_id: uuid.UUID, redis) -> int:
         """
-        記錄用戶發送訊息（用於限制計數）
+        记录用户发送讯息（用于限制计数）
 
         Args:
-            user_id: 用戶 ID
-            redis: Redis 連線
+            user_id: 用户 ID
+            redis: Redis 连线
 
         Returns:
-            今日已發送的訊息數量
+            今日已发送的讯息数量
         """
         today = datetime.now(UTC).strftime("%Y-%m-%d")
         key = f"trust:daily_messages:{user_id}:{today}"
 
-        # 增加計數
+        # 增加计数
         count = await redis.incr(key)
 
-        # 設定過期時間（24 小時）
+        # 设定过期时间（24 小时）
         await redis.expire(key, 86400)
 
         return count

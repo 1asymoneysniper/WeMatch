@@ -1,10 +1,10 @@
 """
-通知持久化功能測試 (TDD)
+通知持久化功能测试 (TDD)
 
-========== 測試範圍 ==========
-1. Notification Model 測試
-2. Notification API 測試 (5 端點)
-3. 通知自動建立測試 (Like/Match/Message 觸發)
+========== 测试范围 ==========
+1. Notification Model 测试
+2. Notification API 测试 (5 端点)
+3. 通知自动建立测试 (Like/Match/Message 触发)
 ============================
 """
 
@@ -26,7 +26,7 @@ from app.websocket.manager import manager
 
 @pytest.fixture
 async def test_user_with_token(client: AsyncClient, auth_user: dict, test_db: AsyncSession):
-    """創建測試用戶並返回 token"""
+    """创建测试用户并返回 token"""
     result = await test_db.execute(select(User).where(User.email == auth_user["email"]))
     user = result.scalar_one()
 
@@ -35,7 +35,7 @@ async def test_user_with_token(client: AsyncClient, auth_user: dict, test_db: As
 
 @pytest.fixture
 async def notification_users(client: AsyncClient, auth_user_pair: dict, test_db: AsyncSession):
-    """創建用於通知測試的用戶（Alice 和 Bob）含完整檔案"""
+    """创建用于通知测试的用户（Alice 和 Bob）含完整档案"""
     from io import BytesIO
 
     from PIL import Image
@@ -43,7 +43,7 @@ async def notification_users(client: AsyncClient, auth_user_pair: dict, test_db:
     token_a = auth_user_pair["alice"]["token"]
     token_b = auth_user_pair["bob"]["token"]
 
-    # 取得用戶 ID（使用 auth_user_pair 的 email）
+    # 取得用户 ID（使用 auth_user_pair 的 email）
     result = await test_db.execute(
         select(User).where(User.email == auth_user_pair["alice"]["email"])
     )
@@ -59,7 +59,7 @@ async def notification_users(client: AsyncClient, auth_user_pair: dict, test_db:
         json={
             "display_name": "Alice Persist",
             "gender": "female",
-            "bio": "測試通知持久化",
+            "bio": "测试通知持久化",
             "location": {"latitude": 25.0330, "longitude": 121.5654},
         },
     )
@@ -80,7 +80,7 @@ async def notification_users(client: AsyncClient, auth_user_pair: dict, test_db:
         json={
             "display_name": "Bob Persist",
             "gender": "male",
-            "bio": "測試通知持久化",
+            "bio": "测试通知持久化",
             "location": {"latitude": 25.0500, "longitude": 121.5500},
         },
     )
@@ -95,15 +95,15 @@ async def notification_users(client: AsyncClient, auth_user_pair: dict, test_db:
         },
     )
 
-    # 建立興趣標籤
+    # 建立兴趣标签
     result = await test_db.execute(select(InterestTag).limit(3))
     existing_tags = result.scalars().all()
 
     if len(existing_tags) < 3:
         tags_to_create = [
-            InterestTag(name="音樂P", category="entertainment", icon="🎵"),
-            InterestTag(name="電影P", category="entertainment", icon="🎬"),
-            InterestTag(name="旅遊P", category="lifestyle", icon="✈️"),
+            InterestTag(name="音乐P", category="entertainment", icon="🎵"),
+            InterestTag(name="电影P", category="entertainment", icon="🎬"),
+            InterestTag(name="旅游P", category="lifestyle", icon="✈️"),
         ]
         for tag in tags_to_create:
             test_db.add(tag)
@@ -125,7 +125,7 @@ async def notification_users(client: AsyncClient, auth_user_pair: dict, test_db:
         json={"interest_ids": tag_ids},
     )
 
-    # 上傳照片
+    # 上传照片
     def create_test_image():
         img = Image.new("RGB", (100, 100), color="blue")
         buffer = BytesIO()
@@ -154,20 +154,20 @@ async def notification_users(client: AsyncClient, auth_user_pair: dict, test_db:
 
 
 class TestNotificationModel:
-    """Notification Model 測試"""
+    """Notification Model 测试"""
 
     @pytest.mark.asyncio
     async def test_create_notification_message_type(
         self, test_db: AsyncSession, test_user_with_token
     ):
-        """測試：建立 notification_message 類型通知"""
+        """测试：建立 notification_message 类型通知"""
         user = test_user_with_token["user"]
 
         notification = Notification(
             user_id=user.id,
             type="notification_message",
-            title="Bob 發送了訊息",
-            content="你好嗎？",
+            title="Bob 发送了讯息",
+            content="你好吗？",
             data={
                 "match_id": str(uuid.uuid4()),
                 "sender_id": str(uuid.uuid4()),
@@ -180,7 +180,7 @@ class TestNotificationModel:
 
         assert notification.id is not None
         assert notification.type == "notification_message"
-        assert notification.title == "Bob 發送了訊息"
+        assert notification.title == "Bob 发送了讯息"
         assert notification.is_read is False
         assert notification.data["sender_name"] == "Bob"
 
@@ -188,14 +188,14 @@ class TestNotificationModel:
     async def test_create_notification_match_type(
         self, test_db: AsyncSession, test_user_with_token
     ):
-        """測試：建立 notification_match 類型通知"""
+        """测试：建立 notification_match 类型通知"""
         user = test_user_with_token["user"]
 
         notification = Notification(
             user_id=user.id,
             type="notification_match",
-            title="新配對！",
-            content="你和 Alice 配對成功！",
+            title="新配对！",
+            content="你和 Alice 配对成功！",
             data={
                 "match_id": str(uuid.uuid4()),
                 "matched_user_id": str(uuid.uuid4()),
@@ -213,11 +213,11 @@ class TestNotificationModel:
     async def test_create_notification_liked_type(
         self, test_db: AsyncSession, test_user_with_token
     ):
-        """測試：建立 notification_liked 類型通知"""
+        """测试：建立 notification_liked 类型通知"""
         user = test_user_with_token["user"]
 
         notification = Notification(
-            user_id=user.id, type="notification_liked", title="有人喜歡你！", content=None, data={}
+            user_id=user.id, type="notification_liked", title="有人喜欢你！", content=None, data={}
         )
         test_db.add(notification)
         await test_db.commit()
@@ -229,25 +229,25 @@ class TestNotificationModel:
     async def test_notification_user_relationship(
         self, test_db: AsyncSession, test_user_with_token
     ):
-        """測試：Notification 與 User 關聯"""
+        """测试：Notification 与 User 关联"""
         user = test_user_with_token["user"]
 
         notification = Notification(
-            user_id=user.id, type="notification_liked", title="有人喜歡你！"
+            user_id=user.id, type="notification_liked", title="有人喜欢你！"
         )
         test_db.add(notification)
         await test_db.commit()
         await test_db.refresh(notification)
 
-        # 驗證關聯
+        # 验证关联
         assert notification.user_id == user.id
 
     @pytest.mark.asyncio
     async def test_notification_default_values(self, test_db: AsyncSession, test_user_with_token):
-        """測試：Notification 預設值"""
+        """测试：Notification 预设值"""
         user = test_user_with_token["user"]
 
-        notification = Notification(user_id=user.id, type="notification_message", title="測試")
+        notification = Notification(user_id=user.id, type="notification_message", title="测试")
         test_db.add(notification)
         await test_db.commit()
         await test_db.refresh(notification)
@@ -261,11 +261,11 @@ class TestNotificationModel:
 
 
 class TestNotificationAPI:
-    """Notification API 測試"""
+    """Notification API 测试"""
 
     @pytest.mark.asyncio
     async def test_get_notifications_list_empty(self, client: AsyncClient, test_user_with_token):
-        """測試：取得空的通知列表"""
+        """测试：取得空的通知列表"""
         response = await client.get(
             "/api/notifications",
             headers={"Authorization": f"Bearer {test_user_with_token['token']}"},
@@ -282,17 +282,17 @@ class TestNotificationAPI:
     async def test_get_notifications_list_with_data(
         self, client: AsyncClient, test_db: AsyncSession, test_user_with_token
     ):
-        """測試：取得有資料的通知列表"""
+        """测试：取得有资料的通知列表"""
         user = test_user_with_token["user"]
 
-        # 建立測試通知
+        # 建立测试通知
         notification1 = Notification(
-            user_id=user.id, type="notification_liked", title="有人喜歡你！"
+            user_id=user.id, type="notification_liked", title="有人喜欢你！"
         )
         notification2 = Notification(
             user_id=user.id,
             type="notification_match",
-            title="新配對！",
+            title="新配对！",
             data={"match_id": str(uuid.uuid4())},
         )
         test_db.add(notification1)
@@ -314,10 +314,10 @@ class TestNotificationAPI:
     async def test_get_notifications_pagination(
         self, client: AsyncClient, test_db: AsyncSession, test_user_with_token
     ):
-        """測試：通知列表分頁"""
+        """测试：通知列表分页"""
         user = test_user_with_token["user"]
 
-        # 建立 5 個通知
+        # 建立 5 个通知
         for i in range(5):
             notification = Notification(
                 user_id=user.id, type="notification_liked", title=f"通知 {i}"
@@ -325,7 +325,7 @@ class TestNotificationAPI:
             test_db.add(notification)
         await test_db.commit()
 
-        # 取得前 2 個
+        # 取得前 2 个
         response = await client.get(
             "/api/notifications?limit=2&offset=0",
             headers={"Authorization": f"Bearer {test_user_with_token['token']}"},
@@ -336,7 +336,7 @@ class TestNotificationAPI:
         assert len(data["notifications"]) == 2
         assert data["total"] == 5
 
-        # 取得後 2 個
+        # 取得后 2 个
         response = await client.get(
             "/api/notifications?limit=2&offset=2",
             headers={"Authorization": f"Bearer {test_user_with_token['token']}"},
@@ -350,18 +350,18 @@ class TestNotificationAPI:
     async def test_get_notifications_unread_only(
         self, client: AsyncClient, test_db: AsyncSession, test_user_with_token
     ):
-        """測試：只取得未讀通知"""
+        """测试：只取得未读通知"""
         user = test_user_with_token["user"]
 
-        # 建立 2 個未讀 + 1 個已讀
+        # 建立 2 个未读 + 1 个已读
         notification1 = Notification(
-            user_id=user.id, type="notification_liked", title="未讀 1", is_read=False
+            user_id=user.id, type="notification_liked", title="未读 1", is_read=False
         )
         notification2 = Notification(
-            user_id=user.id, type="notification_liked", title="未讀 2", is_read=False
+            user_id=user.id, type="notification_liked", title="未读 2", is_read=False
         )
         notification3 = Notification(
-            user_id=user.id, type="notification_liked", title="已讀", is_read=True
+            user_id=user.id, type="notification_liked", title="已读", is_read=True
         )
         test_db.add_all([notification1, notification2, notification3])
         await test_db.commit()
@@ -378,7 +378,7 @@ class TestNotificationAPI:
 
     @pytest.mark.asyncio
     async def test_get_unread_count_zero(self, client: AsyncClient, test_user_with_token):
-        """測試：取得未讀數量（為 0）"""
+        """测试：取得未读数量（为 0）"""
         response = await client.get(
             "/api/notifications/unread-count",
             headers={"Authorization": f"Bearer {test_user_with_token['token']}"},
@@ -392,13 +392,13 @@ class TestNotificationAPI:
     async def test_get_unread_count_with_unread(
         self, client: AsyncClient, test_db: AsyncSession, test_user_with_token
     ):
-        """測試：取得未讀數量（有未讀）"""
+        """测试：取得未读数量（有未读）"""
         user = test_user_with_token["user"]
 
-        # 建立 3 個未讀通知
+        # 建立 3 个未读通知
         for _ in range(3):
             notification = Notification(
-                user_id=user.id, type="notification_liked", title="有人喜歡你！"
+                user_id=user.id, type="notification_liked", title="有人喜欢你！"
             )
             test_db.add(notification)
         await test_db.commit()
@@ -416,11 +416,11 @@ class TestNotificationAPI:
     async def test_mark_single_notification_as_read(
         self, client: AsyncClient, test_db: AsyncSession, test_user_with_token
     ):
-        """測試：標記單個通知為已讀"""
+        """测试：标记单个通知为已读"""
         user = test_user_with_token["user"]
 
         notification = Notification(
-            user_id=user.id, type="notification_liked", title="有人喜歡你！", is_read=False
+            user_id=user.id, type="notification_liked", title="有人喜欢你！", is_read=False
         )
         test_db.add(notification)
         await test_db.commit()
@@ -435,7 +435,7 @@ class TestNotificationAPI:
         data = response.json()
         assert data["success"] is True
 
-        # 驗證資料庫
+        # 验证资料库
         await test_db.refresh(notification)
         assert notification.is_read is True
 
@@ -443,14 +443,14 @@ class TestNotificationAPI:
     async def test_mark_all_notifications_as_read(
         self, client: AsyncClient, test_db: AsyncSession, test_user_with_token
     ):
-        """測試：標記全部通知為已讀"""
+        """测试：标记全部通知为已读"""
         user = test_user_with_token["user"]
 
-        # 建立 3 個未讀通知
+        # 建立 3 个未读通知
         notifications = []
         for _ in range(3):
             notification = Notification(
-                user_id=user.id, type="notification_liked", title="有人喜歡你！", is_read=False
+                user_id=user.id, type="notification_liked", title="有人喜欢你！", is_read=False
             )
             test_db.add(notification)
             notifications.append(notification)
@@ -465,7 +465,7 @@ class TestNotificationAPI:
         data = response.json()
         assert data["success"] is True
 
-        # 驗證未讀數量為 0
+        # 验证未读数量为 0
         response = await client.get(
             "/api/notifications/unread-count",
             headers={"Authorization": f"Bearer {test_user_with_token['token']}"},
@@ -476,11 +476,11 @@ class TestNotificationAPI:
     async def test_delete_notification(
         self, client: AsyncClient, test_db: AsyncSession, test_user_with_token
     ):
-        """測試：刪除通知"""
+        """测试：删除通知"""
         user = test_user_with_token["user"]
 
         notification = Notification(
-            user_id=user.id, type="notification_liked", title="有人喜歡你！"
+            user_id=user.id, type="notification_liked", title="有人喜欢你！"
         )
         test_db.add(notification)
         await test_db.commit()
@@ -494,7 +494,7 @@ class TestNotificationAPI:
 
         assert response.status_code == 200
 
-        # 驗證已刪除
+        # 验证已删除
         result = await test_db.execute(
             select(Notification).where(Notification.id == notification_id)
         )
@@ -504,17 +504,17 @@ class TestNotificationAPI:
     async def test_mark_as_read_by_match_id(
         self, client: AsyncClient, test_db: AsyncSession, test_user_with_token
     ):
-        """測試：標記指定配對的訊息通知為已讀"""
+        """测试：标记指定配对的讯息通知为已读"""
         user = test_user_with_token["user"]
         match_id = uuid.uuid4()
 
-        # 建立 3 個同 match_id 的未讀訊息通知
+        # 建立 3 个同 match_id 的未读讯息通知
         for i in range(3):
             test_db.add(
                 Notification(
                     user_id=user.id,
                     type="notification_message",
-                    title=f"訊息 {i}",
+                    title=f"讯息 {i}",
                     data={"match_id": str(match_id), "sender_id": str(uuid.uuid4())},
                     is_read=False,
                 )
@@ -529,7 +529,7 @@ class TestNotificationAPI:
         assert response.status_code == 200
         assert response.json()["success"] is True
 
-        # 驗證全部已標記為已讀
+        # 验证全部已标记为已读
         result = await test_db.execute(
             select(Notification).where(
                 Notification.user_id == user.id,
@@ -544,27 +544,27 @@ class TestNotificationAPI:
     async def test_mark_as_read_by_match_id_does_not_affect_other_matches(
         self, client: AsyncClient, test_db: AsyncSession, test_user_with_token
     ):
-        """測試：不影響其他配對的通知"""
+        """测试：不影响其他配对的通知"""
         user = test_user_with_token["user"]
         target_match_id = uuid.uuid4()
         other_match_id = uuid.uuid4()
 
-        # 目標配對的通知
+        # 目标配对的通知
         test_db.add(
             Notification(
                 user_id=user.id,
                 type="notification_message",
-                title="目標配對",
+                title="目标配对",
                 data={"match_id": str(target_match_id)},
                 is_read=False,
             )
         )
-        # 其他配對的通知
+        # 其他配对的通知
         test_db.add(
             Notification(
                 user_id=user.id,
                 type="notification_message",
-                title="其他配對",
+                title="其他配对",
                 data={"match_id": str(other_match_id)},
                 is_read=False,
             )
@@ -576,7 +576,7 @@ class TestNotificationAPI:
             headers={"Authorization": f"Bearer {test_user_with_token['token']}"},
         )
 
-        # 其他配對的通知應該仍未讀
+        # 其他配对的通知应该仍未读
         result = await test_db.execute(
             select(Notification).where(
                 Notification.user_id == user.id,
@@ -590,26 +590,26 @@ class TestNotificationAPI:
     async def test_mark_as_read_by_match_id_does_not_affect_other_types(
         self, client: AsyncClient, test_db: AsyncSession, test_user_with_token
     ):
-        """測試：不影響其他類型的通知（如 notification_match）"""
+        """测试：不影响其他类型的通知（如 notification_match）"""
         user = test_user_with_token["user"]
         match_id = uuid.uuid4()
 
-        # 訊息通知
+        # 讯息通知
         test_db.add(
             Notification(
                 user_id=user.id,
                 type="notification_message",
-                title="訊息",
+                title="讯息",
                 data={"match_id": str(match_id)},
                 is_read=False,
             )
         )
-        # 配對通知（同 match_id 但不同類型）
+        # 配对通知（同 match_id 但不同类型）
         test_db.add(
             Notification(
                 user_id=user.id,
                 type="notification_match",
-                title="配對",
+                title="配对",
                 data={"match_id": str(match_id)},
                 is_read=False,
             )
@@ -621,7 +621,7 @@ class TestNotificationAPI:
             headers={"Authorization": f"Bearer {test_user_with_token['token']}"},
         )
 
-        # notification_match 應該仍未讀
+        # notification_match 应该仍未读
         result = await test_db.execute(
             select(Notification).where(
                 Notification.user_id == user.id,
@@ -635,7 +635,7 @@ class TestNotificationAPI:
     async def test_mark_as_read_by_match_id_no_matching_notifications(
         self, client: AsyncClient, test_user_with_token
     ):
-        """測試：無符合通知時回傳成功（空操作）"""
+        """测试：无符合通知时回传成功（空操作）"""
         fake_match_id = uuid.uuid4()
 
         response = await client.put(
@@ -650,16 +650,16 @@ class TestNotificationAPI:
     async def test_mark_as_read_by_match_id_skips_already_read(
         self, client: AsyncClient, test_db: AsyncSession, test_user_with_token
     ):
-        """測試：已讀通知不會出錯"""
+        """测试：已读通知不会出错"""
         user = test_user_with_token["user"]
         match_id = uuid.uuid4()
 
-        # 建立 1 個已讀 + 1 個未讀
+        # 建立 1 个已读 + 1 个未读
         test_db.add(
             Notification(
                 user_id=user.id,
                 type="notification_message",
-                title="已讀",
+                title="已读",
                 data={"match_id": str(match_id)},
                 is_read=True,
             )
@@ -668,7 +668,7 @@ class TestNotificationAPI:
             Notification(
                 user_id=user.id,
                 type="notification_message",
-                title="未讀",
+                title="未读",
                 data={"match_id": str(match_id)},
                 is_read=False,
             )
@@ -682,7 +682,7 @@ class TestNotificationAPI:
 
         assert response.status_code == 200
 
-        # 兩個都應該是已讀
+        # 两个都应该是已读
         result = await test_db.execute(
             select(Notification).where(
                 Notification.user_id == user.id,
@@ -694,14 +694,14 @@ class TestNotificationAPI:
 
     @pytest.mark.asyncio
     async def test_mark_as_read_by_match_id_unauthorized(self, client: AsyncClient):
-        """測試：未授權存取"""
+        """测试：未授权存取"""
         fake_match_id = uuid.uuid4()
         response = await client.put(f"/api/notifications/read-by-match/{fake_match_id}")
         assert response.status_code in [401, 403]
 
     @pytest.mark.asyncio
     async def test_unauthorized_access(self, client: AsyncClient):
-        """測試：未授權存取"""
+        """测试：未授权存取"""
         response = await client.get("/api/notifications")
         assert response.status_code in [401, 403]
 
@@ -713,28 +713,28 @@ class TestNotificationAPI:
 
 
 class TestNotificationAutoCreate:
-    """通知自動建立測試（Like/Match/Message 觸發時寫入 DB）"""
+    """通知自动建立测试（Like/Match/Message 触发时写入 DB）"""
 
     @pytest.mark.asyncio
     async def test_like_creates_notification_liked_in_db(
         self, client: AsyncClient, test_db: AsyncSession, notification_users: dict
     ):
-        """測試：單方 Like 時在 DB 建立 notification_liked"""
+        """测试：单方 Like 时在 DB 建立 notification_liked"""
         alice = notification_users["alice"]
 
-        # Alice 瀏覽取得 Bob
+        # Alice 浏览取得 Bob
         response = await client.get(
             "/api/discovery/browse?limit=10", headers={"Authorization": f"Bearer {alice['token']}"}
         )
         candidates = response.json()
         if len(candidates) == 0:
-            pytest.skip("沒有可配對的候選人")
+            pytest.skip("没有可配对的候选人")
 
         bob_user_id = candidates[0]["user_id"]
 
-        # Mock WebSocket 發送
+        # Mock WebSocket 发送
         with patch.object(manager, "send_personal_message", new_callable=AsyncMock):
-            # Alice 喜歡 Bob
+            # Alice 喜欢 Bob
             response = await client.post(
                 f"/api/discovery/like/{bob_user_id}",
                 headers={"Authorization": f"Bearer {alice['token']}"},
@@ -742,7 +742,7 @@ class TestNotificationAutoCreate:
             assert response.status_code == 200
             assert response.json()["is_match"] is False
 
-        # 驗證 DB 中有 notification_liked 通知
+        # 验证 DB 中有 notification_liked 通知
         result = await test_db.execute(
             select(Notification).where(
                 Notification.user_id == uuid.UUID(bob_user_id),
@@ -751,7 +751,7 @@ class TestNotificationAutoCreate:
         )
         notification = result.scalar_one_or_none()
 
-        assert notification is not None, "應該在 DB 建立 notification_liked"
+        assert notification is not None, "应该在 DB 建立 notification_liked"
         assert notification.type == "notification_liked"
         assert notification.is_read is False
 
@@ -759,17 +759,17 @@ class TestNotificationAutoCreate:
     async def test_match_creates_notification_match_in_db(
         self, client: AsyncClient, test_db: AsyncSession, notification_users: dict
     ):
-        """測試：互相 Like 時在 DB 建立 notification_match 給雙方"""
+        """测试：互相 Like 时在 DB 建立 notification_match 给双方"""
         alice = notification_users["alice"]
         bob = notification_users["bob"]
 
-        # 取得雙方 user_id
+        # 取得双方 user_id
         response = await client.get(
             "/api/discovery/browse?limit=10", headers={"Authorization": f"Bearer {alice['token']}"}
         )
         candidates = response.json()
         if len(candidates) == 0:
-            pytest.skip("沒有可配對的候選人")
+            pytest.skip("没有可配对的候选人")
         bob_user_id = candidates[0]["user_id"]
 
         response = await client.get(
@@ -782,14 +782,14 @@ class TestNotificationAutoCreate:
         if not alice_user_id:
             pytest.skip("Bob 看不到 Alice")
 
-        # Alice 先喜歡 Bob
+        # Alice 先喜欢 Bob
         with patch.object(manager, "send_personal_message", new_callable=AsyncMock):
             await client.post(
                 f"/api/discovery/like/{bob_user_id}",
                 headers={"Authorization": f"Bearer {alice['token']}"},
             )
 
-        # Bob 喜歡 Alice（觸發配對）
+        # Bob 喜欢 Alice（触发配对）
         with patch.object(manager, "send_personal_message", new_callable=AsyncMock):
             response = await client.post(
                 f"/api/discovery/like/{alice_user_id}",
@@ -798,7 +798,7 @@ class TestNotificationAutoCreate:
             assert response.status_code == 200
             assert response.json()["is_match"] is True
 
-        # 驗證 DB 中有給 Alice 的 notification_match
+        # 验证 DB 中有给 Alice 的 notification_match
         result = await test_db.execute(
             select(Notification).where(
                 Notification.user_id == uuid.UUID(alice_user_id),
@@ -806,9 +806,9 @@ class TestNotificationAutoCreate:
             )
         )
         alice_notification = result.scalar_one_or_none()
-        assert alice_notification is not None, "Alice 應該收到 notification_match"
+        assert alice_notification is not None, "Alice 应该收到 notification_match"
 
-        # 驗證 DB 中有給 Bob 的 notification_match
+        # 验证 DB 中有给 Bob 的 notification_match
         result = await test_db.execute(
             select(Notification).where(
                 Notification.user_id == uuid.UUID(bob_user_id),
@@ -816,4 +816,4 @@ class TestNotificationAutoCreate:
             )
         )
         bob_notification = result.scalar_one_or_none()
-        assert bob_notification is not None, "Bob 應該收到 notification_match"
+        assert bob_notification is not None, "Bob 应该收到 notification_match"

@@ -1,4 +1,4 @@
-"""聊天訊息 REST API 測試"""
+"""聊天讯息 REST API 测试"""
 
 import uuid
 from datetime import UTC
@@ -15,43 +15,43 @@ from app.models.user import User
 
 @pytest.fixture
 async def matched_users(client: AsyncClient, auth_user_pair: dict, test_db: AsyncSession):
-    """創建已配對的測試用戶"""
+    """创建已配对的测试用户"""
     alice_token = auth_user_pair["alice"]["token"]
     bob_token = auth_user_pair["bob"]["token"]
 
-    # 創建 Alice 的檔案（注意：URL 無尾隨斜線）
+    # 创建 Alice 的档案（注意：URL 无尾随斜线）
     await client.post(
         "/api/profile",
         headers={"Authorization": f"Bearer {alice_token}"},
         json={
             "display_name": "Alice",
             "gender": "female",
-            "bio": "喜歡旅遊和美食",
+            "bio": "喜欢旅游和美食",
             "location": {
                 "latitude": 25.0330,
                 "longitude": 121.5654,
-                "location_name": "台北市信義區",
+                "location_name": "台北市信义区",
             },
         },
     )
 
-    # 創建 Bob 的檔案（注意：URL 無尾隨斜線）
+    # 创建 Bob 的档案（注意：URL 无尾随斜线）
     await client.post(
         "/api/profile",
         headers={"Authorization": f"Bearer {bob_token}"},
         json={
             "display_name": "Bob",
             "gender": "male",
-            "bio": "熱愛運動和旅遊",
+            "bio": "热爱运动和旅游",
             "location": {
                 "latitude": 25.0500,
                 "longitude": 121.5500,
-                "location_name": "台北市大安區",
+                "location_name": "台北市大安区",
             },
         },
     )
 
-    # 獲取用戶 ID（使用 auth_user_pair 的 email）
+    # 获取用户 ID（使用 auth_user_pair 的 email）
     result = await test_db.execute(
         select(User).where(User.email == auth_user_pair["alice"]["email"])
     )
@@ -60,7 +60,7 @@ async def matched_users(client: AsyncClient, auth_user_pair: dict, test_db: Asyn
     result = await test_db.execute(select(User).where(User.email == auth_user_pair["bob"]["email"]))
     bob = result.scalar_one()
 
-    # 直接創建配對（確保 user1_id < user2_id）
+    # 直接创建配对（确保 user1_id < user2_id）
     user1_id, user2_id = (alice.id, bob.id) if alice.id < bob.id else (bob.id, alice.id)
     match = Match(user1_id=user1_id, user2_id=user2_id, status="ACTIVE")
     test_db.add(match)
@@ -76,7 +76,7 @@ async def matched_users(client: AsyncClient, auth_user_pair: dict, test_db: Asyn
 
 @pytest.mark.asyncio
 async def test_get_chat_history_empty(client: AsyncClient, matched_users: dict):
-    """測試取得空的聊天記錄"""
+    """测试取得空的聊天记录"""
     match_id = matched_users["match_id"]
     alice_token = matched_users["alice"]["token"]
 
@@ -97,12 +97,12 @@ async def test_get_chat_history_empty(client: AsyncClient, matched_users: dict):
 async def test_get_chat_history_with_messages(
     client: AsyncClient, matched_users: dict, test_db: AsyncSession
 ):
-    """測試取得有訊息的聊天記錄"""
+    """测试取得有讯息的聊天记录"""
     match_id = matched_users["match_id"]
     alice_token = matched_users["alice"]["token"]
     alice_user_id = matched_users["alice"]["user_id"]
 
-    # 直接在資料庫創建訊息
+    # 直接在资料库创建讯息
     for i in range(5):
         message = Message(
             match_id=match_id,
@@ -113,7 +113,7 @@ async def test_get_chat_history_with_messages(
         test_db.add(message)
     await test_db.commit()
 
-    # 取得聊天記錄
+    # 取得聊天记录
     response = await client.get(
         f"/api/messages/matches/{match_id}/messages",
         headers={"Authorization": f"Bearer {alice_token}"},
@@ -131,14 +131,14 @@ async def test_get_chat_history_with_messages(
 async def test_get_chat_history_cursor_pagination(
     client: AsyncClient, matched_users: dict, test_db: AsyncSession
 ):
-    """測試 cursor-based 聊天記錄分頁"""
+    """测试 cursor-based 聊天记录分页"""
     from datetime import datetime, timedelta
 
     match_id = matched_users["match_id"]
     alice_token = matched_users["alice"]["token"]
     alice_user_id = matched_users["alice"]["user_id"]
 
-    # 創建 15 條訊息（確保有時間間隔以便排序）
+    # 创建 15 条讯息（确保有时间间隔以便排序）
     base_time = datetime.now()
     for i in range(15):
         message = Message(
@@ -147,13 +147,13 @@ async def test_get_chat_history_cursor_pagination(
             content=f"Test message {i + 1}",
             message_type="TEXT",
         )
-        # 手動設置 sent_at 確保順序
+        # 手动设置 sent_at 确保顺序
         message.sent_at = base_time + timedelta(seconds=i)
         test_db.add(message)
         await test_db.flush()
     await test_db.commit()
 
-    # 初次載入（不傳 before_id）- 取最新 10 條
+    # 初次载入（不传 before_id）- 取最新 10 条
     response = await client.get(
         f"/api/messages/matches/{match_id}/messages?limit=10",
         headers={"Authorization": f"Bearer {alice_token}"},
@@ -166,11 +166,11 @@ async def test_get_chat_history_cursor_pagination(
     assert data["has_more"] is True
     assert data["next_cursor"] is not None
 
-    # 驗證訊息順序（舊的在前）- 最新 10 條是 message 6-15
+    # 验证讯息顺序（旧的在前）- 最新 10 条是 message 6-15
     assert data["messages"][0]["content"] == "Test message 6"
     assert data["messages"][-1]["content"] == "Test message 15"
 
-    # 載入更多（使用 cursor）- 應該取到剩餘 5 條
+    # 载入更多（使用 cursor）- 应该取到剩余 5 条
     next_cursor = data["next_cursor"]
     response = await client.get(
         f"/api/messages/matches/{match_id}/messages?before_id={next_cursor}&limit=10",
@@ -183,7 +183,7 @@ async def test_get_chat_history_cursor_pagination(
     assert data["has_more"] is False
     assert data["next_cursor"] is None
 
-    # 驗證訊息順序
+    # 验证讯息顺序
     assert data["messages"][0]["content"] == "Test message 1"
     assert data["messages"][-1]["content"] == "Test message 5"
 
@@ -192,12 +192,12 @@ async def test_get_chat_history_cursor_pagination(
 async def test_get_chat_history_invalid_cursor(
     client: AsyncClient, matched_users: dict, test_db: AsyncSession
 ):
-    """測試無效 cursor 的情況"""
+    """测试无效 cursor 的情况"""
     match_id = matched_users["match_id"]
     alice_token = matched_users["alice"]["token"]
     alice_user_id = matched_users["alice"]["user_id"]
 
-    # 創建一些訊息
+    # 创建一些讯息
     for i in range(5):
         message = Message(
             match_id=match_id,
@@ -215,7 +215,7 @@ async def test_get_chat_history_invalid_cursor(
         headers={"Authorization": f"Bearer {alice_token}"},
     )
 
-    # 應該返回最新訊息（cursor 不存在時忽略條件）
+    # 应该返回最新讯息（cursor 不存在时忽略条件）
     assert response.status_code == 200
     data = response.json()
     assert len(data["messages"]) == 5
@@ -225,12 +225,12 @@ async def test_get_chat_history_invalid_cursor(
 async def test_get_chat_history_boundary(
     client: AsyncClient, matched_users: dict, test_db: AsyncSession
 ):
-    """測試邊界條件：訊息數量剛好等於 limit"""
+    """测试边界条件：讯息数量刚好等于 limit"""
     match_id = matched_users["match_id"]
     alice_token = matched_users["alice"]["token"]
     alice_user_id = matched_users["alice"]["user_id"]
 
-    # 創建剛好 10 條訊息
+    # 创建刚好 10 条讯息
     for i in range(10):
         message = Message(
             match_id=match_id,
@@ -241,7 +241,7 @@ async def test_get_chat_history_boundary(
         test_db.add(message)
     await test_db.commit()
 
-    # 請求 limit=10
+    # 请求 limit=10
     response = await client.get(
         f"/api/messages/matches/{match_id}/messages?limit=10",
         headers={"Authorization": f"Bearer {alice_token}"},
@@ -256,8 +256,8 @@ async def test_get_chat_history_boundary(
 
 @pytest.mark.asyncio
 async def test_get_chat_history_unauthorized(client: AsyncClient, matched_users: dict):
-    """測試未授權用戶無法查看聊天記錄"""
-    # 創建第三個用戶
+    """测试未授权用户无法查看聊天记录"""
+    # 创建第三个用户
     response = await client.post(
         "/api/auth/register",
         json={
@@ -267,24 +267,24 @@ async def test_get_chat_history_unauthorized(client: AsyncClient, matched_users:
         },
     )
     charlie_token = response.json()["access_token"]
-    # 清除 cookies，讓測試使用純 Bearer Token 認證
+    # 清除 cookies，让测试使用纯 Bearer Token 认证
     client.cookies.clear()
 
     match_id = matched_users["match_id"]
 
-    # Charlie 嘗試查看 Alice 和 Bob 的聊天記錄
+    # Charlie 尝试查看 Alice 和 Bob 的聊天记录
     response = await client.get(
         f"/api/messages/matches/{match_id}/messages",
         headers={"Authorization": f"Bearer {charlie_token}"},
     )
 
     assert response.status_code == 404
-    assert response.json()["detail"] == "配對不存在或您無權查看"
+    assert response.json()["detail"] == "配对不存在或您无权查看"
 
 
 @pytest.mark.asyncio
 async def test_get_conversations_empty(client: AsyncClient, matched_users: dict):
-    """測試取得空的對話列表"""
+    """测试取得空的对话列表"""
     alice_token = matched_users["alice"]["token"]
 
     response = await client.get(
@@ -294,7 +294,7 @@ async def test_get_conversations_empty(client: AsyncClient, matched_users: dict)
     assert response.status_code == 200
     data = response.json()
     assert isinstance(data, list)
-    # 應該有一個配對但沒有訊息
+    # 应该有一个配对但没有讯息
     assert len(data) >= 1
 
 
@@ -302,12 +302,12 @@ async def test_get_conversations_empty(client: AsyncClient, matched_users: dict)
 async def test_get_conversations_with_messages(
     client: AsyncClient, matched_users: dict, test_db: AsyncSession
 ):
-    """測試取得有訊息的對話列表"""
+    """测试取得有讯息的对话列表"""
     match_id = matched_users["match_id"]
     alice_token = matched_users["alice"]["token"]
     bob_user_id = matched_users["bob"]["user_id"]
 
-    # Bob 發送訊息給 Alice
+    # Bob 发送讯息给 Alice
     message = Message(
         match_id=match_id, sender_id=bob_user_id, content="Hello Alice!", message_type="TEXT"
     )
@@ -315,7 +315,7 @@ async def test_get_conversations_with_messages(
     await test_db.commit()
     await test_db.refresh(message)
 
-    # Alice 查看對話列表
+    # Alice 查看对话列表
     response = await client.get(
         "/api/messages/conversations", headers={"Authorization": f"Bearer {alice_token}"}
     )
@@ -324,14 +324,14 @@ async def test_get_conversations_with_messages(
     data = response.json()
     assert len(data) >= 1
 
-    # 檢查第一個對話
+    # 检查第一个对话
     conversation = data[0]
     assert "match_id" in conversation
     assert "other_user_id" in conversation
     assert "other_user_name" in conversation
     assert "last_message" in conversation
-    # ✅ 檢查 last_message 是否為 None 再訪問
-    assert conversation["last_message"] is not None, "last_message 應該不為 None"
+    # ✅ 检查 last_message 是否为 None 再访问
+    assert conversation["last_message"] is not None, "last_message 应该不为 None"
     assert conversation["last_message"]["content"] == "Hello Alice!"
     assert "unread_count" in conversation
 
@@ -340,12 +340,12 @@ async def test_get_conversations_with_messages(
 async def test_get_conversations_unread_count(
     client: AsyncClient, matched_users: dict, test_db: AsyncSession
 ):
-    """測試對話列表的未讀訊息計數"""
+    """测试对话列表的未读讯息计数"""
     match_id = matched_users["match_id"]
     alice_token = matched_users["alice"]["token"]
     bob_user_id = matched_users["bob"]["user_id"]
 
-    # Bob 發送 3 條訊息給 Alice
+    # Bob 发送 3 条讯息给 Alice
     for i in range(3):
         message = Message(
             match_id=match_id,
@@ -356,7 +356,7 @@ async def test_get_conversations_unread_count(
         test_db.add(message)
     await test_db.commit()
 
-    # Alice 查看對話列表
+    # Alice 查看对话列表
     response = await client.get(
         "/api/messages/conversations", headers={"Authorization": f"Bearer {alice_token}"}
     )
@@ -371,12 +371,12 @@ async def test_get_conversations_unread_count(
 async def test_mark_messages_as_read(
     client: AsyncClient, matched_users: dict, test_db: AsyncSession
 ):
-    """測試標記訊息為已讀"""
+    """测试标记讯息为已读"""
     match_id = matched_users["match_id"]
     alice_token = matched_users["alice"]["token"]
     bob_user_id = matched_users["bob"]["user_id"]
 
-    # Bob 發送訊息給 Alice
+    # Bob 发送讯息给 Alice
     message = Message(
         match_id=match_id, sender_id=bob_user_id, content="Hello Alice!", message_type="TEXT"
     )
@@ -384,10 +384,10 @@ async def test_mark_messages_as_read(
     await test_db.commit()
     await test_db.refresh(message)
 
-    # 確認訊息未讀
+    # 确认讯息未读
     assert message.is_read is None
 
-    # Alice 標記訊息為已讀
+    # Alice 标记讯息为已读
     response = await client.post(
         "/api/messages/read",
         headers={"Authorization": f"Bearer {alice_token}"},
@@ -396,7 +396,7 @@ async def test_mark_messages_as_read(
 
     assert response.status_code == 204
 
-    # 驗證訊息已標記為已讀
+    # 验证讯息已标记为已读
     await test_db.refresh(message)
     assert message.is_read is not None
 
@@ -405,12 +405,12 @@ async def test_mark_messages_as_read(
 async def test_mark_multiple_messages_as_read(
     client: AsyncClient, matched_users: dict, test_db: AsyncSession
 ):
-    """測試批量標記訊息為已讀"""
+    """测试批量标记讯息为已读"""
     match_id = matched_users["match_id"]
     alice_token = matched_users["alice"]["token"]
     bob_user_id = matched_users["bob"]["user_id"]
 
-    # Bob 發送多條訊息
+    # Bob 发送多条讯息
     message_ids = []
     for i in range(3):
         message = Message(
@@ -424,7 +424,7 @@ async def test_mark_multiple_messages_as_read(
         message_ids.append(str(message.id))
     await test_db.commit()
 
-    # Alice 批量標記為已讀
+    # Alice 批量标记为已读
     response = await client.post(
         "/api/messages/read",
         headers={"Authorization": f"Bearer {alice_token}"},
@@ -438,12 +438,12 @@ async def test_mark_multiple_messages_as_read(
 async def test_cannot_mark_own_messages_as_read(
     client: AsyncClient, matched_users: dict, test_db: AsyncSession
 ):
-    """測試無法標記自己的訊息為已讀"""
+    """测试无法标记自己的讯息为已读"""
     match_id = matched_users["match_id"]
     alice_token = matched_users["alice"]["token"]
     alice_user_id = matched_users["alice"]["user_id"]
 
-    # Alice 發送訊息
+    # Alice 发送讯息
     message = Message(
         match_id=match_id, sender_id=alice_user_id, content="My message", message_type="TEXT"
     )
@@ -451,17 +451,17 @@ async def test_cannot_mark_own_messages_as_read(
     await test_db.commit()
     await test_db.refresh(message)
 
-    # Alice 嘗試標記自己的訊息為已讀
+    # Alice 尝试标记自己的讯息为已读
     response = await client.post(
         "/api/messages/read",
         headers={"Authorization": f"Bearer {alice_token}"},
         json={"message_ids": [str(message.id)]},
     )
 
-    # 應該成功但不更新（因為是自己的訊息）
+    # 应该成功但不更新（因为是自己的讯息）
     assert response.status_code == 204
 
-    # 驗證訊息仍未讀
+    # 验证讯息仍未读
     await test_db.refresh(message)
     assert message.is_read is None
 
@@ -470,12 +470,12 @@ async def test_cannot_mark_own_messages_as_read(
 async def test_delete_message_success(
     client: AsyncClient, matched_users: dict, test_db: AsyncSession
 ):
-    """測試成功刪除訊息"""
+    """测试成功删除讯息"""
     match_id = matched_users["match_id"]
     alice_token = matched_users["alice"]["token"]
     alice_user_id = matched_users["alice"]["user_id"]
 
-    # Alice 發送訊息
+    # Alice 发送讯息
     message = Message(
         match_id=match_id, sender_id=alice_user_id, content="Test message", message_type="TEXT"
     )
@@ -483,14 +483,14 @@ async def test_delete_message_success(
     await test_db.commit()
     await test_db.refresh(message)
 
-    # Alice 刪除訊息
+    # Alice 删除讯息
     response = await client.delete(
         f"/api/messages/{message.id}", headers={"Authorization": f"Bearer {alice_token}"}
     )
 
     assert response.status_code == 204
 
-    # 驗證訊息已軟刪除
+    # 验证讯息已软删除
     await test_db.refresh(message)
     assert message.deleted_at is not None
 
@@ -499,12 +499,12 @@ async def test_delete_message_success(
 async def test_delete_message_not_owner(
     client: AsyncClient, matched_users: dict, test_db: AsyncSession
 ):
-    """測試無法刪除他人的訊息"""
+    """测试无法删除他人的讯息"""
     match_id = matched_users["match_id"]
     alice_token = matched_users["alice"]["token"]
     bob_user_id = matched_users["bob"]["user_id"]
 
-    # Bob 發送訊息
+    # Bob 发送讯息
     message = Message(
         match_id=match_id, sender_id=bob_user_id, content="Bob's message", message_type="TEXT"
     )
@@ -512,18 +512,18 @@ async def test_delete_message_not_owner(
     await test_db.commit()
     await test_db.refresh(message)
 
-    # Alice 嘗試刪除 Bob 的訊息
+    # Alice 尝试删除 Bob 的讯息
     response = await client.delete(
         f"/api/messages/{message.id}", headers={"Authorization": f"Bearer {alice_token}"}
     )
 
     assert response.status_code == 403
-    assert response.json()["detail"] == "您只能刪除自己的訊息"
+    assert response.json()["detail"] == "您只能删除自己的讯息"
 
 
 @pytest.mark.asyncio
 async def test_delete_nonexistent_message(client: AsyncClient, matched_users: dict):
-    """測試刪除不存在的訊息"""
+    """测试删除不存在的讯息"""
     alice_token = matched_users["alice"]["token"]
     fake_message_id = "00000000-0000-0000-0000-000000000000"
 
@@ -533,19 +533,19 @@ async def test_delete_nonexistent_message(client: AsyncClient, matched_users: di
     )
 
     assert response.status_code == 404
-    assert response.json()["detail"] == "訊息不存在"
+    assert response.json()["detail"] == "讯息不存在"
 
 
 @pytest.mark.asyncio
 async def test_deleted_messages_not_in_history(
     client: AsyncClient, matched_users: dict, test_db: AsyncSession
 ):
-    """測試已刪除的訊息不出現在聊天記錄中"""
+    """测试已删除的讯息不出现在聊天记录中"""
     match_id = matched_users["match_id"]
     alice_token = matched_users["alice"]["token"]
     alice_user_id = matched_users["alice"]["user_id"]
 
-    # 創建兩條訊息
+    # 创建两条讯息
     message1 = Message(
         match_id=match_id, sender_id=alice_user_id, content="Message 1", message_type="TEXT"
     )
@@ -557,12 +557,12 @@ async def test_deleted_messages_not_in_history(
     await test_db.commit()
     await test_db.refresh(message1)
 
-    # 刪除第一條訊息
+    # 删除第一条讯息
     await client.delete(
         f"/api/messages/{message1.id}", headers={"Authorization": f"Bearer {alice_token}"}
     )
 
-    # 查看聊天記錄
+    # 查看聊天记录
     response = await client.get(
         f"/api/messages/matches/{match_id}/messages",
         headers={"Authorization": f"Bearer {alice_token}"},
@@ -570,7 +570,7 @@ async def test_deleted_messages_not_in_history(
 
     assert response.status_code == 200
     data = response.json()
-    assert len(data["messages"]) == 1  # 只應該看到一條訊息
+    assert len(data["messages"]) == 1  # 只应该看到一条讯息
     assert data["messages"][0]["content"] == "Message 2"
 
 
@@ -578,13 +578,13 @@ async def test_deleted_messages_not_in_history(
 async def test_delete_message_websocket_broadcast(
     client: AsyncClient, matched_users: dict, test_db: AsyncSession
 ):
-    """測試刪除訊息時 WebSocket 廣播通知"""
+    """测试删除讯息时 WebSocket 广播通知"""
 
     match_id = matched_users["match_id"]
     alice_token = matched_users["alice"]["token"]
     alice_user_id = matched_users["alice"]["user_id"]
 
-    # Alice 發送訊息
+    # Alice 发送讯息
     message = Message(
         match_id=match_id,
         sender_id=alice_user_id,
@@ -598,7 +598,7 @@ async def test_delete_message_websocket_broadcast(
 
     # Mock WebSocket manager 的 send_to_match 方法
     with patch("app.websocket.manager.manager.send_to_match", new_callable=AsyncMock) as mock_send:
-        # Alice 刪除訊息
+        # Alice 删除讯息
         response = await client.delete(
             f"/api/messages/{message_id}",
             headers={"Authorization": f"Bearer {alice_token}"},
@@ -606,20 +606,20 @@ async def test_delete_message_websocket_broadcast(
 
         assert response.status_code == 204
 
-        # 驗證 WebSocket 廣播被調用
+        # 验证 WebSocket 广播被调用
         mock_send.assert_called_once()
 
-        # 驗證廣播的參數
+        # 验证广播的参数
         call_args = mock_send.call_args
         assert call_args[0][0] == match_id  # match_id
 
-        broadcast_data = call_args[0][1]  # 廣播的數據
+        broadcast_data = call_args[0][1]  # 广播的数据
         assert broadcast_data["type"] == "message_deleted"
         assert broadcast_data["message_id"] == message_id
         assert broadcast_data["match_id"] == match_id
         assert broadcast_data["deleted_by"] == alice_user_id
 
-        # 驗證排除了刪除者
+        # 验证排除了删除者
         assert call_args[1]["exclude_user"] == alice_user_id
 
 
@@ -627,13 +627,13 @@ async def test_delete_message_websocket_broadcast(
 async def test_delete_message_websocket_event_format(
     client: AsyncClient, matched_users: dict, test_db: AsyncSession
 ):
-    """測試刪除訊息 WebSocket 事件格式正確性"""
+    """测试删除讯息 WebSocket 事件格式正确性"""
 
     match_id = matched_users["match_id"]
     bob_token = matched_users["bob"]["token"]
     bob_user_id = matched_users["bob"]["user_id"]
 
-    # Bob 發送訊息
+    # Bob 发送讯息
     message = Message(
         match_id=match_id, sender_id=bob_user_id, content="Bob's test message", message_type="TEXT"
     )
@@ -643,41 +643,41 @@ async def test_delete_message_websocket_event_format(
 
     # Mock WebSocket manager
     with patch("app.websocket.manager.manager.send_to_match", new_callable=AsyncMock) as mock_send:
-        # Bob 刪除訊息
+        # Bob 删除讯息
         await client.delete(
             f"/api/messages/{message.id}", headers={"Authorization": f"Bearer {bob_token}"}
         )
 
-        # 獲取廣播的事件數據
+        # 获取广播的事件数据
         broadcast_data = mock_send.call_args[0][1]
 
-        # 驗證事件包含所有必要欄位
+        # 验证事件包含所有必要栏位
         required_fields = ["type", "message_id", "match_id", "deleted_by"]
         for field in required_fields:
             assert field in broadcast_data, f"Missing required field: {field}"
 
-        # 驗證事件類型
+        # 验证事件类型
         assert broadcast_data["type"] == "message_deleted"
 
-        # 驗證 UUID 格式
+        # 验证 UUID 格式
         assert uuid.UUID(broadcast_data["message_id"])
         assert uuid.UUID(broadcast_data["match_id"])
         assert uuid.UUID(broadcast_data["deleted_by"])
 
 
-# ==================== 標記所有訊息為已讀 API 測試 ====================
+# ==================== 标记所有讯息为已读 API 测试 ====================
 
 
 @pytest.mark.asyncio
 async def test_mark_all_messages_as_read_success(
     client: AsyncClient, matched_users: dict, test_db: AsyncSession
 ):
-    """測試成功標記所有未讀訊息為已讀"""
+    """测试成功标记所有未读讯息为已读"""
     match_id = matched_users["match_id"]
     alice_token = matched_users["alice"]["token"]
     bob_user_id = matched_users["bob"]["user_id"]
 
-    # Bob 發送 5 條訊息給 Alice
+    # Bob 发送 5 条讯息给 Alice
     for i in range(5):
         message = Message(
             match_id=match_id,
@@ -688,14 +688,14 @@ async def test_mark_all_messages_as_read_success(
         test_db.add(message)
     await test_db.commit()
 
-    # 確認有 5 條未讀訊息
+    # 确认有 5 条未读讯息
     result = await test_db.execute(
         select(Message).where(Message.match_id == match_id, Message.is_read.is_(None))
     )
     unread_before = len(result.scalars().all())
     assert unread_before == 5
 
-    # Alice 調用 read-all API
+    # Alice 调用 read-all API
     response = await client.post(
         f"/api/messages/matches/{match_id}/read-all",
         headers={"Authorization": f"Bearer {alice_token}"},
@@ -703,7 +703,7 @@ async def test_mark_all_messages_as_read_success(
 
     assert response.status_code == 204
 
-    # 驗證所有訊息已標記為已讀
+    # 验证所有讯息已标记为已读
     result = await test_db.execute(
         select(Message).where(Message.match_id == match_id, Message.is_read.is_(None))
     )
@@ -713,8 +713,8 @@ async def test_mark_all_messages_as_read_success(
 
 @pytest.mark.asyncio
 async def test_mark_all_messages_as_read_unauthorized(client: AsyncClient, matched_users: dict):
-    """測試未授權用戶無法標記訊息"""
-    # 創建第三個用戶
+    """测试未授权用户无法标记讯息"""
+    # 创建第三个用户
     response = await client.post(
         "/api/auth/register",
         json={"email": "eve@example.com", "password": "Eve12345", "date_of_birth": "1993-01-01"},
@@ -724,39 +724,39 @@ async def test_mark_all_messages_as_read_unauthorized(client: AsyncClient, match
 
     match_id = matched_users["match_id"]
 
-    # Eve 嘗試標記 Alice 和 Bob 的對話
+    # Eve 尝试标记 Alice 和 Bob 的对话
     response = await client.post(
         f"/api/messages/matches/{match_id}/read-all",
         headers={"Authorization": f"Bearer {eve_token}"},
     )
 
     assert response.status_code == 404
-    assert response.json()["detail"] == "配對不存在或您無權操作"
+    assert response.json()["detail"] == "配对不存在或您无权操作"
 
 
 @pytest.mark.asyncio
 async def test_mark_all_messages_as_read_no_unread(
     client: AsyncClient, matched_users: dict, test_db: AsyncSession
 ):
-    """測試沒有未讀訊息時也能正常調用（冪等）"""
+    """测试没有未读讯息时也能正常调用（幂等）"""
     from datetime import datetime
 
     match_id = matched_users["match_id"]
     alice_token = matched_users["alice"]["token"]
     bob_user_id = matched_users["bob"]["user_id"]
 
-    # Bob 發送已讀訊息
+    # Bob 发送已读讯息
     message = Message(
         match_id=match_id,
         sender_id=bob_user_id,
         content="Already read message",
         message_type="TEXT",
-        is_read=datetime.now(UTC),  # 已讀
+        is_read=datetime.now(UTC),  # 已读
     )
     test_db.add(message)
     await test_db.commit()
 
-    # Alice 調用 read-all API（應該成功但不做任何更新）
+    # Alice 调用 read-all API（应该成功但不做任何更新）
     response = await client.post(
         f"/api/messages/matches/{match_id}/read-all",
         headers={"Authorization": f"Bearer {alice_token}"},
@@ -769,17 +769,17 @@ async def test_mark_all_messages_as_read_no_unread(
 async def test_mark_all_only_marks_others_messages(
     client: AsyncClient, matched_users: dict, test_db: AsyncSession
 ):
-    """測試只標記對方的訊息，不標記自己的訊息"""
+    """测试只标记对方的讯息，不标记自己的讯息"""
     match_id = matched_users["match_id"]
     alice_token = matched_users["alice"]["token"]
     alice_user_id = matched_users["alice"]["user_id"]
     bob_user_id = matched_users["bob"]["user_id"]
 
-    # Alice 發送訊息
+    # Alice 发送讯息
     alice_msg = Message(
         match_id=match_id, sender_id=alice_user_id, content="Alice's message", message_type="TEXT"
     )
-    # Bob 發送訊息
+    # Bob 发送讯息
     bob_msg = Message(
         match_id=match_id, sender_id=bob_user_id, content="Bob's message", message_type="TEXT"
     )
@@ -789,7 +789,7 @@ async def test_mark_all_only_marks_others_messages(
     await test_db.refresh(alice_msg)
     await test_db.refresh(bob_msg)
 
-    # Alice 調用 read-all API
+    # Alice 调用 read-all API
     response = await client.post(
         f"/api/messages/matches/{match_id}/read-all",
         headers={"Authorization": f"Bearer {alice_token}"},
@@ -797,24 +797,24 @@ async def test_mark_all_only_marks_others_messages(
 
     assert response.status_code == 204
 
-    # 驗證：Bob 的訊息已讀，Alice 的訊息仍未讀
+    # 验证：Bob 的讯息已读，Alice 的讯息仍未读
     await test_db.refresh(alice_msg)
     await test_db.refresh(bob_msg)
 
-    assert alice_msg.is_read is None  # Alice 自己的訊息不應被標記
-    assert bob_msg.is_read is not None  # Bob 的訊息應被標記為已讀
+    assert alice_msg.is_read is None  # Alice 自己的讯息不应被标记
+    assert bob_msg.is_read is not None  # Bob 的讯息应被标记为已读
 
 
 @pytest.mark.asyncio
 async def test_mark_all_clears_unread_count(
     client: AsyncClient, matched_users: dict, test_db: AsyncSession
 ):
-    """測試標記後 unread_count 歸零"""
+    """测试标记后 unread_count 归零"""
     match_id = matched_users["match_id"]
     alice_token = matched_users["alice"]["token"]
     bob_user_id = matched_users["bob"]["user_id"]
 
-    # Bob 發送 3 條訊息
+    # Bob 发送 3 条讯息
     for i in range(3):
         message = Message(
             match_id=match_id,
@@ -825,7 +825,7 @@ async def test_mark_all_clears_unread_count(
         test_db.add(message)
     await test_db.commit()
 
-    # 確認 unread_count = 3
+    # 确认 unread_count = 3
     response = await client.get(
         "/api/messages/conversations", headers={"Authorization": f"Bearer {alice_token}"}
     )
@@ -835,13 +835,13 @@ async def test_mark_all_clears_unread_count(
     assert conv is not None
     assert conv["unread_count"] == 3
 
-    # Alice 調用 read-all API
+    # Alice 调用 read-all API
     await client.post(
         f"/api/messages/matches/{match_id}/read-all",
         headers={"Authorization": f"Bearer {alice_token}"},
     )
 
-    # 確認 unread_count = 0
+    # 确认 unread_count = 0
     response = await client.get(
         "/api/messages/conversations", headers={"Authorization": f"Bearer {alice_token}"}
     )
@@ -854,13 +854,13 @@ async def test_mark_all_clears_unread_count(
 async def test_mark_all_messages_sends_websocket_notification(
     client: AsyncClient, matched_users: dict, test_db: AsyncSession
 ):
-    """測試標記所有訊息為已讀時發送 WebSocket 通知給發送者"""
+    """测试标记所有讯息为已读时发送 WebSocket 通知给发送者"""
     match_id = matched_users["match_id"]
     alice_token = matched_users["alice"]["token"]
     alice_user_id = matched_users["alice"]["user_id"]
     bob_user_id = matched_users["bob"]["user_id"]
 
-    # Bob 發送 3 條訊息給 Alice
+    # Bob 发送 3 条讯息给 Alice
     messages_to_create = []
     for i in range(3):
         message = Message(
@@ -873,7 +873,7 @@ async def test_mark_all_messages_sends_websocket_notification(
         messages_to_create.append(message)
     await test_db.commit()
 
-    # 取得建立的訊息 ID
+    # 取得建立的讯息 ID
     for msg in messages_to_create:
         await test_db.refresh(msg)
     message_ids = [str(msg.id) for msg in messages_to_create]
@@ -882,7 +882,7 @@ async def test_mark_all_messages_sends_websocket_notification(
     with patch(
         "app.api.messages.manager.send_personal_message", new_callable=AsyncMock
     ) as mock_send:
-        # Alice 調用 read-all API
+        # Alice 调用 read-all API
         response = await client.post(
             f"/api/messages/matches/{match_id}/read-all",
             headers={"Authorization": f"Bearer {alice_token}"},
@@ -890,13 +890,13 @@ async def test_mark_all_messages_sends_websocket_notification(
 
         assert response.status_code == 204
 
-        # 驗證 WebSocket 通知被發送
-        assert mock_send.call_count == 3  # 3 條訊息應該發送 3 次通知
+        # 验证 WebSocket 通知被发送
+        assert mock_send.call_count == 3  # 3 条讯息应该发送 3 次通知
 
-        # 驗證每次通知都發送給 Bob（訊息發送者）
+        # 验证每次通知都发送给 Bob（讯息发送者）
         for call in mock_send.call_args_list:
             args, kwargs = call
-            assert args[0] == str(bob_user_id)  # 通知發送給 Bob
+            assert args[0] == str(bob_user_id)  # 通知发送给 Bob
             payload = args[1]
             assert payload["type"] == "read_receipt"
             assert payload["message_id"] in message_ids
@@ -908,20 +908,20 @@ async def test_mark_all_messages_sends_websocket_notification(
 async def test_mark_all_messages_no_notification_when_no_unread(
     client: AsyncClient, matched_users: dict, test_db: AsyncSession
 ):
-    """測試沒有未讀訊息時不發送 WebSocket 通知"""
+    """测试没有未读讯息时不发送 WebSocket 通知"""
     from datetime import datetime
 
     match_id = matched_users["match_id"]
     alice_token = matched_users["alice"]["token"]
     bob_user_id = matched_users["bob"]["user_id"]
 
-    # Bob 發送 1 條已讀訊息
+    # Bob 发送 1 条已读讯息
     message = Message(
         match_id=match_id,
         sender_id=bob_user_id,
         content="Already read message",
         message_type="TEXT",
-        is_read=datetime.now(UTC),  # 已讀
+        is_read=datetime.now(UTC),  # 已读
     )
     test_db.add(message)
     await test_db.commit()
@@ -930,7 +930,7 @@ async def test_mark_all_messages_no_notification_when_no_unread(
     with patch(
         "app.api.messages.manager.send_personal_message", new_callable=AsyncMock
     ) as mock_send:
-        # Alice 調用 read-all API
+        # Alice 调用 read-all API
         response = await client.post(
             f"/api/messages/matches/{match_id}/read-all",
             headers={"Authorization": f"Bearer {alice_token}"},
@@ -938,7 +938,7 @@ async def test_mark_all_messages_no_notification_when_no_unread(
 
         assert response.status_code == 204
 
-        # 驗證沒有發送任何 WebSocket 通知
+        # 验证没有发送任何 WebSocket 通知
         assert mock_send.call_count == 0
 
 
@@ -956,7 +956,7 @@ async def test_mark_all_messages_no_notification_when_no_unread(
 async def test_invalid_id_returns_422(
     client: AsyncClient, matched_users: dict, method: str, path: str
 ):
-    """ID 格式錯誤由參數驗證擋下（422），而非查詢資料庫時拋錯（500）"""
+    """ID 格式错误由参数验证挡下（422），而非查询资料库时抛错（500）"""
     response = await getattr(client, method)(
         path.format(match_id=matched_users["match_id"]),
         headers={"Authorization": f"Bearer {matched_users['alice']['token']}"},

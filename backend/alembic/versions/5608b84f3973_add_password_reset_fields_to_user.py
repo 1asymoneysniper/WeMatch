@@ -18,7 +18,7 @@ depends_on = None
 
 
 def upgrade() -> None:
-    # 添加密碼重置欄位
+    # 添加密码重置栏位
     op.add_column("users", sa.Column("password_reset_token", sa.String(length=255), nullable=True))
     op.add_column(
         "users", sa.Column("password_reset_expires", sa.DateTime(timezone=True), nullable=True)
@@ -29,7 +29,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    # 移除密碼重置欄位
+    # 移除密码重置栏位
     op.drop_index(op.f("ix_users_password_reset_token"), table_name="users")
     op.drop_column("users", "password_reset_expires")
     op.drop_column("users", "password_reset_token")

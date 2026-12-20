@@ -1,5 +1,5 @@
 /**
- * 工具函數導出
+ * 工具函数导出
  */
 
 export * from './helpers'

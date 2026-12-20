@@ -1,4 +1,4 @@
-"""照片審核功能測試"""
+"""照片审核功能测试"""
 
 import io
 import uuid
@@ -22,7 +22,7 @@ from app.services.photo_moderation import PhotoModerationService
 
 @pytest_asyncio.fixture
 async def test_user(test_db: AsyncSession):
-    """建立測試用戶"""
+    """建立测试用户"""
     user = User(
         id=uuid.uuid4(),
         email="photo_test@example.com",
@@ -40,13 +40,13 @@ async def test_user(test_db: AsyncSession):
 
 @pytest_asyncio.fixture
 async def test_profile(test_db: AsyncSession, test_user: User):
-    """建立測試個人檔案"""
+    """建立测试个人档案"""
     profile = Profile(
         id=uuid.uuid4(),
         user_id=test_user.id,
-        display_name="測試用戶",
+        display_name="测试用户",
         gender="male",
-        bio="這是測試簡介",
+        bio="这是测试简介",
     )
     test_db.add(profile)
     await test_db.commit()
@@ -56,7 +56,7 @@ async def test_profile(test_db: AsyncSession, test_user: User):
 
 @pytest_asyncio.fixture
 async def admin_user(test_db: AsyncSession):
-    """建立管理員用戶"""
+    """建立管理员用户"""
     admin = User(
         id=uuid.uuid4(),
         email="admin@example.com",
@@ -75,7 +75,7 @@ async def admin_user(test_db: AsyncSession):
 
 @pytest_asyncio.fixture
 async def pending_photo(test_db: AsyncSession, test_profile: Profile):
-    """建立待審核照片"""
+    """建立待审核照片"""
     photo = Photo(
         id=uuid.uuid4(),
         profile_id=test_profile.id,
@@ -97,7 +97,7 @@ async def pending_photo(test_db: AsyncSession, test_profile: Profile):
 
 @pytest_asyncio.fixture
 async def approved_photo(test_db: AsyncSession, test_profile: Profile):
-    """建立已審核照片"""
+    """建立已审核照片"""
     photo = Photo(
         id=uuid.uuid4(),
         profile_id=test_profile.id,
@@ -120,7 +120,7 @@ async def approved_photo(test_db: AsyncSession, test_profile: Profile):
 
 @pytest.fixture
 def sample_image_bytes():
-    """產生測試用 JPEG 圖片"""
+    """产生测试用 JPEG 图片"""
     img = Image.new("RGB", (800, 600), color="blue")
     buffer = io.BytesIO()
     img.save(buffer, format="JPEG")
@@ -133,10 +133,10 @@ def sample_image_bytes():
 
 @pytest.mark.asyncio
 class TestPhotoModerationService:
-    """PhotoModerationService 測試"""
+    """PhotoModerationService 测试"""
 
     async def test_get_pending_photos_success(self, test_db: AsyncSession, pending_photo: Photo):
-        """測試：成功取得待審核照片列表"""
+        """测试：成功取得待审核照片列表"""
         photos, total = await PhotoModerationService.get_pending_photos(
             db=test_db, page=1, page_size=20
         )
@@ -147,16 +147,16 @@ class TestPhotoModerationService:
     async def test_get_pending_photos_excludes_approved(
         self, test_db: AsyncSession, approved_photo: Photo
     ):
-        """測試：已審核照片不在待審核列表中"""
+        """测试：已审核照片不在待审核列表中"""
         photos, total = await PhotoModerationService.get_pending_photos(db=test_db)
 
-        # 已審核照片不應出現在待審核列表
+        # 已审核照片不应出现在待审核列表
         assert not any(p["id"] == str(approved_photo.id) for p in photos)
 
     async def test_get_pending_photos_with_status_filter(
         self, test_db: AsyncSession, approved_photo: Photo
     ):
-        """測試：使用狀態篩選"""
+        """测试：使用状态筛选"""
         photos, total = await PhotoModerationService.get_pending_photos(
             db=test_db, status="APPROVED"
         )
@@ -166,15 +166,15 @@ class TestPhotoModerationService:
     async def test_review_photo_approve_success(
         self, test_db: AsyncSession, pending_photo: Photo, admin_user: User
     ):
-        """測試：成功批准照片"""
+        """测试：成功批准照片"""
         success, message = await PhotoModerationService.review_photo(
             db=test_db, photo_id=pending_photo.id, admin_id=admin_user.id, status="APPROVED"
         )
 
         assert success is True
-        assert message == "審核完成"
+        assert message == "审核完成"
 
-        # 驗證狀態已更新
+        # 验证状态已更新
         await test_db.refresh(pending_photo)
         assert pending_photo.moderation_status == "APPROVED"
         assert pending_photo.reviewed_by == admin_user.id
@@ -183,25 +183,25 @@ class TestPhotoModerationService:
     async def test_review_photo_reject_success(
         self, test_db: AsyncSession, pending_photo: Photo, admin_user: User
     ):
-        """測試：成功拒絕照片"""
+        """测试：成功拒绝照片"""
         success, message = await PhotoModerationService.review_photo(
             db=test_db,
             photo_id=pending_photo.id,
             admin_id=admin_user.id,
             status="REJECTED",
-            rejection_reason="包含不當內容",
+            rejection_reason="包含不当内容",
         )
 
         assert success is True
 
         await test_db.refresh(pending_photo)
         assert pending_photo.moderation_status == "REJECTED"
-        assert pending_photo.rejection_reason == "包含不當內容"
+        assert pending_photo.rejection_reason == "包含不当内容"
 
     async def test_review_photo_reject_without_reason_fails(
         self, test_db: AsyncSession, pending_photo: Photo, admin_user: User
     ):
-        """測試：拒絕時未提供原因應失敗"""
+        """测试：拒绝时未提供原因应失败"""
         success, message = await PhotoModerationService.review_photo(
             db=test_db,
             photo_id=pending_photo.id,
@@ -211,21 +211,21 @@ class TestPhotoModerationService:
         )
 
         assert success is False
-        assert message == "拒絕時必須提供原因"
+        assert message == "拒绝时必须提供原因"
 
     async def test_review_photo_invalid_status_fails(
         self, test_db: AsyncSession, pending_photo: Photo, admin_user: User
     ):
-        """測試：無效狀態應失敗"""
+        """测试：无效状态应失败"""
         success, message = await PhotoModerationService.review_photo(
             db=test_db, photo_id=pending_photo.id, admin_id=admin_user.id, status="INVALID"
         )
 
         assert success is False
-        assert message == "無效的審核狀態"
+        assert message == "无效的审核状态"
 
     async def test_review_nonexistent_photo_fails(self, test_db: AsyncSession, admin_user: User):
-        """測試：審核不存在的照片應失敗"""
+        """测试：审核不存在的照片应失败"""
         fake_id = uuid.uuid4()
         success, message = await PhotoModerationService.review_photo(
             db=test_db, photo_id=fake_id, admin_id=admin_user.id, status="APPROVED"
@@ -237,7 +237,7 @@ class TestPhotoModerationService:
     async def test_get_stats(
         self, test_db: AsyncSession, pending_photo: Photo, approved_photo: Photo
     ):
-        """測試：取得統計數據"""
+        """测试：取得统计数据"""
         stats = await PhotoModerationService.get_stats(test_db)
 
         assert "pending_photos" in stats
@@ -247,7 +247,7 @@ class TestPhotoModerationService:
         assert stats["approved_photos"] >= 1
 
     async def test_get_photo_detail(self, test_db: AsyncSession, pending_photo: Photo):
-        """測試：取得照片詳情"""
+        """测试：取得照片详情"""
         detail = await PhotoModerationService.get_photo_detail(test_db, pending_photo.id)
 
         assert detail is not None
@@ -256,13 +256,13 @@ class TestPhotoModerationService:
         assert detail["moderation_status"] == "PENDING"
 
     async def test_get_photo_detail_nonexistent(self, test_db: AsyncSession):
-        """測試：取得不存在照片的詳情"""
+        """测试：取得不存在照片的详情"""
         fake_id = uuid.uuid4()
         detail = await PhotoModerationService.get_photo_detail(test_db, fake_id)
         assert detail is None
 
     async def test_mask_email(self):
-        """測試：Email 遮罩"""
+        """测试：Email 遮罩"""
         assert PhotoModerationService._mask_email("test@example.com") == "t***t@example.com"
         assert PhotoModerationService._mask_email("abc@example.com") == "a***c@example.com"
         assert PhotoModerationService._mask_email("ab@example.com") == "a***@example.com"
@@ -273,12 +273,12 @@ class TestPhotoModerationService:
 
 @pytest.mark.asyncio
 class TestTrustScoreIntegration:
-    """信任分數整合測試"""
+    """信任分数整合测试"""
 
     async def test_rejected_photo_decreases_trust_score(
         self, test_db: AsyncSession, pending_photo: Photo, admin_user: User, test_user: User
     ):
-        """測試：照片被拒絕時扣除信任分數"""
+        """测试：照片被拒绝时扣除信任分数"""
         initial_score = test_user.trust_score
 
         await PhotoModerationService.review_photo(
@@ -286,7 +286,7 @@ class TestTrustScoreIntegration:
             photo_id=pending_photo.id,
             admin_id=admin_user.id,
             status="REJECTED",
-            rejection_reason="違規內容",
+            rejection_reason="违规内容",
         )
 
         await test_db.refresh(test_user)
@@ -296,7 +296,7 @@ class TestTrustScoreIntegration:
     async def test_approved_photo_does_not_change_trust_score(
         self, test_db: AsyncSession, pending_photo: Photo, admin_user: User, test_user: User
     ):
-        """測試：照片通過審核不影響信任分數"""
+        """测试：照片通过审核不影响信任分数"""
         initial_score = test_user.trust_score
 
         await PhotoModerationService.review_photo(
@@ -312,12 +312,12 @@ class TestTrustScoreIntegration:
 
 @pytest.mark.asyncio
 class TestPhotoModel:
-    """Photo 模型測試"""
+    """Photo 模型测试"""
 
     async def test_new_photo_default_status_is_pending(
         self, test_db: AsyncSession, test_profile: Profile
     ):
-        """測試：新建照片預設狀態為 PENDING"""
+        """测试：新建照片预设状态为 PENDING"""
         photo = Photo(
             profile_id=test_profile.id,
             url="/uploads/test.jpg",
@@ -335,7 +335,7 @@ class TestPhotoModel:
     async def test_photo_has_auto_moderation_fields(
         self, test_db: AsyncSession, test_profile: Profile
     ):
-        """測試：照片有自動審核欄位"""
+        """测试：照片有自动审核栏位"""
         photo = Photo(
             profile_id=test_profile.id,
             url="/uploads/test.jpg",
@@ -355,7 +355,7 @@ class TestPhotoModel:
 
 @pytest.mark.asyncio
 class TestRejectionTakedown:
-    """照片駁回下架鏈測試"""
+    """照片驳回下架链测试"""
 
     async def test_reject_primary_promotes_next_photo(
         self,
@@ -364,13 +364,13 @@ class TestRejectionTakedown:
         approved_photo: Photo,
         admin_user: User,
     ):
-        """駁回主頭像後，主頭像遞補到下一張未被駁回的照片"""
+        """驳回主头像后，主头像递补到下一张未被驳回的照片"""
         success, _ = await PhotoModerationService.review_photo(
             db=test_db,
             photo_id=pending_photo.id,
             admin_id=admin_user.id,
             status="REJECTED",
-            rejection_reason="違規內容",
+            rejection_reason="违规内容",
         )
 
         assert success is True
@@ -386,10 +386,10 @@ class TestRejectionTakedown:
         pending_photo: Photo,
         admin_user: User,
     ):
-        """駁回唯一照片後，檔案完整度轉為 False（自動退出探索池）"""
-        # 補齊興趣讓檔案先處於完整狀態
+        """驳回唯一照片后，档案完整度转为 False（自动退出探索池）"""
+        # 补齐兴趣让档案先处于完整状态
         tags = [
-            InterestTag(name=f"下架測試-{uuid.uuid4().hex[:6]}", category="lifestyle")
+            InterestTag(name=f"下架测试-{uuid.uuid4().hex[:6]}", category="lifestyle")
             for _ in range(3)
         ]
         for tag in tags:
@@ -406,7 +406,7 @@ class TestRejectionTakedown:
             photo_id=pending_photo.id,
             admin_id=admin_user.id,
             status="REJECTED",
-            rejection_reason="違規內容",
+            rejection_reason="违规内容",
         )
 
         await test_db.refresh(test_profile)
@@ -415,7 +415,7 @@ class TestRejectionTakedown:
     async def test_reject_quarantines_photo_file(
         self, test_db: AsyncSession, pending_photo: Photo, admin_user: User
     ):
-        """駁回後實體檔案移入隔離區（下架但保留供申訴審閱）"""
+        """驳回后实体档案移入隔离区（下架但保留供申诉审阅）"""
         with patch(
             "app.services.photo_moderation.file_storage.quarantine_photo",
             new_callable=AsyncMock,
@@ -426,7 +426,7 @@ class TestRejectionTakedown:
                 photo_id=pending_photo.id,
                 admin_id=admin_user.id,
                 status="REJECTED",
-                rejection_reason="違規內容",
+                rejection_reason="违规内容",
             )
 
         assert success is True
@@ -435,13 +435,13 @@ class TestRejectionTakedown:
     async def test_rejected_photo_cannot_be_rereviewed(
         self, test_db: AsyncSession, pending_photo: Photo, admin_user: User
     ):
-        """REJECTED 為終態：檔案已下架，不可重審復活（申訴成功應重新上傳）"""
+        """REJECTED 为终态：档案已下架，不可重审复活（申诉成功应重新上传）"""
         await PhotoModerationService.review_photo(
             db=test_db,
             photo_id=pending_photo.id,
             admin_id=admin_user.id,
             status="REJECTED",
-            rejection_reason="違規內容",
+            rejection_reason="违规内容",
         )
 
         success, message = await PhotoModerationService.review_photo(
@@ -452,12 +452,12 @@ class TestRejectionTakedown:
         )
 
         assert success is False
-        assert message == "照片已駁回下架，重新上架請透過申訴或重新上傳"
+        assert message == "照片已驳回下架，重新上架请透过申诉或重新上传"
 
     async def test_approve_keeps_primary_and_file(
         self, test_db: AsyncSession, pending_photo: Photo, admin_user: User
     ):
-        """通過審核不影響主頭像，檔案也不會被隔離"""
+        """通过审核不影响主头像，档案也不会被隔离"""
         with patch(
             "app.services.photo_moderation.file_storage.quarantine_photo",
             new_callable=AsyncMock,
@@ -493,7 +493,7 @@ def make_photo(profile: Profile, name: str, status: str, **fields) -> Photo:
 
 @pytest.mark.asyncio
 class TestModerationLog:
-    """審核結果寫入審核日誌（獨立 session，審核失敗也不遺失）"""
+    """审核结果写入审核日志（独立 session，审核失败也不遗失）"""
 
     async def _logs(self, db: AsyncSession, user: User) -> list[ModerationLog]:
         result = await db.execute(select(ModerationLog).where(ModerationLog.user_id == user.id))
@@ -523,7 +523,7 @@ class TestModerationLog:
             photo_id=pending_photo.id,
             admin_id=admin_user.id,
             status="REJECTED",
-            rejection_reason="包含不當內容",
+            rejection_reason="包含不当内容",
         )
 
         [log] = await self._logs(test_db, test_user)
@@ -533,19 +533,19 @@ class TestModerationLog:
             log.is_approved,
             log.violations,
             log.action_taken,
-        ) == ("PHOTO", str(pending_photo.id), False, '["包含不當內容"]', "REJECTED")
+        ) == ("PHOTO", str(pending_photo.id), False, '["包含不当内容"]', "REJECTED")
 
 
 @pytest.mark.asyncio
 class TestPhotoQueries:
-    """列表分頁、詳情欄位與統計數字"""
+    """列表分页、详情栏位与统计数字"""
 
     async def test_pending_list_paginates_oldest_first(
         self, test_db: AsyncSession, test_user: User, test_profile: Profile, admin_user: User
     ):
-        """依上傳時間由舊到新分頁；列表欄位屬於照片擁有者而非審核者"""
+        """依上传时间由旧到新分页；列表栏位属于照片拥有者而非审核者"""
         base = datetime(2026, 1, 1, tzinfo=UTC)
-        # 依新到舊插入，避免結果碰巧符合插入順序
+        # 依新到旧插入，避免结果碰巧符合插入顺序
         photos = [
             make_photo(test_profile, f"page{i}", "PENDING", created_at=base + timedelta(hours=i))
             for i in (2, 0, 1)
@@ -574,7 +574,7 @@ class TestPhotoQueries:
             "profile_id": str(test_profile.id),
             "user_id": str(test_user.id),
             "user_email": "p***t@example.com",
-            "display_name": "測試用戶",
+            "display_name": "测试用户",
             "moderation_status": "PENDING",
             "created_at": base.isoformat(),
             "file_size": 1000,
@@ -582,7 +582,7 @@ class TestPhotoQueries:
             "height": 80,
         }
 
-        # 依狀態篩選時，使用者欄位仍是照片擁有者（照片也以 reviewed_by 關聯到審核者）
+        # 依状态筛选时，使用者栏位仍是照片拥有者（照片也以 reviewed_by 关联到审核者）
         [approved_row], _ = await PhotoModerationService.get_pending_photos(
             db=test_db, status="APPROVED"
         )
@@ -600,7 +600,7 @@ class TestPhotoQueries:
             created_at=created,
             reviewed_at=reviewed,
             reviewed_by=admin_user.id,
-            rejection_reason="裸露內容",
+            rejection_reason="裸露内容",
             auto_moderation_score=12,
             auto_moderation_labels='["label"]',
         )
@@ -616,9 +616,9 @@ class TestPhotoQueries:
             "profile_id": str(test_profile.id),
             "user_id": str(test_user.id),
             "user_email": "p***t@example.com",
-            "display_name": "測試用戶",
+            "display_name": "测试用户",
             "moderation_status": "REJECTED",
-            "rejection_reason": "裸露內容",
+            "rejection_reason": "裸露内容",
             "reviewed_at": reviewed.isoformat(),
             "created_at": created.isoformat(),
             "file_size": 1000,
@@ -637,10 +637,10 @@ class TestPhotoQueries:
     async def test_stats_counts_today_by_utc_date(
         self, test_db: AsyncSession, test_profile: Profile, monkeypatch
     ):
-        """「今日」以 UTC 日期計算，從 00:00:00 起算（含）
+        """「今日」以 UTC 日期计算，从 00:00:00 起算（含）
 
-        模擬部署在 UTC+8 主機、UTC 時間 1/1 20:34:56.789（當地已是 1/2 04:34）。
-        時分秒都不為 0，才看得出「今日起點」是否歸零到 00:00:00.000000。
+        模拟部署在 UTC+8 主机、UTC 时间 1/1 20:34:56.789（当地已是 1/2 04:34）。
+        时分秒都不为 0，才看得出「今日起点」是否归零到 00:00:00.000000。
         """
         frozen_utc = datetime(2026, 1, 1, 20, 34, 56, 789000, tzinfo=UTC)
         real_datetime = photo_moderation.datetime
@@ -689,7 +689,7 @@ class TestPhotoQueries:
     async def test_reviewed_at_is_utc_on_utc8_host(
         self, test_db: AsyncSession, pending_photo: Photo, admin_user: User, monkeypatch
     ):
-        """審核時間以 UTC 記錄：在 UTC+8 主機誤用 now() 會存成 8 小時後"""
+        """审核时间以 UTC 记录：在 UTC+8 主机误用 now() 会存成 8 小时后"""
         real_datetime = photo_moderation.datetime
 
         class _Utc8Datetime(real_datetime):

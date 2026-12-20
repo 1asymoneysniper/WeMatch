@@ -1,5 +1,5 @@
 /**
- * Discovery Store 單元測試
+ * Discovery Store 单元测试
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
@@ -22,8 +22,8 @@ describe('Discovery Store', () => {
     vi.clearAllMocks()
   })
 
-  describe('初始狀態', () => {
-    it('應該初始化為空狀態', () => {
+  describe('初始状态', () => {
+    it('应该初始化为空状态', () => {
       const store = useDiscoveryStore()
 
       expect(store.candidates).toEqual([])
@@ -35,8 +35,8 @@ describe('Discovery Store', () => {
     })
   })
 
-  describe('瀏覽候選人', () => {
-    it('應該成功獲取候選人列表', async () => {
+  describe('浏览候选人', () => {
+    it('应该成功获取候选人列表', async () => {
       const store = useDiscoveryStore()
       const mockCandidates = [
         { id: 'user1', display_name: 'Alice', age: 25, bio: 'Hello' },
@@ -57,7 +57,7 @@ describe('Discovery Store', () => {
       expect(store.loading).toBe(false)
     })
 
-    it('應該處理空候選人列表', async () => {
+    it('应该处理空候选人列表', async () => {
       const store = useDiscoveryStore()
 
       apiClient.get.mockResolvedValue({ data: [] })
@@ -68,22 +68,22 @@ describe('Discovery Store', () => {
       expect(store.currentCandidate).toBeNull()
     })
 
-    it('應該處理獲取候選人失敗', async () => {
+    it('应该处理获取候选人失败', async () => {
       const store = useDiscoveryStore()
 
       apiClient.get.mockRejectedValue({
         response: {
           data: {
-            detail: '無法取得候選人列表'
+            detail: '无法取得候选人列表'
           }
         }
       })
 
       await expect(store.browseCandidates()).rejects.toThrow()
-      expect(store.error).toBe('無法取得候選人列表')
+      expect(store.error).toBe('无法取得候选人列表')
     })
 
-    it('應該使用預設限制數量', async () => {
+    it('应该使用预设限制数量', async () => {
       const store = useDiscoveryStore()
 
       apiClient.get.mockResolvedValue({ data: [] })
@@ -96,8 +96,8 @@ describe('Discovery Store', () => {
     })
   })
 
-  describe('喜歡用戶', () => {
-    it('應該成功喜歡用戶（未配對）', async () => {
+  describe('喜欢用户', () => {
+    it('应该成功喜欢用户（未配对）', async () => {
       const store = useDiscoveryStore()
 
       store.candidates = [
@@ -115,12 +115,12 @@ describe('Discovery Store', () => {
       expect(apiClient.post).toHaveBeenCalledWith('/discovery/like/user1')
       expect(result.liked).toBe(true)
       expect(result.is_match).toBe(false)
-      // likeUser 不再移除候選人，移除改由呼叫端在退場動畫後呼叫
+      // likeUser 不再移除候选人，移除改由呼叫端在退场动画后呼叫
       expect(store.candidates.length).toBe(2)
       expect(store.currentCandidate.id).toBe('user1')
     })
 
-    it('應該成功喜歡用戶並配對成功', async () => {
+    it('应该成功喜欢用户并配对成功', async () => {
       const store = useDiscoveryStore()
 
       store.candidates = [
@@ -146,7 +146,7 @@ describe('Discovery Store', () => {
       expect(store.matches.length).toBe(1)
     })
 
-    it('喜歡用戶後不應自動移除候選人（移除由呼叫端負責）', async () => {
+    it('喜欢用户后不应自动移除候选人（移除由呼叫端负责）', async () => {
       const store = useDiscoveryStore()
 
       store.candidates = [{ id: 'user1', display_name: 'Alice' }]
@@ -158,29 +158,29 @@ describe('Discovery Store', () => {
 
       await store.likeUser('user1')
 
-      // likeUser 只負責 API 與配對處理，不移除候選人；移除改由呼叫端在退場動畫後執行
+      // likeUser 只负责 API 与配对处理，不移除候选人；移除改由呼叫端在退场动画后执行
       expect(store.candidates.length).toBe(1)
       expect(store.currentCandidate.id).toBe('user1')
     })
 
-    it('應該處理喜歡用戶失敗', async () => {
+    it('应该处理喜欢用户失败', async () => {
       const store = useDiscoveryStore()
 
       apiClient.post.mockRejectedValue({
         response: {
           data: {
-            detail: '操作失敗'
+            detail: '操作失败'
           }
         }
       })
 
       await expect(store.likeUser('user1')).rejects.toThrow()
-      expect(store.error).toBe('操作失敗')
+      expect(store.error).toBe('操作失败')
     })
   })
 
-  describe('跳過用戶', () => {
-    it('應該成功跳過用戶', async () => {
+  describe('跳过用户', () => {
+    it('应该成功跳过用户', async () => {
       const store = useDiscoveryStore()
 
       store.candidates = [
@@ -195,29 +195,29 @@ describe('Discovery Store', () => {
 
       expect(apiClient.post).toHaveBeenCalledWith('/discovery/pass/user1')
       expect(result).toBe(true)
-      // passUser 不再移除候選人，移除改由呼叫端在退場動畫後呼叫
+      // passUser 不再移除候选人，移除改由呼叫端在退场动画后呼叫
       expect(store.candidates.length).toBe(2)
       expect(store.currentCandidate.id).toBe('user1')
     })
 
-    it('應該處理跳過用戶失敗', async () => {
+    it('应该处理跳过用户失败', async () => {
       const store = useDiscoveryStore()
 
       apiClient.post.mockRejectedValue({
         response: {
           data: {
-            detail: '操作失敗'
+            detail: '操作失败'
           }
         }
       })
 
       await expect(store.passUser('user1')).rejects.toThrow()
-      expect(store.error).toBe('操作失敗')
+      expect(store.error).toBe('操作失败')
     })
   })
 
-  describe('獲取配對列表', () => {
-    it('應該成功獲取配對列表', async () => {
+  describe('获取配对列表', () => {
+    it('应该成功获取配对列表', async () => {
       const store = useDiscoveryStore()
       const mockMatches = [
         { match_id: 'match1', user: { id: 'user1', display_name: 'Alice' } },
@@ -233,24 +233,24 @@ describe('Discovery Store', () => {
       expect(result).toEqual(mockMatches)
     })
 
-    it('應該處理獲取配對列表失敗', async () => {
+    it('应该处理获取配对列表失败', async () => {
       const store = useDiscoveryStore()
 
       apiClient.get.mockRejectedValue({
         response: {
           data: {
-            detail: '無法取得配對列表'
+            detail: '无法取得配对列表'
           }
         }
       })
 
       await expect(store.fetchMatches()).rejects.toThrow()
-      expect(store.error).toBe('無法取得配對列表')
+      expect(store.error).toBe('无法取得配对列表')
     })
   })
 
-  describe('取消配對', () => {
-    it('應該成功取消配對', async () => {
+  describe('取消配对', () => {
+    it('应该成功取消配对', async () => {
       const store = useDiscoveryStore()
 
       store.matches = [
@@ -268,24 +268,24 @@ describe('Discovery Store', () => {
       expect(store.matches[0].match_id).toBe('match2')
     })
 
-    it('應該處理取消配對失敗', async () => {
+    it('应该处理取消配对失败', async () => {
       const store = useDiscoveryStore()
 
       apiClient.delete.mockRejectedValue({
         response: {
           data: {
-            detail: '取消配對失敗'
+            detail: '取消配对失败'
           }
         }
       })
 
       await expect(store.unmatch('match1')).rejects.toThrow()
-      expect(store.error).toBe('取消配對失敗')
+      expect(store.error).toBe('取消配对失败')
     })
   })
 
-  describe('移除當前候選人', () => {
-    it('應該移除當前候選人並切換到下一個', () => {
+  describe('移除当前候选人', () => {
+    it('应该移除当前候选人并切换到下一个', () => {
       const store = useDiscoveryStore()
 
       store.candidates = [
@@ -301,7 +301,7 @@ describe('Discovery Store', () => {
       expect(store.currentCandidate.id).toBe('user2')
     })
 
-    it('應該在移除最後一個候選人時設置 currentCandidate 為 null', () => {
+    it('应该在移除最后一个候选人时设置 currentCandidate 为 null', () => {
       const store = useDiscoveryStore()
 
       store.candidates = [{ id: 'user1', display_name: 'Alice' }]
@@ -314,8 +314,8 @@ describe('Discovery Store', () => {
     })
   })
 
-  describe('清除上次配對', () => {
-    it('應該清除 lastMatchedUser', () => {
+  describe('清除上次配对', () => {
+    it('应该清除 lastMatchedUser', () => {
       const store = useDiscoveryStore()
 
       store.lastMatchedUser = { id: 'user1', display_name: 'Alice' }
@@ -326,8 +326,8 @@ describe('Discovery Store', () => {
     })
   })
 
-  describe('Computed 屬性', () => {
-    it('hasCandidates 應該正確判斷是否有候選人', () => {
+  describe('Computed 属性', () => {
+    it('hasCandidates 应该正确判断是否有候选人', () => {
       const store = useDiscoveryStore()
 
       expect(store.hasCandidates).toBe(false)
@@ -337,7 +337,7 @@ describe('Discovery Store', () => {
       expect(store.hasCandidates).toBe(true)
     })
 
-    it('hasMatches 應該正確判斷是否有配對', () => {
+    it('hasMatches 应该正确判断是否有配对', () => {
       const store = useDiscoveryStore()
 
       expect(store.hasMatches).toBe(false)
@@ -347,7 +347,7 @@ describe('Discovery Store', () => {
       expect(store.hasMatches).toBe(true)
     })
 
-    it('matchCount 應該正確計算配對數量', () => {
+    it('matchCount 应该正确计算配对数量', () => {
       const store = useDiscoveryStore()
 
       expect(store.matchCount).toBe(0)
@@ -362,11 +362,11 @@ describe('Discovery Store', () => {
     })
   })
 
-  describe('錯誤處理', () => {
-    it('應該正確清除錯誤訊息', () => {
+  describe('错误处理', () => {
+    it('应该正确清除错误讯息', () => {
       const store = useDiscoveryStore()
 
-      store.error = '某個錯誤訊息'
+      store.error = '某个错误讯息'
 
       store.clearError()
 
@@ -375,10 +375,10 @@ describe('Discovery Store', () => {
   })
 
   describe('重置 Store', () => {
-    it('應該正確重置所有狀態', () => {
+    it('应该正确重置所有状态', () => {
       const store = useDiscoveryStore()
 
-      // 設置一些狀態
+      // 设置一些状态
       store.candidates = [{ id: 'user1' }]
       store.matches = [{ match_id: 'match1' }]
       store.currentCandidate = { id: 'user1' }
@@ -411,7 +411,7 @@ describe('Discovery Store', () => {
       additional_candidates: 3
     }
 
-    it('應該取得空池放寬建議', async () => {
+    it('应该取得空池放宽建议', async () => {
       const store = useDiscoveryStore()
       apiClient.get.mockResolvedValue({ data: { suggestions: [distanceSuggestion] } })
 
@@ -422,7 +422,7 @@ describe('Discovery Store', () => {
       expect(store.expandSuggestions).toEqual([distanceSuggestion])
     })
 
-    it('取得建議失敗時應回傳空陣列而不拋錯（建議為加值功能）', async () => {
+    it('取得建议失败时应回传空阵列而不抛错（建议为加值功能）', async () => {
       const store = useDiscoveryStore()
       store.expandSuggestions = [distanceSuggestion]
       apiClient.get.mockRejectedValue(new Error('Network Error'))
@@ -433,7 +433,7 @@ describe('Discovery Store', () => {
       expect(store.expandSuggestions).toEqual([])
     })
 
-    it('套用距離建議應 PATCH 偏好並重新載入候選人', async () => {
+    it('套用距离建议应 PATCH 偏好并重新载入候选人', async () => {
       const store = useDiscoveryStore()
       store.expandSuggestions = [distanceSuggestion]
       apiClient.patch.mockResolvedValue({ data: {} })
@@ -447,7 +447,7 @@ describe('Discovery Store', () => {
       expect(store.expandSuggestions).toEqual([])
     })
 
-    it('套用年齡建議應 PATCH 年齡區間', async () => {
+    it('套用年龄建议应 PATCH 年龄区间', async () => {
       const store = useDiscoveryStore()
       apiClient.patch.mockResolvedValue({ data: {} })
       apiClient.get.mockResolvedValue({ data: [] })
@@ -460,16 +460,16 @@ describe('Discovery Store', () => {
       })
     })
 
-    it('套用建議失敗時應設定錯誤並拋出', async () => {
+    it('套用建议失败时应设定错误并抛出', async () => {
       const store = useDiscoveryStore()
-      apiClient.patch.mockRejectedValue({ response: { data: { detail: '更新失敗' } } })
+      apiClient.patch.mockRejectedValue({ response: { data: { detail: '更新失败' } } })
 
       await expect(store.applyExpandSuggestion(distanceSuggestion)).rejects.toBeDefined()
-      expect(store.error).toBe('更新失敗')
+      expect(store.error).toBe('更新失败')
       expect(apiClient.get).not.toHaveBeenCalled()
     })
 
-    it('$reset 應清除建議', () => {
+    it('$reset 应清除建议', () => {
       const store = useDiscoveryStore()
       store.expandSuggestions = [distanceSuggestion]
 
@@ -479,13 +479,13 @@ describe('Discovery Store', () => {
     })
   })
 
-  describe('誰喜歡我（Likes You）', () => {
+  describe('谁喜欢我（Likes You）', () => {
     const mockLikers = [
       { user_id: 'user1', display_name: 'Alice', age: 25 },
       { user_id: 'user2', display_name: 'Bob', age: 28 }
     ]
 
-    it('應該成功取得誰喜歡我列表', async () => {
+    it('应该成功取得谁喜欢我列表', async () => {
       const store = useDiscoveryStore()
       apiClient.get.mockResolvedValue({ data: mockLikers })
 
@@ -498,17 +498,17 @@ describe('Discovery Store', () => {
       expect(store.likesYouLoading).toBe(false)
     })
 
-    it('應該處理取得列表失敗', async () => {
+    it('应该处理取得列表失败', async () => {
       const store = useDiscoveryStore()
       apiClient.get.mockRejectedValue({
-        response: { data: { detail: '無法取得誰喜歡我列表' } }
+        response: { data: { detail: '无法取得谁喜欢我列表' } }
       })
 
       await expect(store.fetchLikesYou()).rejects.toBeDefined()
-      expect(store.error).toBe('無法取得誰喜歡我列表')
+      expect(store.error).toBe('无法取得谁喜欢我列表')
     })
 
-    it('removeFromLikesYou 應該移除指定用戶', () => {
+    it('removeFromLikesYou 应该移除指定用户', () => {
       const store = useDiscoveryStore()
       store.likesYou = [...mockLikers]
 
@@ -518,7 +518,7 @@ describe('Discovery Store', () => {
       expect(store.likesYou[0].user_id).toBe('user2')
     })
 
-    it('likeUser 帶 sourceCard 時配對成功應以其顯示彈窗（供誰喜歡我頁使用）', async () => {
+    it('likeUser 带 sourceCard 时配对成功应以其显示弹窗（供谁喜欢我页使用）', async () => {
       const store = useDiscoveryStore()
       const sourceCard = { user_id: 'user1', display_name: 'Alice' }
       store.currentCandidate = { user_id: 'other', display_name: 'Other' }
@@ -533,7 +533,7 @@ describe('Discovery Store', () => {
       expect(store.lastMatchedUser).toEqual(sourceCard)
     })
 
-    it('$reset 應清除誰喜歡我狀態', () => {
+    it('$reset 应清除谁喜欢我状态', () => {
       const store = useDiscoveryStore()
       store.likesYou = [...mockLikers]
 
@@ -546,7 +546,7 @@ describe('Discovery Store', () => {
   describe('收回上一位（Rewind）', () => {
     const aliceCard = { user_id: 'user1', display_name: 'Alice' }
 
-    it('從卡堆跳過時應記住該卡供收回', async () => {
+    it('从卡堆跳过时应记住该卡供收回', async () => {
       const store = useDiscoveryStore()
       store.candidates = [aliceCard]
       store.currentCandidate = aliceCard
@@ -558,7 +558,7 @@ describe('Discovery Store', () => {
       expect(store.canRewind).toBe(true)
     })
 
-    it('非卡堆跳過（誰喜歡我頁）不應記住卡片', async () => {
+    it('非卡堆跳过（谁喜欢我页）不应记住卡片', async () => {
       const store = useDiscoveryStore()
       store.currentCandidate = { user_id: 'other', display_name: 'Other' }
       apiClient.post.mockResolvedValue({ data: { passed: true } })
@@ -569,7 +569,7 @@ describe('Discovery Store', () => {
       expect(store.canRewind).toBe(false)
     })
 
-    it('收回應刪除跳過記錄並把卡片放回卡堆頂端', async () => {
+    it('收回应删除跳过记录并把卡片放回卡堆顶端', async () => {
       const store = useDiscoveryStore()
       store.candidates = [{ user_id: 'user2', display_name: 'Bob' }]
       store.currentCandidate = store.candidates[0]
@@ -585,7 +585,7 @@ describe('Discovery Store', () => {
       expect(store.lastPassedCandidate).toBeNull()
     })
 
-    it('沒有可收回的卡片時應回 null 且不呼叫 API', async () => {
+    it('没有可收回的卡片时应回 null 且不呼叫 API', async () => {
       const store = useDiscoveryStore()
 
       const card = await store.rewindLastPass()
@@ -594,7 +594,7 @@ describe('Discovery Store', () => {
       expect(apiClient.delete).not.toHaveBeenCalled()
     })
 
-    it('後端回 404（記錄已被清理）視同成功，仍放回卡片', async () => {
+    it('后端回 404（记录已被清理）视同成功，仍放回卡片', async () => {
       const store = useDiscoveryStore()
       store.lastPassedCandidate = aliceCard
       apiClient.delete.mockRejectedValue({ response: { status: 404 } })
@@ -606,20 +606,20 @@ describe('Discovery Store', () => {
       expect(store.lastPassedCandidate).toBeNull()
     })
 
-    it('其他錯誤應設定錯誤並拋出，不放回卡片', async () => {
+    it('其他错误应设定错误并抛出，不放回卡片', async () => {
       const store = useDiscoveryStore()
       store.lastPassedCandidate = aliceCard
       apiClient.delete.mockRejectedValue({
-        response: { status: 500, data: { detail: '撤銷失敗' } }
+        response: { status: 500, data: { detail: '撤销失败' } }
       })
 
       await expect(store.rewindLastPass()).rejects.toBeDefined()
-      expect(store.error).toBe('撤銷失敗')
+      expect(store.error).toBe('撤销失败')
       expect(store.candidates).toEqual([])
       expect(store.lastPassedCandidate).toEqual(aliceCard)
     })
 
-    it('$reset 應清除收回狀態', () => {
+    it('$reset 应清除收回状态', () => {
       const store = useDiscoveryStore()
       store.lastPassedCandidate = aliceCard
 

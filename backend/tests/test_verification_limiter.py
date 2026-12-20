@@ -1,6 +1,6 @@
-"""驗證碼嘗試次數限制測試
+"""验证码尝试次数限制测试
 
-測試 VerificationLimiter 服務和 /api/auth/verify-email 整合（暴力破解 6 位數驗證碼的防護）。
+测试 VerificationLimiter 服务和 /api/auth/verify-email 整合（暴力破解 6 位数验证码的防护）。
 """
 
 import uuid
@@ -71,7 +71,7 @@ class TestVerificationLimiter:
         assert (result.is_locked, result.remaining_attempts) == (False, 0)
 
     async def test_first_failure_sets_window_ttl(self, limiter, mock_redis):
-        """首次失敗要設置 TTL，否則計數永不過期，舊的失敗會一直累積"""
+        """首次失败要设置 TTL，否则计数永不过期，旧的失败会一直累积"""
         result = await limiter.record_failure("Test@Example.com")
 
         assert (result.is_locked, result.remaining_attempts, result.lockout_seconds) == (
@@ -85,7 +85,7 @@ class TestVerificationLimiter:
         )
 
     async def test_later_failure_keeps_window(self, limiter, mock_redis):
-        """後續失敗不重設 TTL（否則每次失敗都延長計數窗口）"""
+        """后续失败不重设 TTL（否则每次失败都延长计数窗口）"""
         mock_redis.incr.return_value = 2
 
         result = await limiter.record_failure("test@example.com")
@@ -102,7 +102,7 @@ class TestVerificationLimiter:
         assert (result.is_locked, result.remaining_attempts) == (False, 1)
 
     async def test_reaching_limit_locks(self, limiter, mock_redis):
-        """達到上限：寫入帶 TTL 的鎖定標記（否則永久鎖死），並清除計數"""
+        """达到上限：写入带 TTL 的锁定标记（否则永久锁死），并清除计数"""
         mock_redis.incr.return_value = MAX_VERIFY_ATTEMPTS
 
         result = await limiter.record_failure("test@example.com")
@@ -124,7 +124,7 @@ class TestVerificationLimiter:
 
 
 async def test_verify_email_counts_down_then_locks(client: AsyncClient):
-    """錯誤驗證碼逐次扣減剩餘次數，第 5 次鎖定，鎖定後正確驗證碼也被擋下"""
+    """错误验证码逐次扣减剩余次数，第 5 次锁定，锁定后正确验证码也被挡下"""
     email = f"verify_limit_{uuid.uuid4().hex[:8]}@example.com"
     await client.post(
         "/api/auth/register",
@@ -141,7 +141,7 @@ async def test_verify_email_counts_down_then_locks(client: AsyncClient):
         assert response.status_code == 400
         remaining.append(response.headers["X-RateLimit-Remaining"])
     assert remaining == ["4", "3", "2", "1"]
-    assert response.json()["detail"] == "驗證碼錯誤，剩餘 1 次嘗試機會"
+    assert response.json()["detail"] == "验证码错误，剩余 1 次尝试机会"
 
     response = await client.post(
         "/api/auth/verify-email", json={"email": email, "verification_code": wrong}
@@ -156,7 +156,7 @@ async def test_verify_email_counts_down_then_locks(client: AsyncClient):
 
 
 async def test_verify_email_success_clears_attempts(client: AsyncClient):
-    """驗證成功後清除失敗計數"""
+    """验证成功后清除失败计数"""
     email = f"verify_clear_{uuid.uuid4().hex[:8]}@example.com"
     await client.post(
         "/api/auth/register",

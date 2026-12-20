@@ -1,19 +1,19 @@
 <template>
   <div class="chat-list-page">
     <div class="page-header">
-      <!-- 返回主選單按鈕 -->
+      <!-- 返回主选单按钮 -->
       <router-link to="/" class="back-home-btn">
         <Icon name="home" size="sm" decorative />
-        <span>返回主選單</span>
+        <span>返回主选单</span>
       </router-link>
 
-      <h1 class="page-title">訊息</h1>
+      <h1 class="page-title">讯息</h1>
 
-      <!-- 通知鈴鐺已移至全域 NavBar -->
+      <!-- 通知铃铛已移至全域 NavBar -->
       <div class="header-spacer"></div>
     </div>
 
-    <!-- 載入中 - 使用 Skeleton Loader -->
+    <!-- 载入中 - 使用 Skeleton Loader -->
     <div v-if="chatStore.loading" class="loading-skeleton">
       <div class="conversation-list skeleton-list">
         <SkeletonListItem v-for="i in 5" :key="i" variant="chat" />
@@ -21,19 +21,19 @@
     </div>
 
     <div v-else class="chat-list-container">
-      <!-- 空狀態 -->
+      <!-- 空状态 -->
       <div v-if="chatStore.conversations.length === 0" class="empty-state">
         <div class="empty-animation">
           <span class="empty-chat">💬</span>
         </div>
-        <h2>還沒有對話</h2>
-        <p>開始探索並配對來開啟對話！</p>
+        <h2>还没有对话</h2>
+        <p>开始探索并配对来开启对话！</p>
         <AnimatedButton variant="primary" @click="goToDiscovery">
-          <Icon name="search" size="sm" decorative /> 開始探索
+          <Icon name="search" size="sm" decorative /> 开始探索
         </AnimatedButton>
       </div>
 
-      <!-- 對話列表 -->
+      <!-- 对话列表 -->
       <div v-else class="conversation-list">
         <div
           v-for="conversation in chatStore.conversations"
@@ -41,7 +41,7 @@
           class="conversation-item"
           @click="openChat(conversation.match_id)"
         >
-          <!-- 用戶頭像 -->
+          <!-- 用户头像 -->
           <n-badge
             :value="conversation.unread_count"
             :max="99"
@@ -57,7 +57,7 @@
             />
           </n-badge>
 
-          <!-- 對話資訊 -->
+          <!-- 对话资讯 -->
           <div class="conversation-info">
             <div class="conversation-header">
               <span class="user-name">{{ conversation.other_user_name }}</span>
@@ -73,19 +73,19 @@
               >
                 {{ getMessagePreview(conversation.last_message) }}
               </span>
-              <span v-else class="no-message"> 開始聊天吧！ </span>
+              <span v-else class="no-message"> 开始聊天吧！ </span>
             </div>
           </div>
 
-          <!-- 箭頭圖示 -->
+          <!-- 箭头图示 -->
           <Icon name="chevron-forward" size="sm" decorative class="arrow-icon" />
         </div>
       </div>
     </div>
 
-    <!-- WebSocket 連接狀態 -->
+    <!-- WebSocket 连接状态 -->
     <div v-if="!wsStore.isConnected" class="connection-warning">
-      <n-alert type="warning" :show-icon="false" size="small"> 連接已斷開 </n-alert>
+      <n-alert type="warning" :show-icon="false" size="small"> 连接已断开 </n-alert>
     </div>
   </div>
 </template>
@@ -111,38 +111,38 @@ const wsStore = useWebSocketStore()
 
 const defaultAvatar = '/default-avatar.svg'
 
-// 前往探索頁面
+// 前往探索页面
 const goToDiscovery = () => {
   router.push('/discovery')
 }
 
-// 開啟聊天視窗
+// 开启聊天视窗
 const openChat = (matchId) => {
   router.push(`/messages/${matchId}`)
 }
 
-// 格式化時間
-// 使用共享的工具函數
+// 格式化时间
+// 使用共享的工具函数
 const formatTime = safeFormatDate
 
-// 獲取訊息預覽
+// 获取讯息预览
 const getMessagePreview = (message) => {
   if (!message) return ''
 
   const isOwn = message.sender_id === userStore.user?.id
   const prefix = isOwn ? '你: ' : ''
 
-  // 處理圖片訊息
+  // 处理图片讯息
   if (message.message_type === 'IMAGE') {
-    return prefix + '[圖片]'
+    return prefix + '[图片]'
   }
 
-  // 處理 GIF 訊息
+  // 处理 GIF 讯息
   if (message.message_type === 'GIF') {
     return prefix + '[GIF]'
   }
 
-  // 處理文字訊息
+  // 处理文字讯息
   const maxLength = 50
   const content = message.content || ''
 
@@ -155,12 +155,12 @@ const getMessagePreview = (message) => {
 
 onMounted(async () => {
   try {
-    // 載入對話列表
-    // WebSocket 由 App.vue 統一管理，這裡不需要初始化
+    // 载入对话列表
+    // WebSocket 由 App.vue 统一管理，这里不需要初始化
     await chatStore.fetchConversations()
   } catch (error) {
-    message.error('載入對話列表失敗')
-    logger.error('載入對話列表失敗:', error)
+    message.error('载入对话列表失败')
+    logger.error('载入对话列表失败:', error)
   }
 })
 </script>
@@ -171,7 +171,7 @@ onMounted(async () => {
   background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);
 }
 
-/* 載入中 - Skeleton */
+/* 载入中 - Skeleton */
 .loading-skeleton {
   padding: var(--space-5);
 }
@@ -181,7 +181,7 @@ onMounted(async () => {
   flex-direction: column;
 }
 
-/* 返回主選單按鈕 */
+/* 返回主选单按钮 */
 .back-home-btn {
   display: inline-flex;
   align-items: center;
@@ -230,7 +230,7 @@ onMounted(async () => {
   text-align: center;
 }
 
-/* 右側佔位符（與左側返回按鈕對稱） */
+/* 右侧占位符（与左侧返回按钮对称） */
 .header-spacer {
   width: 120px;
   flex-shrink: 0;
@@ -241,7 +241,7 @@ onMounted(async () => {
   padding: 20px;
 }
 
-/* 空狀態 */
+/* 空状态 */
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -446,7 +446,7 @@ onMounted(async () => {
   }
 }
 
-/* 響應式設計 */
+/* 响应式设计 */
 @media (max-width: 768px) {
   .page-header {
     padding: 16px;

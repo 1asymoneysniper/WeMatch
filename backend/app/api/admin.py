@@ -1,4 +1,4 @@
-"""管理後台 API"""
+"""管理后台 API"""
 
 import logging
 import re
@@ -40,16 +40,16 @@ async def get_dashboard_stats(
     current_admin: User = Depends(get_current_admin_user), db: AsyncSession = Depends(get_db)
 ):
     """
-    取得管理後台統計數據
+    取得管理后台统计数据
 
     返回：
-    - 用戶統計（總數、活躍、封禁）
-    - 配對統計（總數、活躍）
-    - 訊息統計
-    - 舉報統計（總數、待處理）
-    - 封鎖統計
+    - 用户统计（总数、活跃、封禁）
+    - 配对统计（总数、活跃）
+    - 讯息统计
+    - 举报统计（总数、待处理）
+    - 封锁统计
     """
-    # 用戶統計（1 次查詢取代 3 次）
+    # 用户统计（1 次查询取代 3 次）
     users_result = await db.execute(
         select(
             func.count(User.id).label("total"),
@@ -59,7 +59,7 @@ async def get_dashboard_stats(
     )
     users_row = users_result.one()
 
-    # 配對統計（1 次查詢取代 2 次）
+    # 配对统计（1 次查询取代 2 次）
     matches_result = await db.execute(
         select(
             func.count(Match.id).label("total"),
@@ -68,11 +68,11 @@ async def get_dashboard_stats(
     )
     matches_row = matches_result.one()
 
-    # 訊息統計
+    # 讯息统计
     total_messages_result = await db.execute(select(func.count(Message.id)))
     total_messages = total_messages_result.scalar()
 
-    # 舉報統計（1 次查詢取代 2 次）
+    # 举报统计（1 次查询取代 2 次）
     reports_result = await db.execute(
         select(
             func.count(Report.id).label("total"),
@@ -81,7 +81,7 @@ async def get_dashboard_stats(
     )
     reports_row = reports_result.one()
 
-    # 封鎖統計
+    # 封锁统计
     total_blocked_result = await db.execute(select(func.count(BlockedUser.id)))
     total_blocked_users = total_blocked_result.scalar()
 
@@ -100,29 +100,29 @@ async def get_dashboard_stats(
 
 @router.get("/reports", response_model=list[ReportDetailResponse])
 async def get_all_reports(
-    status_filter: str = Query(None, description="篩選狀態: PENDING, APPROVED, REJECTED"),
+    status_filter: str = Query(None, description="筛选状态: PENDING, APPROVED, REJECTED"),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     current_admin: User = Depends(get_current_admin_user),
     db: AsyncSession = Depends(get_db),
 ):
     """
-    取得所有舉報記錄
+    取得所有举报记录
 
     支援：
-    - 狀態篩選
-    - 分頁
+    - 状态筛选
+    - 分页
     """
     query = select(Report)
 
-    # 狀態篩選
+    # 状态筛选
     if status_filter:
         query = query.where(Report.status == status_filter)
 
     # 排序（最新的在前）
     query = query.order_by(Report.created_at.desc())
 
-    # 分頁
+    # 分页
     offset = (page - 1) * page_size
     query = query.offset(offset).limit(page_size)
 
@@ -132,17 +132,17 @@ async def get_all_reports(
     if not reports:
         return []
 
-    # 批次載入：收集所有相關用戶 ID（修復：避免 N+1 查詢）
+    # 批次载入：收集所有相关用户 ID（修复：避免 N+1 查询）
     user_ids = set()
     for report in reports:
         user_ids.add(report.reporter_id)
         user_ids.add(report.reported_user_id)
 
-    # 批次查詢所有用戶（1 次查詢取代 2N 次）
+    # 批次查询所有用户（1 次查询取代 2N 次）
     users_result = await db.execute(select(User).where(User.id.in_(user_ids)))
     users_by_id = {u.id: u for u in users_result.scalars().all()}
 
-    # 組裝響應
+    # 组装响应
     response = []
     for report in reports:
         reporter = users_by_id.get(report.reporter_id)
@@ -153,9 +153,9 @@ async def get_all_reports(
                 ReportDetailResponse(
                     id=str(report.id),
                     reporter_id=str(report.reporter_id),
-                    reporter_email=mask_email(reporter.email),  # 脫敏處理保護隱私
+                    reporter_email=mask_email(reporter.email),  # 脱敏处理保护隐私
                     reported_user_id=str(report.reported_user_id),
-                    reported_user_email=mask_email(reported_user.email),  # 脫敏處理保護隱私
+                    reported_user_email=mask_email(reported_user.email),  # 脱敏处理保护隐私
                     report_type=report.report_type,
                     reason=report.reason,
                     evidence=report.evidence,
@@ -178,48 +178,48 @@ async def review_report(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    處理舉報
+    处理举报
 
-    管理員可以：
-    - 批准舉報 (APPROVED)
-    - 拒絕舉報 (REJECTED)
-    - 標記為審查中 (UNDER_REVIEW)
-    - 對被舉報用戶採取行動（警告、封禁）
+    管理员可以：
+    - 批准举报 (APPROVED)
+    - 拒绝举报 (REJECTED)
+    - 标记为审查中 (UNDER_REVIEW)
+    - 对被举报用户采取行动（警告、封禁）
     """
-    # 取得舉報
+    # 取得举报
     result = await db.execute(select(Report).where(Report.id == report_id))
     report = result.scalar_one_or_none()
 
     if not report:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="舉報不存在")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="举报不存在")
 
-    # 記錄原狀態：成立扣分／駁回補償都僅在「首次轉為該狀態」時發放，
-    # 避免重複審核對同一用戶重複加扣分
+    # 记录原状态：成立扣分／驳回补偿都仅在「首次转为该状态」时发放，
+    # 避免重复审核对同一用户重复加扣分
     previous_status = report.status
     newly_approved = request.status == "APPROVED" and previous_status != "APPROVED"
     newly_rejected = request.status == "REJECTED" and previous_status != "REJECTED"
 
-    # 更新舉報狀態
+    # 更新举报状态
     report.status = request.status
     report.admin_notes = request.admin_notes
     report.reviewed_at = func.now()
     report.reviewed_by = current_admin.id
 
-    # 取得被舉報用戶（action 或 APPROVED 都需要）
+    # 取得被举报用户（action 或 APPROVED 都需要）
     reported_user = None
     if request.action or request.status == "APPROVED":
         user_result = await db.execute(select(User).where(User.id == report.reported_user_id))
         reported_user = user_result.scalar_one_or_none()
 
-    # 根據處理結果採取行動
+    # 根据处理结果采取行动
     if request.action and reported_user:
         if request.action == "BAN_USER":
             reported_user.is_active = False
-            reported_user.ban_reason = f"舉報: {report.reason}"
+            reported_user.ban_reason = f"举报: {report.reason}"
         elif request.action == "WARNING":
             reported_user.warning_count += 1
 
-    # 舉報被確認時（首次 APPROVED），扣分 -10 並增加警告次數（避免與 action=WARNING 重複累加）
+    # 举报被确认时（首次 APPROVED），扣分 -10 并增加警告次数（避免与 action=WARNING 重复累加）
     if newly_approved and reported_user and request.action != "WARNING":
         reported_user.warning_count += 1
 
@@ -227,20 +227,20 @@ async def review_report(
 
     if newly_approved:
         await TrustScoreService.adjust_score(
-            db, report.reported_user_id, "report_confirmed", reason=f"舉報 {report.id} 成立"
+            db, report.reported_user_id, "report_confirmed", reason=f"举报 {report.id} 成立"
         )
         logger.info("Trust score -10 for user %s (report_confirmed)", report.reported_user_id)
 
-    # 舉報駁回：補償被誤報用戶（上限為預設分 50，由 RECOVERY_ACTIONS 規則控制）
+    # 举报驳回：补偿被误报用户（上限为预设分 50，由 RECOVERY_ACTIONS 规则控制）
     if newly_rejected:
         await TrustScoreService.adjust_score(
-            db, report.reported_user_id, "report_rejected", reason=f"舉報 {report.id} 駁回補償"
+            db, report.reported_user_id, "report_rejected", reason=f"举报 {report.id} 驳回补偿"
         )
         logger.info("Trust score +5 for user %s (report_rejected)", report.reported_user_id)
 
     return {
         "success": True,
-        "message": "舉報已處理",
+        "message": "举报已处理",
         "report_id": str(report.id),
         "status": report.status,
     }
@@ -248,20 +248,20 @@ async def review_report(
 
 def escape_like_pattern(pattern: str) -> str:
     """
-    轉義 SQL LIKE 模式中的特殊字符
+    转义 SQL LIKE 模式中的特殊字符
 
     LIKE 特殊字符：
-    - % : 匹配任意數量字符
-    - _ : 匹配單個字符
-    - \\ : 轉義字符本身
+    - % : 匹配任意数量字符
+    - _ : 匹配单个字符
+    - \\ : 转义字符本身
 
     Args:
-        pattern: 原始搜尋字串
+        pattern: 原始搜寻字串
 
     Returns:
-        轉義後的安全字串
+        转义后的安全字串
     """
-    # 先轉義反斜線，再轉義 % 和 _
+    # 先转义反斜线，再转义 % 和 _
     pattern = pattern.replace("\\", "\\\\")
     pattern = pattern.replace("%", "\\%")
     pattern = pattern.replace("_", "\\_")
@@ -270,41 +270,41 @@ def escape_like_pattern(pattern: str) -> str:
 
 @router.get("/users", response_model=list[UserManagementResponse])
 async def get_all_users(
-    search: str = Query(None, description="搜尋 email", max_length=100),
-    is_active: bool = Query(None, description="篩選啟用狀態"),
+    search: str = Query(None, description="搜寻 email", max_length=100),
+    is_active: bool = Query(None, description="筛选启用状态"),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     current_admin: User = Depends(get_current_admin_user),
     db: AsyncSession = Depends(get_db),
 ):
     """
-    取得所有用戶列表
+    取得所有用户列表
 
     支援：
-    - Email 搜尋（安全過濾）
-    - 狀態篩選
-    - 分頁
+    - Email 搜寻（安全过滤）
+    - 状态筛选
+    - 分页
     """
     query = select(User)
 
-    # 搜尋（修復：多層安全防護）
+    # 搜寻（修复：多层安全防护）
     if search:
-        # 1. 只允許安全字符：字母、數字、@、.、-（移除 _ 因為它是 LIKE 特殊字符）
+        # 1. 只允许安全字符：字母、数字、@、.、-（移除 _ 因为它是 LIKE 特殊字符）
         safe_search = re.sub(r"[^\w@.\-]", "", search)
         if safe_search:
-            # 2. 轉義 LIKE 特殊字符（防止 LIKE 注入）
+            # 2. 转义 LIKE 特殊字符（防止 LIKE 注入）
             escaped_search = escape_like_pattern(safe_search)
-            # 3. 使用參數化查詢（SQLAlchemy ORM 自動處理）
+            # 3. 使用参数化查询（SQLAlchemy ORM 自动处理）
             query = query.where(User.email.ilike(f"%{escaped_search}%"))
 
-    # 狀態篩選
+    # 状态筛选
     if is_active is not None:
         query = query.where(User.is_active == is_active)
 
     # 排序
     query = query.order_by(User.created_at.desc())
 
-    # 分頁
+    # 分页
     offset = (page - 1) * page_size
     query = query.offset(offset).limit(page_size)
 
@@ -317,8 +317,8 @@ async def get_all_users(
             email=user.email,
             is_active=user.is_active,
             is_admin=user.is_admin,
-            trust_score=user.trust_score,  # Pydantic validator 處理 NULL
-            warning_count=user.warning_count,  # Pydantic validator 處理 NULL
+            trust_score=user.trust_score,  # Pydantic validator 处理 NULL
+            warning_count=user.warning_count,  # Pydantic validator 处理 NULL
             ban_reason=user.ban_reason,
             banned_until=user.banned_until,
             created_at=user.created_at,
@@ -331,19 +331,19 @@ async def get_all_users(
 @router.get("/users/{user_id}/trust-logs", response_model=list[TrustScoreLogResponse])
 async def get_user_trust_logs(
     user_id: uuid.UUID,
-    limit: int = Query(50, ge=1, le=200, description="回傳筆數上限"),
+    limit: int = Query(50, ge=1, le=200, description="回传笔数上限"),
     current_admin: User = Depends(get_current_admin_user),
     db: AsyncSession = Depends(get_db),
 ):
     """
-    查詢用戶信任分數變更歷史（最新在前）
+    查询用户信任分数变更历史（最新在前）
 
-    供用戶對扣分提出爭議時追溯原因與時間點
+    供用户对扣分提出争议时追溯原因与时间点
     """
-    # 確認用戶存在
+    # 确认用户存在
     result = await db.execute(select(User.id).where(User.id == user_id))
     if result.scalar_one_or_none() is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="用戶不存在")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="用户不存在")
 
     result = await db.execute(
         select(TrustScoreLog)
@@ -373,22 +373,22 @@ async def ban_user(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    封禁用戶
+    封禁用户
 
-    可設定封禁期限，或永久封禁
+    可设定封禁期限，或永久封禁
     """
-    # 取得用戶
+    # 取得用户
     result = await db.execute(select(User).where(User.id == request.user_id))
     user = result.scalar_one_or_none()
 
     if not user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="用戶不存在")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="用户不存在")
 
-    # 不能封禁管理員
+    # 不能封禁管理员
     if user.is_admin:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="不能封禁管理員")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="不能封禁管理员")
 
-    # 設定封禁
+    # 设定封禁
     user.is_active = False
     user.ban_reason = request.reason
 
@@ -401,7 +401,7 @@ async def ban_user(
 
     return {
         "success": True,
-        "message": "用戶已被封禁",
+        "message": "用户已被封禁",
         "user_id": str(user.id),
         "banned_until": user.banned_until.isoformat() if user.banned_until else "永久",
     }
@@ -414,14 +414,14 @@ async def unban_user(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    解封用戶
+    解封用户
     """
-    # 取得用戶
+    # 取得用户
     result = await db.execute(select(User).where(User.id == request.user_id))
     user = result.scalar_one_or_none()
 
     if not user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="用戶不存在")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="用户不存在")
 
     # 解封
     user.is_active = True
@@ -430,4 +430,4 @@ async def unban_user(
 
     await db.commit()
 
-    return {"success": True, "message": "用戶已解封", "user_id": str(user.id)}
+    return {"success": True, "message": "用户已解封", "user_id": str(user.id)}

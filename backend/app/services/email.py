@@ -1,12 +1,12 @@
-"""Email 發送服務
+"""Email 发送服务
 
-使用 aiosmtplib 進行非同步 Email 發送。
-開發環境使用 Mailpit (localhost:1025)，生產環境可切換至 SendGrid/AWS SES。
+使用 aiosmtplib 进行非同步 Email 发送。
+开发环境使用 Mailpit (localhost:1025)，生产环境可切换至 SendGrid/AWS SES。
 
-使用範例：
+使用范例：
     from app.services.email import EmailService
 
-    # 發送密碼重置郵件
+    # 发送密码重置邮件
     await EmailService.send_password_reset_email(
         to_email="user@example.com",
         username="User",
@@ -27,35 +27,35 @@ logger = logging.getLogger(__name__)
 
 
 class EmailService:
-    """Email 發送服務"""
+    """Email 发送服务"""
 
     @staticmethod
     async def send_email(
         to_email: str, subject: str, html_content: str, text_content: str | None = None
     ) -> bool:
         """
-        發送郵件
+        发送邮件
 
         Args:
             to_email: 收件人 Email
-            subject: 郵件主旨
-            html_content: HTML 內容
-            text_content: 純文字內容 (選填，作為備用)
+            subject: 邮件主旨
+            html_content: HTML 内容
+            text_content: 纯文字内容 (选填，作为备用)
 
         Returns:
-            bool: 是否成功發送
+            bool: 是否成功发送
 
         Raises:
-            不會拋出異常，失敗時會記錄錯誤並返回 False
+            不会抛出异常，失败时会记录错误并返回 False
         """
         try:
-            # 建立 MIME 郵件
+            # 建立 MIME 邮件
             message = MIMEMultipart("alternative")
             message["From"] = f"{settings.SMTP_FROM_NAME} <{settings.SMTP_FROM_EMAIL}>"
             message["To"] = to_email
             message["Subject"] = subject
 
-            # 添加純文字版本 (備用)
+            # 添加纯文字版本 (备用)
             if text_content:
                 part1 = MIMEText(text_content, "plain", "utf-8")
                 message.attach(part1)
@@ -64,7 +64,7 @@ class EmailService:
             part2 = MIMEText(html_content, "html", "utf-8")
             message.attach(part2)
 
-            # 發送郵件
+            # 发送邮件
             await aiosmtplib.send(
                 message,
                 hostname=settings.SMTP_HOST,
@@ -84,20 +84,20 @@ class EmailService:
     @staticmethod
     async def send_password_reset_email(to_email: str, username: str, reset_token: str) -> bool:
         """
-        發送密碼重置郵件
+        发送密码重置邮件
 
         Args:
             to_email: 收件人 Email
-            username: 用戶名稱（用於個性化郵件）
-            reset_token: 密碼重置 Token (32+ 字符)
+            username: 用户名称（用于个性化邮件）
+            reset_token: 密码重置 Token (32+ 字符)
 
         Returns:
-            bool: 是否成功發送
+            bool: 是否成功发送
         """
         reset_url = f"{settings.FRONTEND_URL}/reset-password?token={reset_token}"
         expire_minutes = settings.PASSWORD_RESET_TOKEN_EXPIRE_MINUTES
 
-        # HTML 郵件模板
+        # HTML 邮件模板
         html_content = f"""  # noqa: E501
 <!DOCTYPE html>
 <html lang="zh-TW">
@@ -121,58 +121,58 @@ class EmailService:
 <body>
     <div class="container">
         <div class="header">
-            <h1>🔐 密碼重置</h1>
+            <h1>🔐 密码重置</h1>
         </div>
         <div class="content">
             <p>Hi <strong>{username}</strong>,</p>
-            <p>我們收到了您的密碼重置請求。請點擊下方按鈕重置您的密碼：</p>
+            <p>我们收到了您的密码重置请求。请点击下方按钮重置您的密码：</p>
 
             <div style="text-align: center;">
-                <a href="{reset_url}" class="button">重置密碼</a>
+                <a href="{reset_url}" class="button">重置密码</a>
             </div>
 
-            <p>或複製以下鏈接到瀏覽器：</p>
+            <p>或复制以下链接到浏览器：</p>
             <div class="url-box">{reset_url}</div>
 
             <div class="warning">
                 <p><strong>⚠️ 安全提醒：</strong></p>
                 <ul style="margin: 8px 0; padding-left: 20px;">
-                    <li>此鏈接將在 <strong>{expire_minutes} 分鐘</strong>後失效</li>
-                    <li>如果您沒有請求重置密碼，請忽略此郵件</li>
-                    <li>請勿將此鏈接分享給他人</li>
+                    <li>此链接将在 <strong>{expire_minutes} 分钟</strong>后失效</li>
+                    <li>如果您没有请求重置密码，请忽略此邮件</li>
+                    <li>请勿将此链接分享给他人</li>
                 </ul>
             </div>
         </div>
         <div class="footer">
-            <p>© 2025 MergeMeet. All rights reserved.</p>
-            <p>這是系統自動發送的郵件，請勿直接回覆。</p>
+            <p>© 2025 WeMatch. All rights reserved.</p>
+            <p>这是系统自动发送的邮件，请勿直接回覆。</p>
         </div>
     </div>
 </body>
 </html>
         """
 
-        # 純文字版本
+        # 纯文字版本
         text_content = f"""
 Hi {username},
 
-我們收到了您的密碼重置請求。
+我们收到了您的密码重置请求。
 
-請複製以下鏈接到瀏覽器重置密碼：
+请复制以下链接到浏览器重置密码：
 {reset_url}
 
 ⚠️ 安全提醒：
-- 此鏈接將在 {expire_minutes} 分鐘後失效
-- 如果您沒有請求重置密碼，請忽略此郵件
-- 請勿將此鏈接分享給他人
+- 此链接将在 {expire_minutes} 分钟后失效
+- 如果您没有请求重置密码，请忽略此邮件
+- 请勿将此链接分享给他人
 
-© 2025 MergeMeet
-這是系統自動發送的郵件，請勿直接回覆。
+© 2025 WeMatch
+这是系统自动发送的邮件，请勿直接回覆。
         """
 
         return await EmailService.send_email(
             to_email=to_email,
-            subject="🔐 MergeMeet - 密碼重置請求",
+            subject="🔐 WeMatch - 密码重置请求",
             html_content=html_content,
             text_content=text_content,
         )
@@ -180,15 +180,15 @@ Hi {username},
     @staticmethod
     async def send_verification_email(to_email: str, username: str, verification_code: str) -> bool:
         """
-        發送 Email 驗證郵件
+        发送 Email 验证邮件
 
         Args:
             to_email: 收件人 Email
-            username: 用戶名稱
-            verification_code: 6 位數驗證碼
+            username: 用户名称
+            verification_code: 6 位数验证码
 
         Returns:
-            bool: 是否成功發送
+            bool: 是否成功发送
         """
         html_content = f"""  # noqa: E501
 <!DOCTYPE html>
@@ -209,20 +209,20 @@ Hi {username},
 <body>
     <div class="container">
         <div class="header">
-            <h1>✉️ Email 驗證</h1>
+            <h1>✉️ Email 验证</h1>
         </div>
         <div class="content">
             <p>Hi <strong>{username}</strong>,</p>
-            <p>歡迎加入 MergeMeet！請使用以下驗證碼完成註冊：</p>
+            <p>欢迎加入 WeMatch！请使用以下验证码完成注册：</p>
             <div class="code">{verification_code}</div>
             <p><strong>⚠️ 注意：</strong></p>
             <ul style="margin: 8px 0; padding-left: 20px;">
-                <li>此驗證碼將在 <strong>10 分鐘</strong>後失效</li>
-                <li>請勿將驗證碼分享給他人</li>
+                <li>此验证码将在 <strong>10 分钟</strong>后失效</li>
+                <li>请勿将验证码分享给他人</li>
             </ul>
         </div>
         <div class="footer">
-            <p>© 2025 MergeMeet. All rights reserved.</p>
+            <p>© 2025 WeMatch. All rights reserved.</p>
         </div>
     </div>
 </body>
@@ -232,18 +232,18 @@ Hi {username},
         text_content = f"""
 Hi {username},
 
-歡迎加入 MergeMeet！
+欢迎加入 WeMatch！
 
-您的驗證碼是：{verification_code}
+您的验证码是：{verification_code}
 
-⚠️ 此驗證碼將在 10 分鐘後失效，請勿分享給他人。
+⚠️ 此验证码将在 10 分钟后失效，请勿分享给他人。
 
-© 2025 MergeMeet
+© 2025 WeMatch
         """
 
         return await EmailService.send_email(
             to_email=to_email,
-            subject="✉️ MergeMeet - Email 驗證碼",
+            subject="✉️ WeMatch - Email 验证码",
             html_content=html_content,
             text_content=text_content,
         )
@@ -251,14 +251,14 @@ Hi {username},
     @staticmethod
     async def send_password_changed_email(to_email: str, username: str) -> bool:
         """
-        發送密碼變更通知郵件
+        发送密码变更通知邮件
 
         Args:
             to_email: 收件人 Email
-            username: 用戶名稱
+            username: 用户名称
 
         Returns:
-            bool: 是否成功發送
+            bool: 是否成功发送
         """
         change_time = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S")
 
@@ -283,29 +283,29 @@ Hi {username},
 <body>
     <div class="container">
         <div class="header">
-            <h1>🔒 密碼已變更</h1>
+            <h1>🔒 密码已变更</h1>
         </div>
         <div class="content">
             <p>Hi <strong>{username}</strong>,</p>
-            <p>您的 MergeMeet 帳號密碼已成功變更。</p>
+            <p>您的 WeMatch 帐号密码已成功变更。</p>
 
             <div class="info-box">
-                <p><strong>✅ 變更資訊：</strong></p>
-                <p>變更時間：{change_time}</p>
+                <p><strong>✅ 变更资讯：</strong></p>
+                <p>变更时间：{change_time}</p>
             </div>
 
             <div class="warning">
                 <p><strong>⚠️ 安全提醒：</strong></p>
-                <p>如果這不是您本人的操作，請立即：</p>
+                <p>如果这不是您本人的操作，请立即：</p>
                 <ul style="margin: 8px 0; padding-left: 20px;">
-                    <li>使用「忘記密碼」功能重置密碼</li>
-                    <li>聯繫客服尋求協助</li>
+                    <li>使用「忘记密码」功能重置密码</li>
+                    <li>联系客服寻求协助</li>
                 </ul>
             </div>
         </div>
         <div class="footer">
-            <p>© 2025 MergeMeet. All rights reserved.</p>
-            <p>這是系統自動發送的郵件，請勿直接回覆。</p>
+            <p>© 2025 WeMatch. All rights reserved.</p>
+            <p>这是系统自动发送的邮件，请勿直接回覆。</p>
         </div>
     </div>
 </body>
@@ -315,22 +315,22 @@ Hi {username},
         text_content = f"""
 Hi {username},
 
-您的 MergeMeet 帳號密碼已成功變更。
+您的 WeMatch 帐号密码已成功变更。
 
-變更時間：{change_time}
+变更时间：{change_time}
 
 ⚠️ 安全提醒：
-如果這不是您本人的操作，請立即：
-- 使用「忘記密碼」功能重置密碼
-- 聯繫客服尋求協助
+如果这不是您本人的操作，请立即：
+- 使用「忘记密码」功能重置密码
+- 联系客服寻求协助
 
-© 2025 MergeMeet
-這是系統自動發送的郵件，請勿直接回覆。
+© 2025 WeMatch
+这是系统自动发送的邮件，请勿直接回覆。
         """
 
         return await EmailService.send_email(
             to_email=to_email,
-            subject="🔒 MergeMeet - 密碼變更通知",
+            subject="🔒 WeMatch - 密码变更通知",
             html_content=html_content,
             text_content=text_content,
         )
@@ -340,15 +340,15 @@ Hi {username},
         to_email: str, username: str, restore_deadline: datetime
     ) -> bool:
         """
-        發送帳號刪除通知郵件（30 天寬限期說明）
+        发送帐号删除通知邮件（30 天宽限期说明）
 
         Args:
             to_email: 收件人 Email
-            username: 用戶名稱
-            restore_deadline: 復原期限（此時間後永久刪除）
+            username: 用户名称
+            restore_deadline: 复原期限（此时间后永久删除）
 
         Returns:
-            bool: 是否成功發送
+            bool: 是否成功发送
         """
         deadline_str = restore_deadline.strftime("%Y-%m-%d %H:%M:%S")
 
@@ -373,30 +373,30 @@ Hi {username},
 <body>
     <div class="container">
         <div class="header">
-            <h1>👋 帳號刪除確認</h1>
+            <h1>👋 帐号删除确认</h1>
         </div>
         <div class="content">
             <p>Hi <strong>{username}</strong>,</p>
-            <p>我們已收到您的帳號刪除請求，帳號已停用並進入 30 天寬限期。</p>
+            <p>我们已收到您的帐号删除请求，帐号已停用并进入 30 天宽限期。</p>
 
             <div class="warning">
-                <p><strong>⚠️ 重要資訊：</strong></p>
+                <p><strong>⚠️ 重要资讯：</strong></p>
                 <ul style="margin: 8px 0; padding-left: 20px;">
-                    <li>您的帳號將於 <strong>{deadline_str}</strong> 後永久刪除</li>
-                    <li>屆時所有個人資料、配對與聊天記錄將無法恢復</li>
+                    <li>您的帐号将于 <strong>{deadline_str}</strong> 后永久删除</li>
+                    <li>届时所有个人资料、配对与聊天记录将无法恢复</li>
                 </ul>
             </div>
 
             <div class="info-box">
-                <p><strong>💡 改變心意了嗎？</strong></p>
-                <p>在期限前重新登入 MergeMeet，帳號即會自動復原。</p>
+                <p><strong>💡 改变心意了吗？</strong></p>
+                <p>在期限前重新登入 WeMatch，帐号即会自动复原。</p>
             </div>
 
-            <p>感謝您曾使用 MergeMeet，期待未來再相見。</p>
+            <p>感谢您曾使用 WeMatch，期待未来再相见。</p>
         </div>
         <div class="footer">
-            <p>© 2025 MergeMeet. All rights reserved.</p>
-            <p>這是系統自動發送的郵件，請勿直接回覆。</p>
+            <p>© 2025 WeMatch. All rights reserved.</p>
+            <p>这是系统自动发送的邮件，请勿直接回覆。</p>
         </div>
     </div>
 </body>
@@ -406,24 +406,24 @@ Hi {username},
         text_content = f"""
 Hi {username},
 
-我們已收到您的帳號刪除請求，帳號已停用並進入 30 天寬限期。
+我们已收到您的帐号删除请求，帐号已停用并进入 30 天宽限期。
 
-⚠️ 重要資訊：
-- 您的帳號將於 {deadline_str} 後永久刪除
-- 屆時所有個人資料、配對與聊天記錄將無法恢復
+⚠️ 重要资讯：
+- 您的帐号将于 {deadline_str} 后永久删除
+- 届时所有个人资料、配对与聊天记录将无法恢复
 
-💡 改變心意了嗎？
-在期限前重新登入 MergeMeet，帳號即會自動復原。
+💡 改变心意了吗？
+在期限前重新登入 WeMatch，帐号即会自动复原。
 
-感謝您曾使用 MergeMeet，期待未來再相見。
+感谢您曾使用 WeMatch，期待未来再相见。
 
-© 2025 MergeMeet
-這是系統自動發送的郵件，請勿直接回覆。
+© 2025 WeMatch
+这是系统自动发送的邮件，请勿直接回覆。
         """
 
         return await EmailService.send_email(
             to_email=to_email,
-            subject="👋 MergeMeet - 帳號刪除確認",
+            subject="👋 WeMatch - 帐号删除确认",
             html_content=html_content,
             text_content=text_content,
         )

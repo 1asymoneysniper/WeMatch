@@ -1,45 +1,45 @@
-# E2E 測試指南（Chrome DevTools MCP）
+# E2E 测试指南（Chrome DevTools MCP）
 
-> 使用 Chrome DevTools MCP 進行端對端測試。
+> 使用 Chrome DevTools MCP 进行端对端测试。
 
 ---
 
-## 準備工作
+## 准备工作
 
 ```bash
-# 啟動服務
+# 启动服务
 docker compose up -d
 cd backend && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 cd frontend && npm run dev
 
-# 確認 MCP 可用
+# 确认 MCP 可用
 mcp__chrome-devtools__list_pages
 ```
 
 ---
 
-## 核心測試流程
+## 核心测试流程
 
-### 1. 用戶註冊登入
+### 1. 用户注册登入
 
 ```bash
 mcp__chrome-devtools__navigate_page url="http://localhost:5173/register"
 mcp__chrome-devtools__take_snapshot
 mcp__chrome-devtools__fill_form elements=[...]
 mcp__chrome-devtools__click uid="register-button"
-mcp__chrome-devtools__wait_for text="註冊成功"
+mcp__chrome-devtools__wait_for text="注册成功"
 ```
 
-### 2. 個人檔案
+### 2. 个人档案
 
 ```bash
 mcp__chrome-devtools__navigate_page url="http://localhost:5173/profile"
-mcp__chrome-devtools__fill uid="display-name" value="測試用戶"
+mcp__chrome-devtools__fill uid="display-name" value="测试用户"
 mcp__chrome-devtools__click uid="save-button"
-mcp__chrome-devtools__wait_for text="儲存成功"
+mcp__chrome-devtools__wait_for text="储存成功"
 ```
 
-### 3. 探索配對
+### 3. 探索配对
 
 ```bash
 mcp__chrome-devtools__navigate_page url="http://localhost:5173/discovery"
@@ -58,28 +58,28 @@ mcp__chrome-devtools__click uid="send-button"
 
 ---
 
-## 錯誤檢測
+## 错误检测
 
 ```bash
-# 控制台錯誤
+# 控制台错误
 mcp__chrome-devtools__list_console_messages types=["error", "warn"]
 
-# 網路請求
+# 网路请求
 mcp__chrome-devtools__list_network_requests
 mcp__chrome-devtools__get_network_request reqid=123
 
-# 截圖
+# 截图
 mcp__chrome-devtools__take_screenshot fullPage=true filePath="./screenshot.png"
 ```
 
 ---
 
-## 測試檢查清單
+## 测试检查清单
 
-| 流程 | 驗證點 |
+| 流程 | 验证点 |
 |------|--------|
-| 註冊 | 表單驗證、成功跳轉、API 201 |
-| 登入 | 錯誤訊息、Cookie 設置 |
-| 檔案 | 必填驗證、儲存成功 |
-| 探索 | 卡片顯示、操作正常 |
-| 聊天 | 訊息發送、即時接收 |
+| 注册 | 表单验证、成功跳转、API 201 |
+| 登入 | 错误讯息、Cookie 设置 |
+| 档案 | 必填验证、储存成功 |
+| 探索 | 卡片显示、操作正常 |
+| 聊天 | 讯息发送、即时接收 |

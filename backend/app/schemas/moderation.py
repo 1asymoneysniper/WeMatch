@@ -1,4 +1,4 @@
-"""內容審核相關 Schema"""
+"""内容审核相关 Schema"""
 
 from datetime import datetime
 from typing import Literal
@@ -8,27 +8,27 @@ from pydantic import BaseModel, ConfigDict, Field
 
 # ============ Sensitive Word Schemas ============
 
-# 審核邏輯依這兩個欄位決定嚴重度排序與是否通過，只接受固定值
-# （輸入打錯例如 "high" 會讓該詞嚴重度視為 0、永遠不擋）
+# 审核逻辑依这两个栏位决定严重度排序与是否通过，只接受固定值
+# （输入打错例如 "high" 会让该词严重度视为 0、永远不挡）
 Severity = Literal["LOW", "MEDIUM", "HIGH", "CRITICAL"]
 ModerationAction = Literal["WARN", "REJECT", "AUTO_BAN"]
 
 
 class SensitiveWordCreate(BaseModel):
-    """創建敏感詞請求"""
+    """创建敏感词请求"""
 
-    word: str = Field(..., min_length=1, max_length=100, description="敏感詞")
+    word: str = Field(..., min_length=1, max_length=100, description="敏感词")
     category: str = Field(
-        ..., description="分類: SEXUAL, SCAM, HARASSMENT, VIOLENCE, PERSONAL_INFO, OTHER"
+        ..., description="分类: SEXUAL, SCAM, HARASSMENT, VIOLENCE, PERSONAL_INFO, OTHER"
     )
-    severity: Severity = Field("MEDIUM", description="嚴重程度: LOW, MEDIUM, HIGH, CRITICAL")
-    action: ModerationAction = Field("WARN", description="處理動作: WARN, REJECT, AUTO_BAN")
-    is_regex: bool = Field(False, description="是否為正則表達式")
-    description: str | None = Field(None, max_length=500, description="描述說明")
+    severity: Severity = Field("MEDIUM", description="严重程度: LOW, MEDIUM, HIGH, CRITICAL")
+    action: ModerationAction = Field("WARN", description="处理动作: WARN, REJECT, AUTO_BAN")
+    is_regex: bool = Field(False, description="是否为正则表达式")
+    description: str | None = Field(None, max_length=500, description="描述说明")
 
 
 class SensitiveWordUpdate(BaseModel):
-    """更新敏感詞請求"""
+    """更新敏感词请求"""
 
     category: str | None = None
     severity: Severity | None = None
@@ -39,7 +39,7 @@ class SensitiveWordUpdate(BaseModel):
 
 
 class SensitiveWordResponse(BaseModel):
-    """敏感詞回應"""
+    """敏感词回应"""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -57,7 +57,7 @@ class SensitiveWordResponse(BaseModel):
 
 
 class SensitiveWordListResponse(BaseModel):
-    """敏感詞列表回應"""
+    """敏感词列表回应"""
 
     words: list[SensitiveWordResponse]
     total: int
@@ -67,23 +67,23 @@ class SensitiveWordListResponse(BaseModel):
 
 
 class ContentAppealCreate(BaseModel):
-    """創建內容申訴請求"""
+    """创建内容申诉请求"""
 
-    appeal_type: str = Field(..., description="申訴類型: MESSAGE, PROFILE, PHOTO")
-    rejected_content: str = Field(..., description="被拒絕的內容")
-    violations: str = Field(..., description="觸發的違規項目（JSON）")
-    reason: str = Field(..., min_length=20, max_length=1000, description="申訴理由")
+    appeal_type: str = Field(..., description="申诉类型: MESSAGE, PROFILE, PHOTO")
+    rejected_content: str = Field(..., description="被拒绝的内容")
+    violations: str = Field(..., description="触发的违规项目（JSON）")
+    reason: str = Field(..., min_length=20, max_length=1000, description="申诉理由")
 
 
 class ContentAppealReview(BaseModel):
-    """審核申訴請求（管理員）"""
+    """审核申诉请求（管理员）"""
 
-    status: str = Field(..., description="審核結果: APPROVED, REJECTED")
-    admin_response: str = Field(..., min_length=10, max_length=500, description="管理員回覆")
+    status: str = Field(..., description="审核结果: APPROVED, REJECTED")
+    admin_response: str = Field(..., min_length=10, max_length=500, description="管理员回覆")
 
 
 class ContentAppealResponse(BaseModel):
-    """申訴回應"""
+    """申诉回应"""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -101,7 +101,7 @@ class ContentAppealResponse(BaseModel):
 
 
 class ContentAppealListResponse(BaseModel):
-    """申訴列表回應"""
+    """申诉列表回应"""
 
     appeals: list[ContentAppealResponse]
     total: int
@@ -111,7 +111,7 @@ class ContentAppealListResponse(BaseModel):
 
 
 class ModerationLogCreate(BaseModel):
-    """創建審核日誌請求"""
+    """创建审核日志请求"""
 
     user_id: str
     content_type: str
@@ -123,7 +123,7 @@ class ModerationLogCreate(BaseModel):
 
 
 class ModerationLogResponse(BaseModel):
-    """審核日誌回應"""
+    """审核日志回应"""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -139,7 +139,7 @@ class ModerationLogResponse(BaseModel):
 
 
 class ModerationLogListResponse(BaseModel):
-    """審核日誌列表回應"""
+    """审核日志列表回应"""
 
     logs: list[ModerationLogResponse]
     total: int
@@ -149,7 +149,7 @@ class ModerationLogListResponse(BaseModel):
 
 
 class ModerationStatsResponse(BaseModel):
-    """審核統計回應"""
+    """审核统计回应"""
 
     total_sensitive_words: int
     active_sensitive_words: int

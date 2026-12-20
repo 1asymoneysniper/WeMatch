@@ -12,9 +12,9 @@ export default defineConfig({
   server: {
     port: 5173,
     watch: {
-      // 使用輪詢模式監視文件變化（適用於 Docker、WSL 等環境）
-      // 在正常環境下可能不需要，會增加 CPU 使用率
-      // 可透過環境變數 VITE_USE_POLLING=false 關閉
+      // 使用轮询模式监视文件变化（适用于 Docker、WSL 等环境）
+      // 在正常环境下可能不需要，会增加 CPU 使用率
+      // 可透过环境变数 VITE_USE_POLLING=false 关闭
       usePolling: process.env.VITE_USE_POLLING !== 'false',
       interval: 1000
     },

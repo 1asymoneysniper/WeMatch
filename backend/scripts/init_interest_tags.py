@@ -1,10 +1,10 @@
-"""初始化興趣標籤數據"""
+"""初始化兴趣标签数据"""
 
 import asyncio
 import sys
 from pathlib import Path
 
-# 添加項目根目錄到 Python 路徑
+# 添加项目根目录到 Python 路径
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import redis.asyncio as aioredis
@@ -16,68 +16,68 @@ from app.core.config import settings
 from app.core.database import Base
 from app.models.profile import InterestTag
 
-# 預設興趣標籤
+# 预设兴趣标签
 DEFAULT_INTEREST_TAGS = [
-    # 運動 Sports
-    {"name": "籃球", "category": "sports", "icon": "🏀"},
+    # 运动 Sports
+    {"name": "篮球", "category": "sports", "icon": "🏀"},
     {"name": "足球", "category": "sports", "icon": "⚽"},
     {"name": "羽毛球", "category": "sports", "icon": "🏸"},
     {"name": "健身", "category": "sports", "icon": "💪"},
     {"name": "瑜伽", "category": "sports", "icon": "🧘"},
     {"name": "游泳", "category": "sports", "icon": "🏊"},
     {"name": "登山", "category": "sports", "icon": "⛰️"},
-    # 音樂 Music
-    {"name": "流行音樂", "category": "music", "icon": "🎵"},
-    {"name": "搖滾樂", "category": "music", "icon": "🎸"},
-    {"name": "爵士樂", "category": "music", "icon": "🎷"},
-    {"name": "古典音樂", "category": "music", "icon": "🎻"},
+    # 音乐 Music
+    {"name": "流行音乐", "category": "music", "icon": "🎵"},
+    {"name": "摇滚乐", "category": "music", "icon": "🎸"},
+    {"name": "爵士乐", "category": "music", "icon": "🎷"},
+    {"name": "古典音乐", "category": "music", "icon": "🎻"},
     {"name": "唱歌", "category": "music", "icon": "🎤"},
     # 美食 Food
-    {"name": "烹飪", "category": "food", "icon": "🍳"},
+    {"name": "烹饪", "category": "food", "icon": "🍳"},
     {"name": "烘焙", "category": "food", "icon": "🍰"},
     {"name": "咖啡", "category": "food", "icon": "☕"},
     {"name": "品酒", "category": "food", "icon": "🍷"},
     {"name": "美食探索", "category": "food", "icon": "🍽️"},
-    # 旅遊 Travel
+    # 旅游 Travel
     {"name": "旅行", "category": "travel", "icon": "✈️"},
-    {"name": "露營", "category": "travel", "icon": "🏕️"},
-    {"name": "攝影", "category": "travel", "icon": "📸"},
+    {"name": "露营", "category": "travel", "icon": "🏕️"},
+    {"name": "摄影", "category": "travel", "icon": "📸"},
     {"name": "背包旅行", "category": "travel", "icon": "🎒"},
-    # 藝術 Art
-    {"name": "繪畫", "category": "art", "icon": "🎨"},
+    # 艺术 Art
+    {"name": "绘画", "category": "art", "icon": "🎨"},
     {"name": "手作", "category": "art", "icon": "✂️"},
-    {"name": "設計", "category": "art", "icon": "🖌️"},
-    {"name": "書法", "category": "art", "icon": "✍️"},
-    # 閱讀 Reading
-    {"name": "閱讀", "category": "reading", "icon": "📚"},
-    {"name": "小說", "category": "reading", "icon": "📖"},
-    {"name": "漫畫", "category": "reading", "icon": "📕"},
-    {"name": "詩歌", "category": "reading", "icon": "📜"},
+    {"name": "设计", "category": "art", "icon": "🖌️"},
+    {"name": "书法", "category": "art", "icon": "✍️"},
+    # 阅读 Reading
+    {"name": "阅读", "category": "reading", "icon": "📚"},
+    {"name": "小说", "category": "reading", "icon": "📖"},
+    {"name": "漫画", "category": "reading", "icon": "📕"},
+    {"name": "诗歌", "category": "reading", "icon": "📜"},
     # 科技 Tech
-    {"name": "程式設計", "category": "tech", "icon": "💻"},
-    {"name": "遊戲", "category": "tech", "icon": "🎮"},
-    {"name": "攝影後製", "category": "tech", "icon": "🖥️"},
-    {"name": "3C產品", "category": "tech", "icon": "📱"},
-    # 寵物 Pets
-    {"name": "貓咪", "category": "pets", "icon": "🐱"},
+    {"name": "程式设计", "category": "tech", "icon": "💻"},
+    {"name": "游戏", "category": "tech", "icon": "🎮"},
+    {"name": "摄影后制", "category": "tech", "icon": "🖥️"},
+    {"name": "3C产品", "category": "tech", "icon": "📱"},
+    # 宠物 Pets
+    {"name": "猫咪", "category": "pets", "icon": "🐱"},
     {"name": "狗狗", "category": "pets", "icon": "🐶"},
-    {"name": "寵物", "category": "pets", "icon": "🐾"},
-    # 電影與戲劇 Entertainment
-    {"name": "看電影", "category": "entertainment", "icon": "🎬"},
-    {"name": "追劇", "category": "entertainment", "icon": "📺"},
-    {"name": "動漫", "category": "entertainment", "icon": "🎭"},
-    {"name": "戲劇", "category": "entertainment", "icon": "🎪"},
+    {"name": "宠物", "category": "pets", "icon": "🐾"},
+    # 电影与戏剧 Entertainment
+    {"name": "看电影", "category": "entertainment", "icon": "🎬"},
+    {"name": "追剧", "category": "entertainment", "icon": "📺"},
+    {"name": "动漫", "category": "entertainment", "icon": "🎭"},
+    {"name": "戏剧", "category": "entertainment", "icon": "🎪"},
     # 其他 Others
-    {"name": "投資理財", "category": "others", "icon": "💰"},
-    {"name": "志工服務", "category": "others", "icon": "🤝"},
+    {"name": "投资理财", "category": "others", "icon": "💰"},
+    {"name": "志工服务", "category": "others", "icon": "🤝"},
     {"name": "冥想", "category": "others", "icon": "🧘‍♂️"},
     {"name": "占星", "category": "others", "icon": "⭐"},
 ]
 
 
 async def init_tags():
-    """初始化興趣標籤"""
-    print("🚀 開始初始化興趣標籤...")
+    """初始化兴趣标签"""
+    print("🚀 开始初始化兴趣标签...")
 
     # 建立引擎
     engine = create_async_engine(settings.DATABASE_URL, echo=True)
@@ -90,32 +90,32 @@ async def init_tags():
         await conn.run_sync(Base.metadata.create_all)
 
     async with AsyncSessionLocal() as session:
-        # 檢查是否已有標籤
+        # 检查是否已有标签
         result = await session.execute(select(InterestTag))
         existing_tags = result.scalars().all()
 
         if existing_tags:
-            print(f"⚠️  已存在 {len(existing_tags)} 個興趣標籤，跳過初始化")
+            print(f"⚠️  已存在 {len(existing_tags)} 个兴趣标签，跳过初始化")
             return
 
-        # 添加所有標籤
+        # 添加所有标签
         for tag_data in DEFAULT_INTEREST_TAGS:
             tag = InterestTag(**tag_data)
             session.add(tag)
 
         await session.commit()
-        print(f"✅ 成功添加 {len(DEFAULT_INTEREST_TAGS)} 個興趣標籤")
+        print(f"✅ 成功添加 {len(DEFAULT_INTEREST_TAGS)} 个兴趣标签")
 
-    # 清除 Redis 興趣標籤快取
+    # 清除 Redis 兴趣标签快取
     r = None
     try:
         r = aioredis.from_url(settings.REDIS_URL, decode_responses=True)
         keys = [key async for key in r.scan_iter(match="cache:interest_tags*")]
         if keys:
             await r.delete(*keys)
-        print("🗑️  已清除興趣標籤 Redis 快取")
+        print("🗑️  已清除兴趣标签 Redis 快取")
     except (aioredis.RedisError, ConnectionError):
-        print("⚠️  Redis 快取清除失敗（Redis 可能未啟動）")
+        print("⚠️  Redis 快取清除失败（Redis 可能未启动）")
     finally:
         if r:
             await r.aclose()

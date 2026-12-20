@@ -1,4 +1,4 @@
-"""主應用測試"""
+"""主应用测试"""
 
 import pytest
 from httpx import AsyncClient
@@ -6,7 +6,7 @@ from httpx import AsyncClient
 
 @pytest.mark.asyncio
 async def test_root(client: AsyncClient):
-    """測試根路徑"""
+    """测试根路径"""
     response = await client.get("/")
     assert response.status_code == 200
     data = response.json()
@@ -17,9 +17,9 @@ async def test_root(client: AsyncClient):
 
 @pytest.mark.asyncio
 async def test_health_check(client: AsyncClient):
-    """測試健康檢查"""
+    """测试健康检查"""
     response = await client.get("/health")
     assert response.status_code == 200
     data = response.json()
     assert data["status"] == "healthy"
-    assert data["service"] == "MergeMeet API"
+    assert data["service"] == "WeMatch API"

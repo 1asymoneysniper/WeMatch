@@ -1,14 +1,14 @@
 /**
- * 通用工具函數
+ * 通用工具函数
  */
 
 /**
- * 防抖函數 - 延遲執行，重複調用會重置計時器
- * 適用於：搜尋輸入、表單驗證
+ * 防抖函数 - 延迟执行，重复调用会重置计时器
+ * 适用于：搜寻输入、表单验证
  *
- * @param {Function} fn - 要執行的函數
- * @param {number} delay - 延遲時間（毫秒）
- * @returns {Function} 防抖後的函數
+ * @param {Function} fn - 要执行的函数
+ * @param {number} delay - 延迟时间（毫秒）
+ * @returns {Function} 防抖后的函数
  */
 export function debounce(fn, delay = 300) {
   let timeoutId = null
@@ -36,12 +36,12 @@ export function debounce(fn, delay = 300) {
 }
 
 /**
- * 節流函數 - 固定時間內只執行一次
- * 適用於：按鈕點擊、滾動事件
+ * 节流函数 - 固定时间内只执行一次
+ * 适用于：按钮点击、滚动事件
  *
- * @param {Function} fn - 要執行的函數
- * @param {number} limit - 時間間隔（毫秒）
- * @returns {Function} 節流後的函數
+ * @param {Function} fn - 要执行的函数
+ * @param {number} limit - 时间间隔（毫秒）
+ * @returns {Function} 节流后的函数
  */
 export function throttle(fn, limit = 300) {
   let inThrottle = false
@@ -58,11 +58,11 @@ export function throttle(fn, limit = 300) {
 }
 
 /**
- * 防止重複點擊的裝飾器
- * 適用於：API 請求按鈕
+ * 防止重复点击的装饰器
+ * 适用于：API 请求按钮
  *
- * @param {Function} fn - 異步函數
- * @returns {Function} 包裝後的函數
+ * @param {Function} fn - 异步函数
+ * @returns {Function} 包装后的函数
  */
 export function preventDoubleClick(fn) {
   let isProcessing = false
@@ -82,8 +82,8 @@ export function preventDoubleClick(fn) {
 }
 
 /**
- * 帶狀態的防重複點擊 composable
- * 適用於：需要顯示 loading 狀態的按鈕
+ * 带状态的防重复点击 composable
+ * 适用于：需要显示 loading 状态的按钮
  *
  * @returns {Object} { isLoading, execute }
  */

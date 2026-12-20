@@ -1,7 +1,7 @@
-"""Moderation API 端點測試
+"""Moderation API 端点测试
 
-測試敏感詞管理 API 的序列化和權限控制。
-確保 Schema 中的 UUID 類型正確序列化。
+测试敏感词管理 API 的序列化和权限控制。
+确保 Schema 中的 UUID 类型正确序列化。
 """
 
 import uuid
@@ -24,7 +24,7 @@ from app.services.content_moderation import ContentModerationService
 
 @pytest_asyncio.fixture
 async def admin_user(test_db: AsyncSession) -> User:
-    """創建管理員用戶"""
+    """创建管理员用户"""
     user = User(
         id=uuid.uuid4(),
         email="admin_test@example.com",
@@ -41,7 +41,7 @@ async def admin_user(test_db: AsyncSession) -> User:
 
 @pytest_asyncio.fixture
 async def normal_user(test_db: AsyncSession) -> User:
-    """創建一般用戶（非管理員）"""
+    """创建一般用户（非管理员）"""
     user = User(
         id=uuid.uuid4(),
         email="normal_test@example.com",
@@ -58,35 +58,35 @@ async def normal_user(test_db: AsyncSession) -> User:
 
 @pytest_asyncio.fixture
 async def admin_headers(client: AsyncClient, admin_user: User) -> dict:
-    """獲取管理員認證 Headers"""
+    """获取管理员认证 Headers"""
     response = await client.post(
         "/api/auth/admin-login", json={"email": "admin_test@example.com", "password": "Admin123"}
     )
     token = response.json()["access_token"]
-    # 清除 cookies，讓測試使用純 Bearer Token 認證
+    # 清除 cookies，让测试使用纯 Bearer Token 认证
     client.cookies.clear()
     return {"Authorization": f"Bearer {token}"}
 
 
 @pytest_asyncio.fixture
 async def normal_headers(client: AsyncClient, normal_user: User) -> dict:
-    """獲取一般用戶認證 Headers"""
+    """获取一般用户认证 Headers"""
     response = await client.post(
         "/api/auth/login", json={"email": "normal_test@example.com", "password": "Normal123"}
     )
     token = response.json()["access_token"]
-    # 清除 cookies，讓測試使用純 Bearer Token 認證
+    # 清除 cookies，让测试使用纯 Bearer Token 认证
     client.cookies.clear()
     return {"Authorization": f"Bearer {token}"}
 
 
 @pytest_asyncio.fixture
 async def sensitive_words(test_db: AsyncSession) -> list:
-    """創建測試敏感詞"""
+    """创建测试敏感词"""
     words = [
         SensitiveWord(
             id=uuid.uuid4(),
-            word="測試敏感詞1",
+            word="测试敏感词1",
             category="SEXUAL",
             severity="HIGH",
             action="REJECT",
@@ -95,7 +95,7 @@ async def sensitive_words(test_db: AsyncSession) -> list:
         ),
         SensitiveWord(
             id=uuid.uuid4(),
-            word="測試敏感詞2",
+            word="测试敏感词2",
             category="SCAM",
             severity="MEDIUM",
             action="WARN",
@@ -109,57 +109,57 @@ async def sensitive_words(test_db: AsyncSession) -> list:
     return words
 
 
-# ==================== 敏感詞列表 API 測試 ====================
+# ==================== 敏感词列表 API 测试 ====================
 
 
 @pytest.mark.asyncio
 class TestGetSensitiveWords:
-    """GET /api/moderation/sensitive-words 測試"""
+    """GET /api/moderation/sensitive-words 测试"""
 
     async def test_get_sensitive_words_success(
         self, client: AsyncClient, admin_headers: dict, sensitive_words: list
     ):
-        """測試：管理員成功獲取敏感詞列表"""
+        """测试：管理员成功获取敏感词列表"""
         response = await client.get("/api/moderation/sensitive-words", headers=admin_headers)
 
         assert response.status_code == 200
         data = response.json()
 
-        # 驗證結構
+        # 验证结构
         assert "words" in data
         assert "total" in data
         assert data["total"] >= 2
 
-        # 驗證 UUID 序列化正確（關鍵測試點）
+        # 验证 UUID 序列化正确（关键测试点）
         for word in data["words"]:
             assert "id" in word
-            # UUID 應該是有效的 UUID 字串格式
-            uuid.UUID(word["id"])  # 如果格式錯誤會拋出異常
+            # UUID 应该是有效的 UUID 字串格式
+            uuid.UUID(word["id"])  # 如果格式错误会抛出异常
 
     async def test_get_sensitive_words_unauthorized(self, client: AsyncClient):
-        """測試：無 Token 返回 401 Unauthorized"""
+        """测试：无 Token 返回 401 Unauthorized"""
         response = await client.get("/api/moderation/sensitive-words")
 
         assert response.status_code == 401
 
     async def test_get_sensitive_words_forbidden(self, client: AsyncClient, normal_headers: dict):
-        """測試：非管理員返回 403"""
+        """测试：非管理员返回 403"""
         response = await client.get("/api/moderation/sensitive-words", headers=normal_headers)
 
         assert response.status_code == 403
 
 
-# ==================== 新增敏感詞 API 測試 ====================
+# ==================== 新增敏感词 API 测试 ====================
 
 
 @pytest.mark.asyncio
 class TestCreateSensitiveWord:
-    """POST /api/moderation/sensitive-words 測試"""
+    """POST /api/moderation/sensitive-words 测试"""
 
     async def test_create_sensitive_word_success(self, client: AsyncClient, admin_headers: dict):
-        """測試：管理員成功新增敏感詞"""
+        """测试：管理员成功新增敏感词"""
         new_word = {
-            "word": "新測試敏感詞",
+            "word": "新测试敏感词",
             "category": "HARASSMENT",
             "severity": "HIGH",
             "action": "REJECT",
@@ -172,20 +172,20 @@ class TestCreateSensitiveWord:
         assert response.status_code == 201
         data = response.json()
 
-        # 驗證 UUID 序列化正確
+        # 验证 UUID 序列化正确
         assert "id" in data
-        uuid.UUID(data["id"])  # 驗證 UUID 格式
+        uuid.UUID(data["id"])  # 验证 UUID 格式
 
-        # 驗證內容
-        assert data["word"] == "新測試敏感詞"
+        # 验证内容
+        assert data["word"] == "新测试敏感词"
         assert data["category"] == "HARASSMENT"
 
     async def test_create_sensitive_word_duplicate(
         self, client: AsyncClient, admin_headers: dict, sensitive_words: list
     ):
-        """測試：重複敏感詞返回 400"""
+        """测试：重复敏感词返回 400"""
         duplicate_word = {
-            "word": "測試敏感詞1",  # 已存在
+            "word": "测试敏感词1",  # 已存在
             "category": "SEXUAL",
             "severity": "HIGH",
             "action": "REJECT",
@@ -204,8 +204,8 @@ class TestCreateSensitiveWord:
     async def test_create_rejects_unknown_severity_or_action(
         self, client: AsyncClient, admin_headers: dict, field: str, value: str
     ):
-        """測試：嚴重程度／動作只接受固定值（打錯會讓該詞永遠不擋）"""
-        new_word = {"word": "打錯欄位", "category": "OTHER", field: value}
+        """测试：严重程度／动作只接受固定值（打错会让该词永远不挡）"""
+        new_word = {"word": "打错栏位", "category": "OTHER", field: value}
 
         response = await client.post(
             "/api/moderation/sensitive-words", json=new_word, headers=admin_headers
@@ -216,7 +216,7 @@ class TestCreateSensitiveWord:
     async def test_update_rejects_unknown_severity(
         self, client: AsyncClient, admin_headers: dict, sensitive_words: list
     ):
-        """測試：更新敏感詞時同樣驗證嚴重程度"""
+        """测试：更新敏感词时同样验证严重程度"""
         response = await client.patch(
             f"/api/moderation/sensitive-words/{sensitive_words[0].id}",
             json={"severity": "high"},
@@ -228,7 +228,7 @@ class TestCreateSensitiveWord:
     async def test_create_literal_word_is_lowercased(
         self, client: AsyncClient, admin_headers: dict
     ):
-        """測試：純文字敏感詞統一存小寫（比對時內容也會轉小寫）"""
+        """测试：纯文字敏感词统一存小写（比对时内容也会转小写）"""
         response = await client.post(
             "/api/moderation/sensitive-words",
             json={"word": "SPAM", "category": "OTHER"},
@@ -241,10 +241,10 @@ class TestCreateSensitiveWord:
     async def test_create_regex_word_keeps_original_case(
         self, client: AsyncClient, admin_headers: dict, test_db: AsyncSession
     ):
-        """測試：正則敏感詞保留原樣
+        """测试：正则敏感词保留原样
 
-        正則以 IGNORECASE 比對，不需轉小寫；轉了反而改變語意
-        （\\S 非空白 → \\s 空白），導致規則永遠比對不到。
+        正则以 IGNORECASE 比对，不需转小写；转了反而改变语意
+        （\\S 非空白 → \\s 空白），导致规则永远比对不到。
         """
         response = await client.post(
             "/api/moderation/sensitive-words",
@@ -255,28 +255,28 @@ class TestCreateSensitiveWord:
         assert response.status_code == 201
         assert response.json()["word"] == r"\S+@\S+"
         _, violations, _, _ = await ContentModerationService.check_content(
-            "寫信給我 me@example.com", test_db
+            "写信给我 me@example.com", test_db
         )
         assert violations == [r"PERSONAL_INFO: \S+@\S+"]
 
 
-# ==================== 統計 API 測試 ====================
+# ==================== 统计 API 测试 ====================
 
 
 @pytest.mark.asyncio
 class TestModerationStats:
-    """GET /api/moderation/stats 測試"""
+    """GET /api/moderation/stats 测试"""
 
     async def test_get_moderation_stats_success(
         self, client: AsyncClient, admin_headers: dict, sensitive_words: list
     ):
-        """測試：管理員成功獲取統計數據"""
+        """测试：管理员成功获取统计数据"""
         response = await client.get("/api/moderation/stats", headers=admin_headers)
 
         assert response.status_code == 200
         data = response.json()
 
-        # 驗證統計欄位存在且為數字
+        # 验证统计栏位存在且为数字
         assert isinstance(data["total_sensitive_words"], int)
         assert isinstance(data["active_sensitive_words"], int)
         assert isinstance(data["total_appeals"], int)
@@ -284,19 +284,19 @@ class TestModerationStats:
         assert data["total_sensitive_words"] >= 2
 
 
-# ==================== 申訴審核 API 測試 ====================
+# ==================== 申诉审核 API 测试 ====================
 
 
 @pytest_asyncio.fixture
 async def photo_appeal(test_db: AsyncSession, normal_user: User) -> ContentAppeal:
-    """建立照片類申訴（照片已駁回、實體檔案在隔離區）"""
+    """建立照片类申诉（照片已驳回、实体档案在隔离区）"""
     appeal = ContentAppeal(
         id=uuid.uuid4(),
         user_id=normal_user.id,
         appeal_type="PHOTO",
         rejected_content="/uploads/photos/test-user/rejected.jpg",
-        violations='["垃圾內容"]',
-        reason="這張照片是我本人的生活照，並沒有任何違規內容，請重新審視。",
+        violations='["垃圾内容"]',
+        reason="这张照片是我本人的生活照，并没有任何违规内容，请重新审视。",
     )
     test_db.add(appeal)
     await test_db.commit()
@@ -306,7 +306,7 @@ async def photo_appeal(test_db: AsyncSession, normal_user: User) -> ContentAppea
 
 @pytest.mark.asyncio
 class TestReviewAppeal:
-    """POST /api/moderation/appeals/{id}/review 測試"""
+    """POST /api/moderation/appeals/{id}/review 测试"""
 
     async def test_approve_refunds_trust_score_and_purges_quarantine(
         self,
@@ -316,7 +316,7 @@ class TestReviewAppeal:
         normal_user: User,
         photo_appeal: ContentAppeal,
     ):
-        """申訴通過：退還信任分（content_violation 的鏡像 +3）並清除隔離檔案"""
+        """申诉通过：退还信任分（content_violation 的镜像 +3）并清除隔离档案"""
         normal_user.trust_score = 40
         await test_db.commit()
 
@@ -324,7 +324,7 @@ class TestReviewAppeal:
             response = await client.post(
                 f"/api/moderation/appeals/{photo_appeal.id}/review",
                 headers=admin_headers,
-                json={"status": "APPROVED", "admin_response": "確認為誤判，造成不便敬請見諒"},
+                json={"status": "APPROVED", "admin_response": "确认为误判，造成不便敬请见谅"},
             )
 
         assert response.status_code == 200
@@ -343,7 +343,7 @@ class TestReviewAppeal:
         normal_user: User,
         photo_appeal: ContentAppeal,
     ):
-        """申訴駁回：不退分，但照片申訴已審結、隔離檔案一樣清除"""
+        """申诉驳回：不退分，但照片申诉已审结、隔离档案一样清除"""
         normal_user.trust_score = 40
         await test_db.commit()
 
@@ -351,7 +351,7 @@ class TestReviewAppeal:
             response = await client.post(
                 f"/api/moderation/appeals/{photo_appeal.id}/review",
                 headers=admin_headers,
-                json={"status": "REJECTED", "admin_response": "經複審後確認仍屬違規內容"},
+                json={"status": "REJECTED", "admin_response": "经复审后确认仍属违规内容"},
             )
 
         assert response.status_code == 200
@@ -369,14 +369,14 @@ class TestReviewAppeal:
         admin_headers: dict,
         normal_user: User,
     ):
-        """非照片類申訴通過：退分但不動隔離區"""
+        """非照片类申诉通过：退分但不动隔离区"""
         appeal = ContentAppeal(
             id=uuid.uuid4(),
             user_id=normal_user.id,
             appeal_type="MESSAGE",
-            rejected_content="被誤判的訊息內容",
-            violations='["測試敏感詞"]',
-            reason="這句話只是日常對話，沒有任何違規意圖，請重新審視。",
+            rejected_content="被误判的讯息内容",
+            violations='["测试敏感词"]',
+            reason="这句话只是日常对话，没有任何违规意图，请重新审视。",
         )
         test_db.add(appeal)
         normal_user.trust_score = 40
@@ -386,7 +386,7 @@ class TestReviewAppeal:
             response = await client.post(
                 f"/api/moderation/appeals/{appeal.id}/review",
                 headers=admin_headers,
-                json={"status": "APPROVED", "admin_response": "經複審確認為系統誤判"},
+                json={"status": "APPROVED", "admin_response": "经复审确认为系统误判"},
             )
 
         assert response.status_code == 200
@@ -402,7 +402,7 @@ class TestReviewAppeal:
         normal_headers: dict,
         photo_appeal: ContentAppeal,
     ):
-        """一般用戶無法審核申訴"""
+        """一般用户无法审核申诉"""
         response = await client.post(
             f"/api/moderation/appeals/{photo_appeal.id}/review",
             headers=normal_headers,
@@ -411,18 +411,18 @@ class TestReviewAppeal:
         assert response.status_code == 403
 
 
-# ==================== 申訴建立與照片還原測試 ====================
+# ==================== 申诉建立与照片还原测试 ====================
 
 
 @pytest_asyncio.fixture
 async def rejected_photo(test_db: AsyncSession, normal_user: User) -> Photo:
-    """建立 normal_user 名下的駁回照片"""
+    """建立 normal_user 名下的驳回照片"""
     profile = Profile(
         id=uuid.uuid4(),
         user_id=normal_user.id,
-        display_name="申訴測試用戶",
+        display_name="申诉测试用户",
         gender="female",
-        bio="測試簡介",
+        bio="测试简介",
     )
     test_db.add(profile)
     await test_db.commit()
@@ -435,7 +435,7 @@ async def rejected_photo(test_db: AsyncSession, normal_user: User) -> Photo:
         display_order=0,
         is_profile_picture=False,
         moderation_status="REJECTED",
-        rejection_reason="仇恨言論",
+        rejection_reason="仇恨言论",
         file_size=102400,
         width=800,
         height=600,
@@ -447,24 +447,24 @@ async def rejected_photo(test_db: AsyncSession, normal_user: User) -> Photo:
     return photo
 
 
-APPEAL_REASON = "這張照片是我本人的生活照，並沒有任何違規內容，請重新審視，謝謝。"
+APPEAL_REASON = "这张照片是我本人的生活照，并没有任何违规内容，请重新审视，谢谢。"
 
 
 @pytest.mark.asyncio
 class TestCreateAppeal:
-    """POST /api/moderation/appeals 測試（防重複與歸屬驗證）"""
+    """POST /api/moderation/appeals 测试（防重复与归属验证）"""
 
     async def test_create_photo_appeal_success(
         self, client: AsyncClient, normal_headers: dict, rejected_photo: Photo
     ):
-        """本人的駁回照片可以申訴"""
+        """本人的驳回照片可以申诉"""
         response = await client.post(
             "/api/moderation/appeals",
             headers=normal_headers,
             json={
                 "appeal_type": "PHOTO",
                 "rejected_content": rejected_photo.url,
-                "violations": '["仇恨言論"]',
+                "violations": '["仇恨言论"]',
                 "reason": APPEAL_REASON,
             },
         )
@@ -474,11 +474,11 @@ class TestCreateAppeal:
     async def test_duplicate_appeal_blocked(
         self, client: AsyncClient, normal_headers: dict, rejected_photo: Photo
     ):
-        """同一內容不可重複申訴（防重複退分刷分）"""
+        """同一内容不可重复申诉（防重复退分刷分）"""
         payload = {
             "appeal_type": "PHOTO",
             "rejected_content": rejected_photo.url,
-            "violations": '["仇恨言論"]',
+            "violations": '["仇恨言论"]',
             "reason": APPEAL_REASON,
         }
         first = await client.post("/api/moderation/appeals", headers=normal_headers, json=payload)
@@ -486,24 +486,24 @@ class TestCreateAppeal:
 
         second = await client.post("/api/moderation/appeals", headers=normal_headers, json=payload)
         assert second.status_code == 400
-        assert "已提出過申訴" in second.json()["detail"]
+        assert "已提出过申诉" in second.json()["detail"]
 
     async def test_appeal_nonexistent_photo_blocked(
         self, client: AsyncClient, normal_headers: dict
     ):
-        """不存在的照片 URL 不可申訴"""
+        """不存在的照片 URL 不可申诉"""
         response = await client.post(
             "/api/moderation/appeals",
             headers=normal_headers,
             json={
                 "appeal_type": "PHOTO",
                 "rejected_content": "/uploads/photos/nobody/ghost.jpg",
-                "violations": '["垃圾內容"]',
+                "violations": '["垃圾内容"]',
                 "reason": APPEAL_REASON,
             },
         )
         assert response.status_code == 400
-        assert "只能申訴自己被駁回的照片" in response.json()["detail"]
+        assert "只能申诉自己被驳回的照片" in response.json()["detail"]
 
     async def test_appeal_non_rejected_photo_blocked(
         self,
@@ -512,7 +512,7 @@ class TestCreateAppeal:
         normal_headers: dict,
         rejected_photo: Photo,
     ):
-        """非駁回狀態的照片不可申訴（還原後不可再申訴）"""
+        """非驳回状态的照片不可申诉（还原后不可再申诉）"""
         rejected_photo.moderation_status = "APPROVED"
         await test_db.commit()
 
@@ -522,17 +522,17 @@ class TestCreateAppeal:
             json={
                 "appeal_type": "PHOTO",
                 "rejected_content": rejected_photo.url,
-                "violations": '["仇恨言論"]',
+                "violations": '["仇恨言论"]',
                 "reason": APPEAL_REASON,
             },
         )
         assert response.status_code == 400
-        assert "只能申訴自己被駁回的照片" in response.json()["detail"]
+        assert "只能申诉自己被驳回的照片" in response.json()["detail"]
 
 
 @pytest.mark.asyncio
 class TestAppealPhotoRestore:
-    """申訴通過還原照片測試"""
+    """申诉通过还原照片测试"""
 
     async def test_approve_restores_photo(
         self,
@@ -542,13 +542,13 @@ class TestAppealPhotoRestore:
         normal_user: User,
         rejected_photo: Photo,
     ):
-        """申訴通過：照片還原為 APPROVED、清駁回原因、補主頭像、檔案搬回、不清隔離檔"""
+        """申诉通过：照片还原为 APPROVED、清驳回原因、补主头像、档案搬回、不清隔离档"""
         appeal = ContentAppeal(
             id=uuid.uuid4(),
             user_id=normal_user.id,
             appeal_type="PHOTO",
             rejected_content=rejected_photo.url,
-            violations='["仇恨言論"]',
+            violations='["仇恨言论"]',
             reason=APPEAL_REASON,
         )
         test_db.add(appeal)
@@ -569,7 +569,7 @@ class TestAppealPhotoRestore:
             response = await client.post(
                 f"/api/moderation/appeals/{appeal.id}/review",
                 headers=admin_headers,
-                json={"status": "APPROVED", "admin_response": "確認為誤判，照片已恢復上架"},
+                json={"status": "APPROVED", "admin_response": "确认为误判，照片已恢复上架"},
             )
 
         assert response.status_code == 200
@@ -577,7 +577,7 @@ class TestAppealPhotoRestore:
         await test_db.refresh(rejected_photo)
         assert rejected_photo.moderation_status == "APPROVED"
         assert rejected_photo.rejection_reason is None
-        # 原本沒有主頭像，還原的照片遞補
+        # 原本没有主头像，还原的照片递补
         assert rejected_photo.is_profile_picture is True
 
         mock_path.assert_called_once_with(rejected_photo.url)
@@ -592,9 +592,9 @@ class TestAppealPhotoRestore:
         normal_user: User,
         rejected_photo: Photo,
     ):
-        """還原唯一照片後檔案恢復完整（重新進入探索池）"""
+        """还原唯一照片后档案恢复完整（重新进入探索池）"""
         profile = await test_db.get(Profile, rejected_photo.profile_id)
-        tags = [InterestTag(name=f"還原測試-{i}", category="lifestyle") for i in range(3)]
+        tags = [InterestTag(name=f"还原测试-{i}", category="lifestyle") for i in range(3)]
         test_db.add_all(tags)
         await test_db.commit()
         await test_db.refresh(profile, ["interests"])
@@ -607,7 +607,7 @@ class TestAppealPhotoRestore:
             user_id=normal_user.id,
             appeal_type="PHOTO",
             rejected_content=rejected_photo.url,
-            violations='["仇恨言論"]',
+            violations='["仇恨言论"]',
             reason=APPEAL_REASON,
         )
         test_db.add(appeal)
@@ -627,7 +627,7 @@ class TestAppealPhotoRestore:
             response = await client.post(
                 f"/api/moderation/appeals/{appeal.id}/review",
                 headers=admin_headers,
-                json={"status": "APPROVED", "admin_response": "確認為誤判，照片已恢復上架"},
+                json={"status": "APPROVED", "admin_response": "确认为误判，照片已恢复上架"},
             )
 
         assert response.status_code == 200
@@ -642,20 +642,20 @@ class TestAppealPhotoRestore:
         admin_user: User,
         rejected_photo: Photo,
     ):
-        """申訴人非照片擁有者：不還原、也不動他人的隔離檔"""
+        """申诉人非照片拥有者：不还原、也不动他人的隔离档"""
         appeal = ContentAppeal(
             id=uuid.uuid4(),
-            user_id=admin_user.id,  # 申訴人不是照片擁有者
+            user_id=admin_user.id,  # 申诉人不是照片拥有者
             appeal_type="PHOTO",
             rejected_content=rejected_photo.url,
-            violations='["仇恨言論"]',
+            violations='["仇恨言论"]',
             reason=APPEAL_REASON,
         )
         test_db.add(appeal)
         await test_db.commit()
 
         with (
-            # 隔離檔存在，確保擋下還原的是歸屬檢查而非檔案遺失
+            # 隔离档存在，确保挡下还原的是归属检查而非档案遗失
             patch(
                 "app.services.photo_moderation.file_storage.get_quarantined_path",
                 return_value="/quarantine/rejected.jpg",
@@ -669,7 +669,7 @@ class TestAppealPhotoRestore:
             response = await client.post(
                 f"/api/moderation/appeals/{appeal.id}/review",
                 headers=admin_headers,
-                json={"status": "APPROVED", "admin_response": "測試用歸屬不符情境回覆"},
+                json={"status": "APPROVED", "admin_response": "测试用归属不符情境回覆"},
             )
 
         assert response.status_code == 200
@@ -687,13 +687,13 @@ class TestAppealPhotoRestore:
         normal_user: User,
         rejected_photo: Photo,
     ):
-        """隔離檔不存在：不改狀態（避免公開面出現破圖），也不清檔"""
+        """隔离档不存在：不改状态（避免公开面出现破图），也不清档"""
         appeal = ContentAppeal(
             id=uuid.uuid4(),
             user_id=normal_user.id,
             appeal_type="PHOTO",
             rejected_content=rejected_photo.url,
-            violations='["仇恨言論"]',
+            violations='["仇恨言论"]',
             reason=APPEAL_REASON,
         )
         test_db.add(appeal)
@@ -709,7 +709,7 @@ class TestAppealPhotoRestore:
             response = await client.post(
                 f"/api/moderation/appeals/{appeal.id}/review",
                 headers=admin_headers,
-                json={"status": "APPROVED", "admin_response": "測試用隔離檔遺失情境回覆"},
+                json={"status": "APPROVED", "admin_response": "测试用隔离档遗失情境回覆"},
             )
 
         assert response.status_code == 200

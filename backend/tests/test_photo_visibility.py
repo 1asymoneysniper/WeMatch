@@ -1,9 +1,9 @@
-"""照片公開可見性測試
+"""照片公开可见性测试
 
-驗證巡邏制審核語意在所有公開面的落地：
-- PENDING 照片可見（先上架、事後審核）
-- REJECTED 照片不得出現在探索卡片、配對列表、對話頭像
-- 完整度只計算未被駁回的照片
+验证巡逻制审核语意在所有公开面的落地：
+- PENDING 照片可见（先上架、事后审核）
+- REJECTED 照片不得出现在探索卡片、配对列表、对话头像
+- 完整度只计算未被驳回的照片
 """
 
 import uuid
@@ -23,7 +23,7 @@ from app.models.user import User
 
 
 def _create_test_image() -> BytesIO:
-    """創建一個有效的測試 JPEG 圖片"""
+    """创建一个有效的测试 JPEG 图片"""
     img = Image.new("RGB", (100, 100), color="red")
     buffer = BytesIO()
     img.save(buffer, format="JPEG")
@@ -32,7 +32,7 @@ def _create_test_image() -> BytesIO:
 
 
 async def _upload_photo(client: AsyncClient, token: str) -> dict:
-    """上傳一張照片並回傳 PhotoResponse"""
+    """上传一张照片并回传 PhotoResponse"""
     response = await client.post(
         "/api/profile/photos",
         headers={"Authorization": f"Bearer {token}"},
@@ -43,16 +43,16 @@ async def _upload_photo(client: AsyncClient, token: str) -> dict:
 
 
 async def _reject_photo(test_db: AsyncSession, photo_id: str):
-    """將照片標記為審核駁回"""
+    """将照片标记为审核驳回"""
     result = await test_db.execute(select(Photo).where(Photo.id == uuid.UUID(photo_id)))
     photo = result.scalar_one()
     photo.moderation_status = "REJECTED"
-    photo.rejection_reason = "測試駁回"
+    photo.rejection_reason = "测试驳回"
     await test_db.commit()
 
 
 async def _create_match(test_db: AsyncSession, user_a: uuid.UUID, user_b: uuid.UUID) -> str:
-    """直接建立配對（確保 user1_id < user2_id）"""
+    """直接建立配对（确保 user1_id < user2_id）"""
     user1_id, user2_id = (user_a, user_b) if user_a < user_b else (user_b, user_a)
     match = Match(user1_id=user1_id, user2_id=user2_id, status="ACTIVE")
     test_db.add(match)
@@ -63,7 +63,7 @@ async def _create_match(test_db: AsyncSession, user_a: uuid.UUID, user_b: uuid.U
 
 @pytest_asyncio.fixture
 async def visibility_profiles(client: AsyncClient, auth_user_pair: dict, test_db: AsyncSession):
-    """建立 Alice / Bob 完整檔案；Bob 有兩張照片（第一張為主頭像）"""
+    """建立 Alice / Bob 完整档案；Bob 有两张照片（第一张为主头像）"""
     alice_token = auth_user_pair["alice"]["token"]
     bob_token = auth_user_pair["bob"]["token"]
 
@@ -77,11 +77,11 @@ async def visibility_profiles(client: AsyncClient, auth_user_pair: dict, test_db
             json={
                 "display_name": name,
                 "gender": gender,
-                "bio": "喜歡旅遊和美食",
+                "bio": "喜欢旅游和美食",
                 "location": {
                     "latitude": 25.0330,
                     "longitude": 121.5654,
-                    "location_name": "台北市信義區",
+                    "location_name": "台北市信义区",
                 },
             },
         )
@@ -94,15 +94,15 @@ async def visibility_profiles(client: AsyncClient, auth_user_pair: dict, test_db
         )
         assert response.status_code == 200, f"Failed to update {name} prefs: {response.text}"
 
-    # 建立興趣標籤並設定給雙方
+    # 建立兴趣标签并设定给双方
     result = await test_db.execute(select(InterestTag).limit(4))
     tags = result.scalars().all()
     if len(tags) < 4:
         for tag in [
-            InterestTag(name="旅遊", category="lifestyle", icon="✈️"),
+            InterestTag(name="旅游", category="lifestyle", icon="✈️"),
             InterestTag(name="美食", category="lifestyle", icon="🍔"),
-            InterestTag(name="運動", category="sports", icon="⚽"),
-            InterestTag(name="音樂", category="entertainment", icon="🎵"),
+            InterestTag(name="运动", category="sports", icon="⚽"),
+            InterestTag(name="音乐", category="entertainment", icon="🎵"),
         ]:
             test_db.add(tag)
         await test_db.commit()
@@ -118,11 +118,11 @@ async def visibility_profiles(client: AsyncClient, auth_user_pair: dict, test_db
         )
         assert response.status_code == 200, f"Failed to set interests: {response.text}"
 
-    # Alice 一張照片、Bob 兩張照片（第一張自動成為主頭像）
+    # Alice 一张照片、Bob 两张照片（第一张自动成为主头像）
     await _upload_photo(client, alice_token)
     bob_photos = [await _upload_photo(client, bob_token) for _ in range(2)]
 
-    # 取得雙方 user_id
+    # 取得双方 user_id
     users = {}
     for name in ("alice", "bob"):
         result = await test_db.execute(
@@ -141,7 +141,7 @@ async def visibility_profiles(client: AsyncClient, auth_user_pair: dict, test_db
 async def test_browse_hides_rejected_photo(
     client: AsyncClient, visibility_profiles: dict, test_db: AsyncSession
 ):
-    """探索卡片不含 REJECTED 照片，但 PENDING 照片可見（巡邏制）"""
+    """探索卡片不含 REJECTED 照片，但 PENDING 照片可见（巡逻制）"""
     rejected, pending = visibility_profiles["bob_photos"]
     await _reject_photo(test_db, rejected["id"])
 
@@ -155,7 +155,7 @@ async def test_browse_hides_rejected_photo(
         (u for u in response.json() if u["user_id"] == str(visibility_profiles["bob"]["user_id"])),
         None,
     )
-    assert bob_card is not None, "Bob 應出現在探索結果中（PENDING 照片不影響上架）"
+    assert bob_card is not None, "Bob 应出现在探索结果中（PENDING 照片不影响上架）"
     assert rejected["url"] not in bob_card["photos"]
     assert pending["url"] in bob_card["photos"]
 
@@ -164,7 +164,7 @@ async def test_browse_hides_rejected_photo(
 async def test_matches_list_hides_rejected_photo(
     client: AsyncClient, visibility_profiles: dict, test_db: AsyncSession
 ):
-    """配對列表不含 REJECTED 照片"""
+    """配对列表不含 REJECTED 照片"""
     rejected, pending = visibility_profiles["bob_photos"]
     await _reject_photo(test_db, rejected["id"])
     await _create_match(
@@ -188,9 +188,9 @@ async def test_matches_list_hides_rejected_photo(
 async def test_conversation_avatar_skips_rejected_photo(
     client: AsyncClient, visibility_profiles: dict, test_db: AsyncSession
 ):
-    """對話列表頭像不使用 REJECTED 照片，改用下一張可見照片"""
+    """对话列表头像不使用 REJECTED 照片，改用下一张可见照片"""
     rejected, pending = visibility_profiles["bob_photos"]
-    await _reject_photo(test_db, rejected["id"])  # 主頭像被駁回
+    await _reject_photo(test_db, rejected["id"])  # 主头像被驳回
     await _create_match(
         test_db, visibility_profiles["alice"]["user_id"], visibility_profiles["bob"]["user_id"]
     )
@@ -211,7 +211,7 @@ async def test_conversation_avatar_skips_rejected_photo(
 async def test_conversation_avatar_none_when_all_rejected(
     client: AsyncClient, visibility_profiles: dict, test_db: AsyncSession
 ):
-    """對方所有照片皆被駁回時，頭像為 None"""
+    """对方所有照片皆被驳回时，头像为 None"""
     for photo in visibility_profiles["bob_photos"]:
         await _reject_photo(test_db, photo["id"])
     await _create_match(
@@ -230,19 +230,19 @@ async def test_conversation_avatar_none_when_all_rejected(
     assert conversations[0]["other_user_avatar_thumb"] is None
 
 
-# ========== 完整度與 public_photos 單元測試（不需資料庫） ==========
+# ========== 完整度与 public_photos 单元测试（不需资料库） ==========
 
 
 def _make_profile(photos: list[Photo]) -> Profile:
-    """建立含基本資料與 3 個興趣的暫時性 Profile"""
-    profile = Profile(display_name="測試用戶", gender="male", bio="測試簡介")
+    """建立含基本资料与 3 个兴趣的暂时性 Profile"""
+    profile = Profile(display_name="测试用户", gender="male", bio="测试简介")
     profile.photos = photos
     profile.interests = [InterestTag(name=f"tag{i}", category="lifestyle") for i in range(3)]
     return profile
 
 
 def test_completeness_ignores_rejected_photos():
-    """完整度：只有被駁回的照片時不算完整"""
+    """完整度：只有被驳回的照片时不算完整"""
     profile = _make_profile(
         [Photo(url="/uploads/a.jpg", display_order=0, moderation_status="REJECTED")]
     )
@@ -250,7 +250,7 @@ def test_completeness_ignores_rejected_photos():
 
 
 def test_completeness_counts_pending_photo():
-    """完整度：PENDING 照片計入（巡邏制）"""
+    """完整度：PENDING 照片计入（巡逻制）"""
     profile = _make_profile(
         [Photo(url="/uploads/a.jpg", display_order=0, moderation_status="PENDING")]
     )
@@ -258,7 +258,7 @@ def test_completeness_counts_pending_photo():
 
 
 def test_public_photos_filters_rejected_and_sorts():
-    """public_photos：排除 REJECTED 並依 display_order 排序"""
+    """public_photos：排除 REJECTED 并依 display_order 排序"""
     photo_b = Photo(url="/uploads/b.jpg", display_order=1, moderation_status="APPROVED")
     photo_a = Photo(url="/uploads/a.jpg", display_order=0, moderation_status="PENDING")
     rejected = Photo(url="/uploads/x.jpg", display_order=2, moderation_status="REJECTED")
@@ -268,7 +268,7 @@ def test_public_photos_filters_rejected_and_sorts():
 
 
 def test_match_notification_avatar_skips_rejected_photo():
-    """配對通知頭像：REJECTED 照片即使掛著主頭像旗標也不得回傳"""
+    """配对通知头像：REJECTED 照片即使挂着主头像旗标也不得回传"""
     rejected_primary = Photo(
         url="/uploads/x.jpg",
         display_order=0,
@@ -287,7 +287,7 @@ def test_match_notification_avatar_skips_rejected_photo():
 
 
 def test_match_notification_avatar_none_when_all_rejected():
-    """配對通知頭像：全部照片被駁回時回傳 None"""
+    """配对通知头像：全部照片被驳回时回传 None"""
     rejected = Photo(
         url="/uploads/x.jpg",
         display_order=0,

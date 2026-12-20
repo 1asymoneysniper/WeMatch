@@ -1,7 +1,7 @@
-"""帳號到期清理服務測試
+"""帐号到期清理服务测试
 
-API 層的刪除帳號與寬限期流程見 test_delete_account.py；
-這裡測試 purge_expired_accounts 的邊界、Redis 清理、單筆失敗與背景任務。
+API 层的删除帐号与宽限期流程见 test_delete_account.py；
+这里测试 purge_expired_accounts 的边界、Redis 清理、单笔失败与背景任务。
 """
 
 import asyncio
@@ -39,7 +39,7 @@ def make_deleted_user(email: str, deleted_at: datetime) -> User:
 
 @pytest.fixture
 def redis_conn(monkeypatch):
-    """替換 redis_client，記錄清理時刪除的 key"""
+    """替换 redis_client，记录清理时删除的 key"""
     conn = AsyncMock()
     client = AsyncMock()
     client.get_connection = AsyncMock(return_value=conn)
@@ -55,7 +55,7 @@ async def remaining_emails(db: AsyncSession) -> set[str]:
 @pytest.mark.asyncio
 class TestPurgeExpiredAccounts:
     async def test_grace_period_boundary(self, test_db: AsyncSession, redis_conn):
-        """剛超過寬限期 1 分鐘的清除，還差 1 分鐘的保留，未刪除的帳號不受影響"""
+        """刚超过宽限期 1 分钟的清除，还差 1 分钟的保留，未删除的帐号不受影响"""
         now = datetime.now(UTC)
         expired = make_deleted_user(
             "expired@example.com", now - timedelta(days=GRACE_PERIOD_DAYS, minutes=1)
@@ -77,7 +77,7 @@ class TestPurgeExpiredAccounts:
     async def test_grace_period_counted_in_utc_on_utc8_host(
         self, test_db: AsyncSession, redis_conn, monkeypatch
     ):
-        """寬限期以 UTC 計算：在 UTC+8 主機誤用 now() 會提早 8 小時永久刪除帳號"""
+        """宽限期以 UTC 计算：在 UTC+8 主机误用 now() 会提早 8 小时永久删除帐号"""
         real_datetime = account_cleanup.datetime
 
         class _Utc8Datetime(real_datetime):
@@ -100,7 +100,7 @@ class TestPurgeExpiredAccounts:
         assert await purge_expired_accounts(test_db) == 0
 
     async def test_cleans_chat_dirs_of_all_matches(self, test_db: AsyncSession, redis_conn):
-        """無論是配對的 user1 或 user2，所有配對的聊天圖片目錄都清除；計數為實際清除的帳號數"""
+        """无论是配对的 user1 或 user2，所有配对的聊天图片目录都清除；计数为实际清除的帐号数"""
         deleted_at = datetime.now(UTC) - timedelta(days=31)
         purged = make_deleted_user("purged@example.com", deleted_at)
         other = make_deleted_user("other_purged@example.com", deleted_at)
@@ -139,7 +139,7 @@ class TestPurgeExpiredAccounts:
                 shutil.rmtree(chat_dir, ignore_errors=True)
 
     async def test_cleans_token_invalidation_key(self, test_db: AsyncSession, redis_conn):
-        """清除該用戶在 Redis 中沒有自動過期的 key"""
+        """清除该用户在 Redis 中没有自动过期的 key"""
         user = make_deleted_user("redis_key@example.com", datetime.now(UTC) - timedelta(days=31))
         test_db.add(user)
         await test_db.commit()
@@ -149,7 +149,7 @@ class TestPurgeExpiredAccounts:
         redis_conn.delete.assert_awaited_once_with(f"token_invalidated:{user.id}")
 
     async def test_redis_failure_still_counts_as_purged(self, test_db: AsyncSession, redis_conn):
-        """Redis 清理失敗不影響帳號清除"""
+        """Redis 清理失败不影响帐号清除"""
         redis_conn.delete.side_effect = ConnectionError("Redis down")
         test_db.add(
             make_deleted_user("redis_down@example.com", datetime.now(UTC) - timedelta(days=31))
@@ -162,7 +162,7 @@ class TestPurgeExpiredAccounts:
     async def test_one_failure_does_not_stop_others(
         self, test_db: AsyncSession, redis_conn, monkeypatch
     ):
-        """單筆清理失敗時跳過、不計入，其他帳號照常清理"""
+        """单笔清理失败时跳过、不计入，其他帐号照常清理"""
         deleted_at = datetime.now(UTC) - timedelta(days=31)
         failing = make_deleted_user("failing@example.com", deleted_at)
         ok = make_deleted_user("ok@example.com", deleted_at)
@@ -179,13 +179,13 @@ class TestPurgeExpiredAccounts:
         monkeypatch.setattr(account_cleanup.file_storage, "delete_user_photo_dir", _delete_dir)
 
         assert await purge_expired_accounts(test_db) == 1
-        # 失敗的那筆在檔案清理前就已刪除資料列，只有成功的那筆會清 Redis
+        # 失败的那笔在档案清理前就已删除资料列，只有成功的那笔会清 Redis
         redis_conn.delete.assert_awaited_once_with(f"token_invalidated:{ok.id}")
 
     async def test_own_session_when_not_injected(
         self, test_db: AsyncSession, redis_conn, monkeypatch
     ):
-        """未注入 session 時自建 session（正式環境背景任務走的路徑）"""
+        """未注入 session 时自建 session（正式环境背景任务走的路径）"""
         test_db.add(
             make_deleted_user("own_session@example.com", datetime.now(UTC) - timedelta(days=31))
         )
@@ -201,7 +201,7 @@ class TestPurgeExpiredAccounts:
 
 
 class TestAccountCleanupTask:
-    """背景任務：啟動／停止與定期迴圈"""
+    """背景任务：启动／停止与定期回圈"""
 
     async def test_start_is_idempotent_and_stop_cancels(self, monkeypatch):
         running = asyncio.Event()
@@ -214,9 +214,9 @@ class TestAccountCleanupTask:
 
         await start_cleanup_task()
         task = account_cleanup._cleanup_task
-        await start_cleanup_task()  # 已啟動時不重複建立
+        await start_cleanup_task()  # 已启动时不重复建立
         assert account_cleanup._cleanup_task is task
-        await asyncio.wait_for(running.wait(), timeout=1)  # 任務沒啟動時直接失敗而非卡住
+        await asyncio.wait_for(running.wait(), timeout=1)  # 任务没启动时直接失败而非卡住
 
         await stop_cleanup_task()
 
@@ -228,14 +228,14 @@ class TestAccountCleanupTask:
         assert account_cleanup._cleanup_task is None
 
     async def test_periodic_loop_survives_errors_until_cancelled(self, monkeypatch):
-        """每輪先等待間隔再執行；單輪失敗不中止迴圈，取消時結束"""
+        """每轮先等待间隔再执行；单轮失败不中止回圈，取消时结束"""
         sleeps: list[int] = []
         runs = 0
         real_sleep = asyncio.sleep
 
         async def _sleep(seconds):
             sleeps.append(seconds)
-            await real_sleep(0)  # 讓出控制權，迴圈不結束時 wait_for 才能逾時
+            await real_sleep(0)  # 让出控制权，回圈不结束时 wait_for 才能逾时
             if len(sleeps) >= 3:
                 raise asyncio.CancelledError
 
@@ -243,7 +243,7 @@ class TestAccountCleanupTask:
             nonlocal runs
             runs += 1
             if runs == 1:
-                raise RuntimeError("第一輪失敗")
+                raise RuntimeError("第一轮失败")
             return 0
 
         monkeypatch.setattr(account_cleanup.asyncio, "sleep", _sleep)

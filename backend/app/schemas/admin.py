@@ -1,4 +1,4 @@
-"""管理後台相關 Schemas"""
+"""管理后台相关 Schemas"""
 
 from datetime import datetime
 
@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class DashboardStatsResponse(BaseModel):
-    """管理後台統計數據"""
+    """管理后台统计数据"""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -22,7 +22,7 @@ class DashboardStatsResponse(BaseModel):
 
 
 class ReportDetailResponse(BaseModel):
-    """舉報詳情"""
+    """举报详情"""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -42,15 +42,15 @@ class ReportDetailResponse(BaseModel):
 
 
 class ReviewReportRequest(BaseModel):
-    """處理舉報請求"""
+    """处理举报请求"""
 
     status: str  # APPROVED, REJECTED, UNDER_REVIEW
-    admin_notes: str | None = Field(None, max_length=1000, description="管理員備註（最多 1000 字）")
+    admin_notes: str | None = Field(None, max_length=1000, description="管理员备注（最多 1000 字）")
     action: str | None = None  # BAN_USER, WARNING, NO_ACTION
 
 
 class UserManagementResponse(BaseModel):
-    """用戶管理響應"""
+    """用户管理响应"""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -68,18 +68,18 @@ class UserManagementResponse(BaseModel):
     @field_validator("trust_score", mode="before")
     @classmethod
     def default_trust_score(cls, v):
-        """處理資料庫中的 NULL，使用模型定義的默認值 50"""
+        """处理资料库中的 NULL，使用模型定义的默认值 50"""
         return v if v is not None else 50
 
     @field_validator("warning_count", mode="before")
     @classmethod
     def default_warning_count(cls, v):
-        """處理資料庫中的 NULL，使用模型定義的默認值 0"""
+        """处理资料库中的 NULL，使用模型定义的默认值 0"""
         return v if v is not None else 0
 
 
 class TrustScoreLogResponse(BaseModel):
-    """信任分數變更日誌"""
+    """信任分数变更日志"""
 
     id: str
     action: str
@@ -90,7 +90,7 @@ class TrustScoreLogResponse(BaseModel):
 
 
 class ReviewReportResponse(BaseModel):
-    """處理舉報回應"""
+    """处理举报回应"""
 
     success: bool
     message: str
@@ -99,7 +99,7 @@ class ReviewReportResponse(BaseModel):
 
 
 class BanUserResponse(BaseModel):
-    """封禁用戶回應"""
+    """封禁用户回应"""
 
     success: bool
     message: str
@@ -108,7 +108,7 @@ class BanUserResponse(BaseModel):
 
 
 class UnbanUserResponse(BaseModel):
-    """解封用戶回應"""
+    """解封用户回应"""
 
     success: bool
     message: str
@@ -116,7 +116,7 @@ class UnbanUserResponse(BaseModel):
 
 
 class BanUserRequest(BaseModel):
-    """封禁用戶請求"""
+    """封禁用户请求"""
 
     user_id: str
     reason: str = Field(..., min_length=10, max_length=500, description="封禁原因（10-500 字）")
@@ -124,6 +124,6 @@ class BanUserRequest(BaseModel):
 
 
 class UnbanUserRequest(BaseModel):
-    """解封用戶請求"""
+    """解封用户请求"""
 
     user_id: str

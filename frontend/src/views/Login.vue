@@ -8,15 +8,15 @@
             <Icon name="heart" size="lg" decorative class="heart-icon heart-small" />
           </div>
         </div>
-        <h1>歡迎回來</h1>
-        <p>登入 MergeMeet 開始配對</p>
+        <h1>欢迎回来</h1>
+        <p>登入 WeMatch 开始配对</p>
       </div>
 
-      <!-- 鎖定警告 -->
+      <!-- 锁定警告 -->
       <div v-if="isLocked" class="lockout-warning">
         <div class="lockout-icon"><Icon name="lock" size="xl" decorative /></div>
-        <div class="lockout-message">帳號已暫時鎖定</div>
-        <div class="lockout-countdown">請於 {{ formatCountdown(lockoutCountdown) }} 後再試</div>
+        <div class="lockout-message">帐号已暂时锁定</div>
+        <div class="lockout-countdown">请于 {{ formatCountdown(lockoutCountdown) }} 后再试</div>
       </div>
 
       <form v-else class="auth-form" @submit.prevent="handleLogin">
@@ -31,11 +31,11 @@
           :required="true"
         />
 
-        <!-- 密碼 -->
+        <!-- 密码 -->
         <FloatingInput
           id="password"
           v-model="formData.password"
-          label="密碼"
+          label="密码"
           type="password"
           autocomplete="current-password"
           :disabled="isLoading"
@@ -44,18 +44,18 @@
           :show-password-toggle="true"
         />
 
-        <!-- 剩餘嘗試次數警告 -->
+        <!-- 剩余尝试次数警告 -->
         <div v-if="showAttemptsWarning" class="attempts-warning">
-          <Icon name="warning" size="sm" decorative /> 剩餘
-          {{ loginLimitInfo.remainingAttempts }} 次嘗試機會
+          <Icon name="warning" size="sm" decorative /> 剩余
+          {{ loginLimitInfo.remainingAttempts }} 次尝试机会
         </div>
 
-        <!-- 忘記密碼連結 -->
+        <!-- 忘记密码连结 -->
         <div class="forgot-password-link">
-          <router-link to="/forgot-password">忘記密碼？</router-link>
+          <router-link to="/forgot-password">忘记密码？</router-link>
         </div>
 
-        <!-- 送出按鈕 -->
+        <!-- 送出按钮 -->
         <AnimatedButton
           type="submit"
           variant="primary"
@@ -66,16 +66,16 @@
         </AnimatedButton>
       </form>
 
-      <!-- 前往註冊 -->
+      <!-- 前往注册 -->
       <div class="auth-footer">
         <p>
-          還沒有帳號？
-          <router-link to="/register" class="register-link">立即註冊 →</router-link>
+          还没有帐号？
+          <router-link to="/register" class="register-link">立即注册 →</router-link>
         </p>
       </div>
     </div>
 
-    <!-- 裝飾性背景元素 -->
+    <!-- 装饰性背景元素 -->
     <div class="bg-decoration">
       <div class="circle circle-1"></div>
       <div class="circle circle-2"></div>
@@ -97,40 +97,40 @@ import Icon from '@/components/ui/Icon.vue'
 const router = useRouter()
 const userStore = useUserStore()
 
-// 表單資料
+// 表单资料
 const formData = ref({
   email: '',
   password: ''
 })
 
-// 錯誤訊息
+// 错误讯息
 const error = ref('')
 
-// 載入狀態
+// 载入状态
 const isLoading = computed(() => userStore.isLoading)
 
-// 登入限制狀態
+// 登入限制状态
 const loginLimitInfo = computed(() => userStore.loginLimitInfo)
 const isLocked = computed(() => loginLimitInfo.value.isLocked)
 
-// 倒計時相關
+// 倒计时相关
 const lockoutCountdown = ref(0)
 let countdownTimer = null
 
-// 是否顯示剩餘次數警告（少於等於 3 次時顯示）
+// 是否显示剩余次数警告（少于等于 3 次时显示）
 const showAttemptsWarning = computed(() => {
   const remaining = loginLimitInfo.value.remainingAttempts
   return remaining !== null && remaining <= 3 && remaining > 0
 })
 
-// 格式化倒計時（分:秒）
+// 格式化倒计时（分:秒）
 const formatCountdown = (seconds) => {
   const mins = Math.floor(seconds / 60)
   const secs = seconds % 60
   return `${mins}:${secs.toString().padStart(2, '0')}`
 }
 
-// 開始倒計時
+// 开始倒计时
 const startCountdown = (seconds) => {
   lockoutCountdown.value = seconds
   clearInterval(countdownTimer)
@@ -139,13 +139,13 @@ const startCountdown = (seconds) => {
     lockoutCountdown.value--
     if (lockoutCountdown.value <= 0) {
       clearInterval(countdownTimer)
-      // 重置鎖定狀態
+      // 重置锁定状态
       userStore.resetLoginLimitInfo()
     }
   }, 1000)
 }
 
-// 監聽鎖定狀態變化
+// 监听锁定状态变化
 watch(
   () => loginLimitInfo.value.lockoutSeconds,
   (newVal) => {
@@ -155,23 +155,23 @@ watch(
   }
 )
 
-// 重置登入跳轉旗標，避免 client.js 中 isRedirectingToLogin 永久卡在 true
+// 重置登入跳转旗标，避免 client.js 中 isRedirectingToLogin 永久卡在 true
 onMounted(() => {
   resetRedirectFlag()
 })
 
-// 清理定時器
+// 清理定时器
 onUnmounted(() => {
   clearInterval(countdownTimer)
 })
 
-// 表單驗證
+// 表单验证
 const isFormValid = computed(() => {
   return formData.value.email && formData.value.password
 })
 
 /**
- * 處理登入
+ * 处理登入
  */
 const handleLogin = async () => {
   error.value = ''
@@ -183,14 +183,14 @@ const handleLogin = async () => {
   })
 
   if (success) {
-    // 寬限期內登入觸發帳號復原（取消刪除程序）
+    // 宽限期内登入触发帐号复原（取消删除程序）
     if (userStore.accountRestored) {
-      discreteMessage.success('帳號已成功復原，歡迎回來！')
+      discreteMessage.success('帐号已成功复原，欢迎回来！')
     }
-    // 登入成功，導向首頁
+    // 登入成功，导向首页
     router.push('/')
   } else {
-    // 顯示錯誤訊息
+    // 显示错误讯息
     error.value = userStore.error
   }
 }
@@ -208,7 +208,7 @@ const handleLogin = async () => {
   overflow: hidden;
 }
 
-/* 裝飾性背景動畫 */
+/* 装饰性背景动画 */
 .bg-decoration {
   position: absolute;
   top: 0;
@@ -359,7 +359,7 @@ const handleLogin = async () => {
   gap: 8px;
 }
 
-/* 鎖定警告樣式 */
+/* 锁定警告样式 */
 .lockout-warning {
   text-align: center;
   padding: var(--space-8);
@@ -386,7 +386,7 @@ const handleLogin = async () => {
   font-variant-numeric: tabular-nums;
 }
 
-/* 剩餘嘗試次數警告 */
+/* 剩余尝试次数警告 */
 .attempts-warning {
   background: #fff3cd;
   border: 1px solid #ffc107;
@@ -444,7 +444,7 @@ const handleLogin = async () => {
   gap: var(--space-2);
 }
 
-/* 響應式設計 */
+/* 响应式设计 */
 @media (max-width: 480px) {
   .auth-card {
     padding: 32px 24px;
@@ -460,5 +460,5 @@ const handleLogin = async () => {
   }
 }
 
-/* prefers-reduced-motion 由 tokens.css 全域處理 */
+/* prefers-reduced-motion 由 tokens.css 全域处理 */
 </style>

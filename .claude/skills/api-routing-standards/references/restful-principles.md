@@ -1,61 +1,61 @@
-# RESTful 設計原則
+# RESTful 设计原则
 
-> 本文件只記錄專案特有範例。通用 REST 知識請直接詢問 Claude。
+> 本文件只记录专案特有范例。通用 REST 知识请直接询问 Claude。
 
 ---
 
 ## HTTP 方法速查
 
-| 方法 | 用途 | 冪等性 |
+| 方法 | 用途 | 幂等性 |
 |------|------|--------|
-| GET | 獲取資源 | ✅ |
-| POST | 創建資源 | ❌ |
+| GET | 获取资源 | ✅ |
+| POST | 创建资源 | ❌ |
 | PUT | 完整更新 | ✅ |
 | PATCH | 部分更新 | ❌ |
-| DELETE | 刪除資源 | ✅ |
+| DELETE | 删除资源 | ✅ |
 
 ---
 
-## MergeMeet API 範例
+## WeMatch API 范例
 
-### Profile（個人檔案）
-
-```
-GET    /api/profile                        # 獲取個人檔案
-PATCH  /api/profile                        # 更新檔案（部分更新）
-PUT    /api/profile/interests              # 更新興趣
-POST   /api/profile/photos                 # 上傳照片
-DELETE /api/profile/photos/{photo_id}      # 刪除照片
-```
-
-### Discovery（探索配對）
+### Profile（个人档案）
 
 ```
-GET    /api/discovery/browse               # 瀏覽候選人
-POST   /api/discovery/like/{user_id}       # 喜歡用戶
-POST   /api/discovery/pass/{user_id}       # 跳過用戶
-GET    /api/discovery/matches              # 配對列表
+GET    /api/profile                        # 获取个人档案
+PATCH  /api/profile                        # 更新档案（部分更新）
+PUT    /api/profile/interests              # 更新兴趣
+POST   /api/profile/photos                 # 上传照片
+DELETE /api/profile/photos/{photo_id}      # 删除照片
 ```
 
-### Messages（訊息）
+### Discovery（探索配对）
 
 ```
-GET    /api/messages/conversations                  # 對話列表
-GET    /api/messages/matches/{match_id}/messages    # 聊天記錄
-DELETE /api/messages/{message_id}                   # 刪除訊息
+GET    /api/discovery/browse               # 浏览候选人
+POST   /api/discovery/like/{user_id}       # 喜欢用户
+POST   /api/discovery/pass/{user_id}       # 跳过用户
+GET    /api/discovery/matches              # 配对列表
+```
+
+### Messages（讯息）
+
+```
+GET    /api/messages/conversations                  # 对话列表
+GET    /api/messages/matches/{match_id}/messages    # 聊天记录
+DELETE /api/messages/{message_id}                   # 删除讯息
 ```
 
 ### Safety（安全）
 
 ```
-POST   /api/safety/block/{user_id}         # 封鎖用戶
-DELETE /api/safety/block/{user_id}         # 解除封鎖
-GET    /api/safety/blocked                 # 封鎖列表
-POST   /api/safety/report                  # 舉報用戶
+POST   /api/safety/block/{user_id}         # 封锁用户
+DELETE /api/safety/block/{user_id}         # 解除封锁
+GET    /api/safety/blocked                 # 封锁列表
+POST   /api/safety/report                  # 举报用户
 ```
 
 ---
 
-## 相關資源
+## 相关资源
 
-- [SKILL.md](../SKILL.md) - 核心規則
+- [SKILL.md](../SKILL.md) - 核心规则

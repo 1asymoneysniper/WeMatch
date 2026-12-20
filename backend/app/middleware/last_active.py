@@ -1,7 +1,7 @@
-"""用戶活躍時間更新 Middleware
+"""用户活跃时间更新 Middleware
 
-在每個已認證請求成功後自動更新 Profile.last_active，
-讓配對算法的活躍度評分能正常運作。
+在每个已认证请求成功后自动更新 Profile.last_active，
+让配对算法的活跃度评分能正常运作。
 """
 
 import contextlib
@@ -21,15 +21,15 @@ from app.services.redis_client import redis_client
 
 logger = logging.getLogger(__name__)
 
-# 可覆寫的 session factory（用於測試）
+# 可覆写的 session factory（用于测试）
 _session_factory: async_sessionmaker | None = None
 
-# 節流設定（秒），0 表示不節流
+# 节流设定（秒），0 表示不节流
 _throttle_seconds: int = 300
 
 
 def set_session_factory(factory: async_sessionmaker) -> None:
-    """設置 session factory（用於測試）"""
+    """设置 session factory（用于测试）"""
     global _session_factory
     _session_factory = factory
 
@@ -46,26 +46,26 @@ def get_session_factory() -> async_sessionmaker:
 
 
 def set_throttle_seconds(seconds: int) -> None:
-    """設置節流秒數（用於測試，0 表示不節流）"""
+    """设置节流秒数（用于测试，0 表示不节流）"""
     global _throttle_seconds
     _throttle_seconds = seconds
 
 
 def reset_throttle_seconds() -> None:
-    """重置節流秒數為預設值（300 秒）"""
+    """重置节流秒数为预设值（300 秒）"""
     global _throttle_seconds
     _throttle_seconds = 300
 
 
 class LastActiveMiddleware:
-    """更新用戶最後活躍時間的 Middleware（純 ASGI）
+    """更新用户最后活跃时间的 Middleware（纯 ASGI）
 
-    設計考量：
-    1. 使用純 ASGI middleware（避免 BaseHTTPMiddleware 的 anyio task 開銷）
-    2. 使用 Redis 節流（同一用戶 5 分鐘內只更新一次 DB）
-    3. 使用獨立的 DB session（避免影響請求的事務）
-    4. 錯誤靜默處理（不影響原請求）
-    5. 僅在請求成功（2xx）時更新
+    设计考量：
+    1. 使用纯 ASGI middleware（避免 BaseHTTPMiddleware 的 anyio task 开销）
+    2. 使用 Redis 节流（同一用户 5 分钟内只更新一次 DB）
+    3. 使用独立的 DB session（避免影响请求的事务）
+    4. 错误静默处理（不影响原请求）
+    5. 仅在请求成功（2xx）时更新
     """
 
     def __init__(self, app: ASGIApp) -> None:
@@ -86,7 +86,7 @@ class LastActiveMiddleware:
 
         await self.app(scope, receive, send_wrapper)
 
-        # 請求成功後（2xx），嘗試更新 last_active
+        # 请求成功后（2xx），尝试更新 last_active
         if status_code and 200 <= status_code < 300:
             request = Request(scope)
             user_id = _extract_user_id(request)
@@ -95,13 +95,13 @@ class LastActiveMiddleware:
 
 
 def _extract_user_id(request: Request) -> str | None:
-    """從請求中提取 user_id
+    """从请求中提取 user_id
 
-    支援兩種認證模式：
-    1. Cookie 認證：從 access_token cookie 讀取
-    2. Bearer Token：從 Authorization header 讀取
+    支援两种认证模式：
+    1. Cookie 认证：从 access_token cookie 读取
+    2. Bearer Token：从 Authorization header 读取
     """
-    # 優先嘗試 Cookie
+    # 优先尝试 Cookie
     token = request.cookies.get("access_token")
 
     # 回退到 Bearer Token
@@ -113,7 +113,7 @@ def _extract_user_id(request: Request) -> str | None:
     if not token:
         return None
 
-    # 解碼 Token（僅提取 user_id）
+    # 解码 Token（仅提取 user_id）
     try:
         payload = decode_token(token)
         if payload and payload.get("type") == "access":
@@ -125,15 +125,15 @@ def _extract_user_id(request: Request) -> str | None:
 
 
 async def _throttled_update(user_id: str) -> None:
-    """節流更新 last_active（同一用戶在節流時間內只更新一次 DB）
+    """节流更新 last_active（同一用户在节流时间内只更新一次 DB）
 
-    使用 Redis 記錄最近更新時間，避免高頻端點產生大量 DB 寫入。
-    Redis 不可用時降級為每次更新（維持原有行為）。
+    使用 Redis 记录最近更新时间，避免高频端点产生大量 DB 写入。
+    Redis 不可用时降级为每次更新（维持原有行为）。
     """
     conn = None
     redis_key = f"last_active:{user_id}"
 
-    # 嘗試 Redis 節流檢查
+    # 尝试 Redis 节流检查
     if _throttle_seconds > 0:
         try:
             conn = await redis_client.get_connection()
@@ -145,16 +145,16 @@ async def _throttled_update(user_id: str) -> None:
     # 更新 DB
     await _update_last_active(user_id)
 
-    # 更新成功後設置節流 key
+    # 更新成功后设置节流 key
     if conn:
         with contextlib.suppress(Exception):
             await conn.set(redis_key, "1", ex=_throttle_seconds)
 
 
 async def _update_last_active(user_id: str) -> None:
-    """更新用戶的 last_active 時間
+    """更新用户的 last_active 时间
 
-    使用獨立 session，錯誤靜默處理。
+    使用独立 session，错误静默处理。
     """
     try:
         session_factory = get_session_factory()
@@ -167,5 +167,5 @@ async def _update_last_active(user_id: str) -> None:
             await session.commit()
             logger.debug(f"Updated last_active for user {user_id}")
     except Exception as e:
-        # 錯誤靜默處理，不影響原請求
+        # 错误静默处理，不影响原请求
         logger.warning(f"Failed to update last_active for user {user_id}: {e}")

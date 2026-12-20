@@ -38,7 +38,7 @@ defineProps({
   },
   loadingText: {
     type: String,
-    default: '處理中，請稍候'
+    default: '处理中，请稍候'
   }
 })
 

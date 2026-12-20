@@ -1,4 +1,4 @@
-"""WebSocket 相關功能"""
+"""WebSocket 相关功能"""
 
 from app.websocket.manager import manager
 

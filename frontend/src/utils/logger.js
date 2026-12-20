@@ -1,26 +1,26 @@
 /**
- * 條件化日誌工具
+ * 条件化日志工具
  *
- * 生產環境自動禁用 debug/log 輸出，僅保留 error/warn
- * 避免敏感信息洩露到瀏覽器控制台
+ * 生产环境自动禁用 debug/log 输出，仅保留 error/warn
+ * 避免敏感信息泄露到浏览器控制台
  */
 
 const isDev = import.meta.env.DEV || import.meta.env.MODE === 'development'
 
 /**
- * Logger 實例
- * 用法與 console 相同，但會根據環境條件化輸出
+ * Logger 实例
+ * 用法与 console 相同，但会根据环境条件化输出
  *
  * @example
  * import { logger } from '@/utils/logger'
- * logger.log('一般訊息')      // 僅開發環境輸出
- * logger.debug('調試訊息')    // 僅開發環境輸出
- * logger.warn('警告訊息')     // 所有環境輸出
- * logger.error('錯誤訊息')    // 所有環境輸出
+ * logger.log('一般讯息')      // 仅开发环境输出
+ * logger.debug('调试讯息')    // 仅开发环境输出
+ * logger.warn('警告讯息')     // 所有环境输出
+ * logger.error('错误讯息')    // 所有环境输出
  */
 export const logger = {
   /**
-   * 一般日誌（僅開發環境）
+   * 一般日志（仅开发环境）
    */
   log: (...args) => {
     if (isDev) {
@@ -29,7 +29,7 @@ export const logger = {
   },
 
   /**
-   * 調試日誌（僅開發環境）
+   * 调试日志（仅开发环境）
    */
   debug: (...args) => {
     if (isDev) {
@@ -38,7 +38,7 @@ export const logger = {
   },
 
   /**
-   * 信息日誌（僅開發環境）
+   * 信息日志（仅开发环境）
    */
   info: (...args) => {
     if (isDev) {
@@ -47,21 +47,21 @@ export const logger = {
   },
 
   /**
-   * 警告日誌（所有環境，但不含敏感數據）
+   * 警告日志（所有环境，但不含敏感数据）
    */
   warn: (...args) => {
     console.warn(...args)
   },
 
   /**
-   * 錯誤日誌（所有環境，但不含敏感數據）
+   * 错误日志（所有环境，但不含敏感数据）
    */
   error: (...args) => {
     console.error(...args)
   },
 
   /**
-   * 群組日誌（僅開發環境）
+   * 群组日志（仅开发环境）
    */
   group: (...args) => {
     if (isDev) {
@@ -70,7 +70,7 @@ export const logger = {
   },
 
   /**
-   * 結束群組（僅開發環境）
+   * 结束群组（仅开发环境）
    */
   groupEnd: () => {
     if (isDev) {
@@ -79,7 +79,7 @@ export const logger = {
   },
 
   /**
-   * 表格日誌（僅開發環境）
+   * 表格日志（仅开发环境）
    */
   table: (...args) => {
     if (isDev) {

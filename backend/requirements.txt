@@ -18,7 +18,7 @@ aiosmtplib==5.1.1
 geoalchemy2==0.20.0
 python-dateutil==2.9.0.post0
 
-# 測試依賴
+# 测试依赖
 pytest==9.1.0
 pytest-asyncio==1.4.0
 httpx==0.28.1

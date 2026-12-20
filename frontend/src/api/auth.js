@@ -1,14 +1,14 @@
 /**
- * 認證相關 API
+ * 认证相关 API
  */
 import apiClient from './client'
 
 export const authAPI = {
   /**
-   * 用戶註冊
-   * @param {Object} data - 註冊資料
+   * 用户注册
+   * @param {Object} data - 注册资料
    * @param {string} data.email - Email
-   * @param {string} data.password - 密碼
+   * @param {string} data.password - 密码
    * @param {string} data.date_of_birth - 出生日期 (YYYY-MM-DD)
    * @returns {Promise} 包含 access_token 和 refresh_token
    */
@@ -18,25 +18,25 @@ export const authAPI = {
   },
 
   /**
-   * 用戶登入
-   * @param {Object} credentials - 登入憑證
+   * 用户登入
+   * @param {Object} credentials - 登入凭证
    * @param {string} credentials.email - Email
-   * @param {string} credentials.password - 密碼
-   * @returns {Promise} 包含 success 狀態、data 或錯誤資訊（含登入限制資訊）
+   * @param {string} credentials.password - 密码
+   * @returns {Promise} 包含 success 状态、data 或错误资讯（含登入限制资讯）
    */
   async login(credentials) {
     try {
       const response = await apiClient.post('/auth/login', credentials)
       return { success: true, data: response.data }
     } catch (err) {
-      // 解析登入限制相關的 headers
+      // 解析登入限制相关的 headers
       const headers = err.response?.headers || {}
       const remainingAttempts = parseInt(headers['x-ratelimit-remaining'], 10)
       const lockoutSeconds = parseInt(headers['x-lockout-seconds'], 10)
 
       return {
         success: false,
-        error: err.response?.data?.detail || '登入失敗',
+        error: err.response?.data?.detail || '登入失败',
         remainingAttempts: isNaN(remainingAttempts) ? null : remainingAttempts,
         lockoutSeconds: isNaN(lockoutSeconds) ? 0 : lockoutSeconds,
         isLocked: err.response?.status === 429
@@ -45,10 +45,10 @@ export const authAPI = {
   },
 
   /**
-   * 驗證 Email
-   * @param {Object} data - 驗證資料
+   * 验证 Email
+   * @param {Object} data - 验证资料
    * @param {string} data.email - Email
-   * @param {string} data.verification_code - 驗證碼
+   * @param {string} data.verification_code - 验证码
    * @returns {Promise}
    */
   async verifyEmail(data) {
@@ -57,7 +57,7 @@ export const authAPI = {
   },
 
   /**
-   * 重新發送驗證碼
+   * 重新发送验证码
    * @param {string} email - Email
    * @returns {Promise}
    */
@@ -69,10 +69,10 @@ export const authAPI = {
   },
 
   /**
-   * 修改密碼（已登入用戶）
-   * @param {Object} data - 密碼資料
-   * @param {string} data.current_password - 當前密碼
-   * @param {string} data.new_password - 新密碼
+   * 修改密码（已登入用户）
+   * @param {Object} data - 密码资料
+   * @param {string} data.current_password - 当前密码
+   * @param {string} data.new_password - 新密码
    * @returns {Promise} 包含 message 和 tokens_invalidated
    */
   async changePassword(data) {
@@ -81,10 +81,10 @@ export const authAPI = {
   },
 
   /**
-   * 用戶登出
+   * 用户登出
    *
-   * - 將 Access Token 和 Refresh Token 加入黑名單
-   * - 清除所有認證 Cookie
+   * - 将 Access Token 和 Refresh Token 加入黑名单
+   * - 清除所有认证 Cookie
    * @returns {Promise} 包含 message、user_id、tokens_invalidated
    */
   async logout() {
@@ -93,9 +93,9 @@ export const authAPI = {
   },
 
   /**
-   * 刪除帳號（軟刪除 + 30 天寬限期）
-   * @param {Object} data - 驗證資料
-   * @param {string} data.password - 當前密碼
+   * 删除帐号（软删除 + 30 天宽限期）
+   * @param {Object} data - 验证资料
+   * @param {string} data.password - 当前密码
    * @returns {Promise} 包含 message、deleted_at、restore_deadline
    */
   async deleteAccount(data) {

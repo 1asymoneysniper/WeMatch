@@ -1,25 +1,25 @@
 <template>
   <div class="admin-dashboard">
-    <!-- 頂部導航 -->
+    <!-- 顶部导航 -->
     <div class="admin-header">
-      <h1>MergeMeet 管理後台</h1>
+      <h1>WeMatch 管理后台</h1>
       <div class="header-actions">
         <span class="admin-email">{{ userStore.user?.email }}</span>
         <n-button @click="handleLogout">登出</n-button>
       </div>
     </div>
 
-    <!-- Tab 導航 -->
+    <!-- Tab 导航 -->
     <div class="admin-tabs">
       <n-tabs v-model:value="activeTab" type="line" animated @update:value="handleTabChange">
         <n-tab-pane name="dashboard">
           <template #tab>
-            <span class="tab-label"><Icon name="stats" size="sm" decorative /> 儀表板</span>
+            <span class="tab-label"><Icon name="stats" size="sm" decorative /> 仪表板</span>
           </template>
           <div class="tab-content">
-            <!-- 統計卡片 -->
+            <!-- 统计卡片 -->
             <div class="stats-section">
-              <h2>系統統計</h2>
+              <h2>系统统计</h2>
               <div class="stats-grid">
                 <div class="stat-card">
                   <div class="stat-icon">
@@ -27,7 +27,7 @@
                   </div>
                   <div class="stat-info">
                     <div class="stat-value">{{ stats.total_users }}</div>
-                    <div class="stat-label">總用戶數</div>
+                    <div class="stat-label">总用户数</div>
                   </div>
                 </div>
 
@@ -37,7 +37,7 @@
                   </div>
                   <div class="stat-info">
                     <div class="stat-value">{{ stats.active_users }}</div>
-                    <div class="stat-label">活躍用戶</div>
+                    <div class="stat-label">活跃用户</div>
                   </div>
                 </div>
 
@@ -47,7 +47,7 @@
                   </div>
                   <div class="stat-info">
                     <div class="stat-value">{{ stats.active_matches }}</div>
-                    <div class="stat-label">活躍配對</div>
+                    <div class="stat-label">活跃配对</div>
                   </div>
                 </div>
 
@@ -57,7 +57,7 @@
                   </div>
                   <div class="stat-info">
                     <div class="stat-value">{{ stats.total_messages }}</div>
-                    <div class="stat-label">訊息總數</div>
+                    <div class="stat-label">讯息总数</div>
                   </div>
                 </div>
 
@@ -67,7 +67,7 @@
                   </div>
                   <div class="stat-info">
                     <div class="stat-value">{{ stats.pending_reports }}</div>
-                    <div class="stat-label">待處理舉報</div>
+                    <div class="stat-label">待处理举报</div>
                   </div>
                 </div>
 
@@ -77,16 +77,16 @@
                   </div>
                   <div class="stat-info">
                     <div class="stat-value">{{ stats.banned_users }}</div>
-                    <div class="stat-label">被封禁用戶</div>
+                    <div class="stat-label">被封禁用户</div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- 舉報管理 -->
+            <!-- 举报管理 -->
             <div class="reports-section">
               <div class="section-header">
-                <h2>舉報管理</h2>
+                <h2>举报管理</h2>
                 <n-button @click="loadReports">刷新</n-button>
               </div>
 
@@ -94,8 +94,8 @@
                 <ErrorState
                   v-if="reports.length === 0"
                   variant="info"
-                  title="暫無待處理舉報"
-                  message="目前沒有需要處理的舉報，系統運作正常"
+                  title="暂无待处理举报"
+                  message="目前没有需要处理的举报，系统运作正常"
                   :show-retry="false"
                   :icon-size="48"
                 />
@@ -112,8 +112,8 @@
                     </div>
 
                     <div class="report-body">
-                      <p><strong>舉報者:</strong> {{ report.reporter_email }}</p>
-                      <p><strong>被舉報:</strong> {{ report.reported_user_email }}</p>
+                      <p><strong>举报者:</strong> {{ report.reporter_email }}</p>
+                      <p><strong>被举报:</strong> {{ report.reported_user_email }}</p>
                       <p><strong>原因:</strong> {{ report.reason }}</p>
                       <p class="report-time">{{ formatDate(report.created_at) }}</p>
                     </div>
@@ -137,7 +137,7 @@
                         size="small"
                         @click="() => reviewReport(report.id, 'REJECTED', 'NO_ACTION')"
                       >
-                        拒絕
+                        拒绝
                       </n-button>
                     </div>
                   </div>
@@ -150,13 +150,13 @@
         <n-tab-pane name="moderation">
           <template #tab>
             <span class="tab-label"
-              ><Icon name="shield-check" size="sm" decorative /> 內容審核</span
+              ><Icon name="shield-check" size="sm" decorative /> 内容审核</span
             >
           </template>
           <div class="tab-content">
-            <!-- 審核統計 -->
+            <!-- 审核统计 -->
             <div class="moderation-stats">
-              <h2>審核統計</h2>
+              <h2>审核统计</h2>
               <div class="stats-grid">
                 <div class="stat-card">
                   <div class="stat-icon">
@@ -164,7 +164,7 @@
                   </div>
                   <div class="stat-info">
                     <div class="stat-value">{{ moderationStats.total_sensitive_words }}</div>
-                    <div class="stat-label">敏感詞總數</div>
+                    <div class="stat-label">敏感词总数</div>
                   </div>
                 </div>
                 <div class="stat-card">
@@ -173,7 +173,7 @@
                   </div>
                   <div class="stat-info">
                     <div class="stat-value">{{ moderationStats.active_sensitive_words }}</div>
-                    <div class="stat-label">啟用敏感詞</div>
+                    <div class="stat-label">启用敏感词</div>
                   </div>
                 </div>
                 <div class="stat-card warning">
@@ -182,7 +182,7 @@
                   </div>
                   <div class="stat-info">
                     <div class="stat-value">{{ moderationStats.pending_appeals }}</div>
-                    <div class="stat-label">待審核申訴</div>
+                    <div class="stat-label">待审核申诉</div>
                   </div>
                 </div>
                 <div class="stat-card">
@@ -191,23 +191,23 @@
                   </div>
                   <div class="stat-info">
                     <div class="stat-value">{{ moderationStats.total_violations_today }}</div>
-                    <div class="stat-label">今日違規</div>
+                    <div class="stat-label">今日违规</div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- 敏感詞管理 -->
+            <!-- 敏感词管理 -->
             <div class="sensitive-words-section">
               <div class="section-header">
-                <h2>敏感詞管理</h2>
-                <n-button type="primary" @click="showAddWordModal = true">新增敏感詞</n-button>
+                <h2>敏感词管理</h2>
+                <n-button type="primary" @click="showAddWordModal = true">新增敏感词</n-button>
               </div>
 
               <div class="filter-bar">
                 <n-select
                   v-model:value="wordFilters.category"
-                  placeholder="選擇分類"
+                  placeholder="选择分类"
                   :options="categoryOptions"
                   style="width: 200px"
                   clearable
@@ -215,7 +215,7 @@
                 />
                 <n-select
                   v-model:value="wordFilters.is_active"
-                  placeholder="選擇狀態"
+                  placeholder="选择状态"
                   :options="activeOptions"
                   style="width: 150px"
                   clearable
@@ -239,17 +239,17 @@
         <n-tab-pane name="appeals">
           <template #tab>
             <span class="tab-label">
-              <Icon name="clipboard" size="sm" decorative /> 申訴管理
+              <Icon name="clipboard" size="sm" decorative /> 申诉管理
               <span v-if="moderationStats.pending_appeals > 0" class="tab-badge">
                 {{ moderationStats.pending_appeals }}
               </span>
             </span>
           </template>
           <div class="tab-content">
-            <!-- 內容申訴管理 -->
+            <!-- 内容申诉管理 -->
             <div class="appeals-section">
               <div class="section-header">
-                <h2>內容申訴管理</h2>
+                <h2>内容申诉管理</h2>
                 <n-button @click="loadAppeals">刷新</n-button>
               </div>
 
@@ -257,8 +257,8 @@
                 <ErrorState
                   v-if="appeals.length === 0"
                   variant="info"
-                  title="暫無待處理申訴"
-                  message="目前沒有需要處理的內容申訴"
+                  title="暂无待处理申诉"
+                  message="目前没有需要处理的内容申诉"
                   :show-retry="false"
                   :icon-size="48"
                 />
@@ -275,20 +275,20 @@
                     </div>
 
                     <div class="appeal-body">
-                      <p><strong>用戶 ID:</strong> {{ appeal.user_id }}</p>
-                      <p><strong>被拒絕的內容:</strong> {{ appeal.rejected_content }}</p>
+                      <p><strong>用户 ID:</strong> {{ appeal.user_id }}</p>
+                      <p><strong>被拒绝的内容:</strong> {{ appeal.rejected_content }}</p>
                       <div v-if="appeal.appeal_type === 'PHOTO'" class="appeal-photo">
                         <img
                           v-if="
                             appealPhotoUrls[appeal.id] && appealPhotoUrls[appeal.id] !== 'error'
                           "
                           :src="appealPhotoUrls[appeal.id]"
-                          alt="申訴照片（隔離區）"
+                          alt="申诉照片（隔离区）"
                         />
-                        <p v-else class="appeal-photo-missing">📷 隔離照片已清除或不存在</p>
+                        <p v-else class="appeal-photo-missing">📷 隔离照片已清除或不存在</p>
                       </div>
-                      <p><strong>觸發的違規:</strong> {{ appeal.violations }}</p>
-                      <p><strong>申訴理由:</strong> {{ appeal.reason }}</p>
+                      <p><strong>触发的违规:</strong> {{ appeal.violations }}</p>
+                      <p><strong>申诉理由:</strong> {{ appeal.reason }}</p>
                       <p class="appeal-time">{{ formatDate(appeal.created_at) }}</p>
                     </div>
 
@@ -296,7 +296,7 @@
                       <n-input
                         v-model:value="appealResponses[appeal.id]"
                         type="textarea"
-                        placeholder="輸入管理員回覆（至少 10 字）..."
+                        placeholder="输入管理员回覆（至少 10 字）..."
                         :rows="2"
                         style="margin-bottom: 8px"
                       />
@@ -306,14 +306,14 @@
                           type="success"
                           @click="() => reviewAppeal(appeal.id, 'APPROVED')"
                         >
-                          批准申訴
+                          批准申诉
                         </n-button>
                         <n-button
                           size="small"
                           type="error"
                           @click="() => reviewAppeal(appeal.id, 'REJECTED')"
                         >
-                          拒絕申訴
+                          拒绝申诉
                         </n-button>
                       </div>
                     </div>
@@ -322,7 +322,7 @@
                       v-if="appeal.status !== 'PENDING' && appeal.admin_response"
                       class="admin-response"
                     >
-                      <p><strong>管理員回覆:</strong> {{ appeal.admin_response }}</p>
+                      <p><strong>管理员回覆:</strong> {{ appeal.admin_response }}</p>
                       <p class="response-time">{{ formatDate(appeal.reviewed_at) }}</p>
                     </div>
                   </div>
@@ -334,12 +334,12 @@
 
         <n-tab-pane name="users">
           <template #tab>
-            <span class="tab-label"><Icon name="people" size="sm" decorative /> 用戶管理</span>
+            <span class="tab-label"><Icon name="people" size="sm" decorative /> 用户管理</span>
           </template>
           <div class="tab-content">
-            <!-- 用戶管理統計 -->
+            <!-- 用户管理统计 -->
             <div class="users-stats-section">
-              <h2>用戶統計</h2>
+              <h2>用户统计</h2>
               <div class="stats-grid">
                 <div class="stat-card">
                   <div class="stat-icon">
@@ -347,7 +347,7 @@
                   </div>
                   <div class="stat-info">
                     <div class="stat-value">{{ stats.total_users }}</div>
-                    <div class="stat-label">總用戶數</div>
+                    <div class="stat-label">总用户数</div>
                   </div>
                 </div>
                 <div class="stat-card">
@@ -356,7 +356,7 @@
                   </div>
                   <div class="stat-info">
                     <div class="stat-value">{{ stats.active_users }}</div>
-                    <div class="stat-label">活躍用戶</div>
+                    <div class="stat-label">活跃用户</div>
                   </div>
                 </div>
                 <div class="stat-card danger">
@@ -365,23 +365,23 @@
                   </div>
                   <div class="stat-info">
                     <div class="stat-value">{{ stats.banned_users }}</div>
-                    <div class="stat-label">被封禁用戶</div>
+                    <div class="stat-label">被封禁用户</div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- 用戶搜尋和篩選 -->
+            <!-- 用户搜寻和筛选 -->
             <div class="users-management-section">
               <div class="section-header">
-                <h2>用戶列表</h2>
+                <h2>用户列表</h2>
                 <n-button @click="loadUsers">刷新</n-button>
               </div>
 
               <div class="filter-bar">
                 <n-input
                   v-model:value="userFilters.search"
-                  placeholder="搜尋 Email..."
+                  placeholder="搜寻 Email..."
                   style="width: 300px"
                   clearable
                   @keyup.enter="() => loadUsers(true)"
@@ -390,13 +390,13 @@
                 </n-input>
                 <n-select
                   v-model:value="userFilters.is_active"
-                  placeholder="選擇狀態"
+                  placeholder="选择状态"
                   :options="userStatusOptions"
                   style="width: 150px"
                   clearable
                   @update:value="() => loadUsers(true)"
                 />
-                <n-button type="primary" @click="() => loadUsers(true)">搜尋</n-button>
+                <n-button type="primary" @click="() => loadUsers(true)">搜寻</n-button>
               </div>
 
               <n-spin :show="loadingUsers">
@@ -414,12 +414,12 @@
 
         <n-tab-pane name="photo-moderation">
           <template #tab>
-            <span class="tab-label"><Icon name="image" size="sm" decorative /> 照片審核</span>
+            <span class="tab-label"><Icon name="image" size="sm" decorative /> 照片审核</span>
           </template>
           <div class="tab-content">
-            <!-- 照片審核統計 -->
+            <!-- 照片审核统计 -->
             <div class="photo-stats-section">
-              <h2>照片審核統計</h2>
+              <h2>照片审核统计</h2>
               <div class="stats-grid">
                 <div class="stat-card warning">
                   <div class="stat-icon">
@@ -427,7 +427,7 @@
                   </div>
                   <div class="stat-info">
                     <div class="stat-value">{{ photoStats.pending_photos }}</div>
-                    <div class="stat-label">待審核照片</div>
+                    <div class="stat-label">待审核照片</div>
                   </div>
                 </div>
                 <div class="stat-card">
@@ -436,7 +436,7 @@
                   </div>
                   <div class="stat-info">
                     <div class="stat-value">{{ photoStats.approved_photos }}</div>
-                    <div class="stat-label">已通過</div>
+                    <div class="stat-label">已通过</div>
                   </div>
                 </div>
                 <div class="stat-card danger">
@@ -445,7 +445,7 @@
                   </div>
                   <div class="stat-info">
                     <div class="stat-value">{{ photoStats.rejected_photos }}</div>
-                    <div class="stat-label">已拒絕</div>
+                    <div class="stat-label">已拒绝</div>
                   </div>
                 </div>
                 <div class="stat-card">
@@ -454,16 +454,16 @@
                   </div>
                   <div class="stat-info">
                     <div class="stat-value">{{ photoStats.today_reviewed }}</div>
-                    <div class="stat-label">今日已審核</div>
+                    <div class="stat-label">今日已审核</div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- 待審核照片列表 -->
+            <!-- 待审核照片列表 -->
             <div class="pending-photos-section">
               <div class="section-header">
-                <h2>待審核照片</h2>
+                <h2>待审核照片</h2>
                 <n-button @click="loadPendingPhotos">刷新</n-button>
               </div>
 
@@ -471,8 +471,8 @@
                 <ErrorState
                   v-if="pendingPhotos.length === 0"
                   variant="info"
-                  title="暫無待審核照片"
-                  message="目前沒有需要審核的用戶照片"
+                  title="暂无待审核照片"
+                  message="目前没有需要审核的用户照片"
                   :show-retry="false"
                   :icon-size="48"
                 />
@@ -495,17 +495,17 @@
                         type="success"
                         @click="reviewPhoto(photo.id, 'APPROVED')"
                       >
-                        通過
+                        通过
                       </n-button>
                       <n-button size="small" type="error" @click="showRejectModal(photo)">
-                        拒絕
+                        拒绝
                       </n-button>
                     </div>
                   </div>
                 </div>
               </n-spin>
 
-              <!-- 分頁 -->
+              <!-- 分页 -->
               <n-pagination
                 v-if="photoTotal > photoPageSize"
                 v-model:page="photoPage"
@@ -519,22 +519,22 @@
       </n-tabs>
     </div>
 
-    <!-- 封禁用戶 Modal -->
-    <n-modal v-model:show="showBanUserModal" preset="dialog" title="封禁用戶">
+    <!-- 封禁用户 Modal -->
+    <n-modal v-model:show="showBanUserModal" preset="dialog" title="封禁用户">
       <div v-if="banningUser" style="margin-bottom: 16px">
-        <p><strong>用戶:</strong> {{ banningUser.email }}</p>
-        <p><strong>信任分數:</strong> {{ banningUser.trust_score }}</p>
+        <p><strong>用户:</strong> {{ banningUser.email }}</p>
+        <p><strong>信任分数:</strong> {{ banningUser.trust_score }}</p>
       </div>
       <n-form>
         <n-form-item label="封禁原因">
           <n-input
             v-model:value="banReason"
             type="textarea"
-            placeholder="請輸入封禁原因"
+            placeholder="请输入封禁原因"
             :rows="3"
           />
         </n-form-item>
-        <n-form-item label="封禁天數">
+        <n-form-item label="封禁天数">
           <n-input-number
             v-model:value="banDurationDays"
             :min="0"
@@ -542,26 +542,26 @@
             style="width: 100%"
           />
           <template #feedback>
-            <span style="color: #999; font-size: 12px">留空或設為 0 表示永久封禁</span>
+            <span style="color: #999; font-size: 12px">留空或设为 0 表示永久封禁</span>
           </template>
         </n-form-item>
       </n-form>
       <template #action>
         <n-button @click="showBanUserModal = false">取消</n-button>
-        <n-button type="error" @click="confirmBanUser">確認封禁</n-button>
+        <n-button type="error" @click="confirmBanUser">确认封禁</n-button>
       </template>
     </n-modal>
 
-    <!-- 信任分數歷史 Modal -->
+    <!-- 信任分数历史 Modal -->
     <n-modal
       v-model:show="showTrustLogsModal"
       preset="card"
-      title="信任分數歷史"
+      title="信任分数历史"
       style="width: 720px; max-width: 90vw"
     >
       <div v-if="trustLogsUser" style="margin-bottom: 16px">
-        <p><strong>用戶:</strong> {{ trustLogsUser.email }}</p>
-        <p><strong>目前信任分數:</strong> {{ trustLogsUser.trust_score }}</p>
+        <p><strong>用户:</strong> {{ trustLogsUser.email }}</p>
+        <p><strong>目前信任分数:</strong> {{ trustLogsUser.trust_score }}</p>
       </div>
       <n-spin :show="loadingTrustLogs">
         <n-data-table
@@ -572,90 +572,90 @@
           :max-height="400"
         >
           <template #empty>
-            <span style="color: #999">尚無信任分數變更紀錄</span>
+            <span style="color: #999">尚无信任分数变更纪录</span>
           </template>
         </n-data-table>
       </n-spin>
     </n-modal>
 
-    <!-- 拒絕照片理由 Modal -->
-    <n-modal v-model:show="showRejectReasonModal" preset="dialog" title="拒絕照片">
+    <!-- 拒绝照片理由 Modal -->
+    <n-modal v-model:show="showRejectReasonModal" preset="dialog" title="拒绝照片">
       <n-form>
-        <n-form-item label="拒絕理由">
+        <n-form-item label="拒绝理由">
           <n-select
             v-model:value="rejectReason"
             :options="rejectReasonOptions"
-            placeholder="選擇拒絕理由"
+            placeholder="选择拒绝理由"
           />
         </n-form-item>
         <n-form-item v-if="rejectReason === 'OTHER'" label="其他原因">
           <n-input
             v-model:value="customRejectReason"
             type="textarea"
-            placeholder="請說明拒絕原因"
+            placeholder="请说明拒绝原因"
             :rows="3"
           />
         </n-form-item>
       </n-form>
       <template #action>
         <n-button @click="showRejectReasonModal = false">取消</n-button>
-        <n-button type="error" @click="confirmRejectPhoto">確認拒絕</n-button>
+        <n-button type="error" @click="confirmRejectPhoto">确认拒绝</n-button>
       </template>
     </n-modal>
 
-    <!-- 照片詳情 Modal -->
+    <!-- 照片详情 Modal -->
     <n-modal
       v-model:show="showPhotoDetailModal"
       preset="card"
-      title="照片詳情"
+      title="照片详情"
       style="width: 600px"
     >
       <div v-if="selectedPhoto" class="photo-detail">
         <img :src="getMediaUrl(selectedPhoto.url)" style="max-width: 100%; border-radius: 8px" />
         <div class="detail-info">
-          <p><strong>用戶:</strong> {{ selectedPhoto.display_name }}</p>
+          <p><strong>用户:</strong> {{ selectedPhoto.display_name }}</p>
           <p><strong>Email:</strong> {{ selectedPhoto.user_email }}</p>
           <p><strong>尺寸:</strong> {{ selectedPhoto.width }} x {{ selectedPhoto.height }}</p>
           <p><strong>大小:</strong> {{ formatFileSize(selectedPhoto.file_size) }}</p>
-          <p><strong>上傳時間:</strong> {{ formatDate(selectedPhoto.created_at) }}</p>
+          <p><strong>上传时间:</strong> {{ formatDate(selectedPhoto.created_at) }}</p>
         </div>
         <div class="detail-actions" style="margin-top: 16px; display: flex; gap: 8px">
           <n-button type="success" @click="approveAndCloseDetail(selectedPhoto.id)">
-            通過
+            通过
           </n-button>
-          <n-button type="error" @click="rejectAndCloseDetail(selectedPhoto)"> 拒絕 </n-button>
+          <n-button type="error" @click="rejectAndCloseDetail(selectedPhoto)"> 拒绝 </n-button>
         </div>
       </div>
     </n-modal>
 
-    <!-- 新增敏感詞 Modal -->
-    <n-modal v-model:show="showAddWordModal" preset="dialog" title="新增敏感詞">
+    <!-- 新增敏感词 Modal -->
+    <n-modal v-model:show="showAddWordModal" preset="dialog" title="新增敏感词">
       <n-form ref="wordFormRef" :model="newWord" :rules="wordFormRules">
-        <n-form-item label="敏感詞" path="word">
-          <n-input v-model:value="newWord.word" placeholder="輸入敏感詞" />
+        <n-form-item label="敏感词" path="word">
+          <n-input v-model:value="newWord.word" placeholder="输入敏感词" />
         </n-form-item>
 
-        <n-form-item label="分類" path="category">
+        <n-form-item label="分类" path="category">
           <n-select v-model:value="newWord.category" :options="categoryOptions" />
         </n-form-item>
 
-        <n-form-item label="嚴重程度" path="severity">
+        <n-form-item label="严重程度" path="severity">
           <n-select v-model:value="newWord.severity" :options="severityOptions" />
         </n-form-item>
 
-        <n-form-item label="處理動作" path="action">
+        <n-form-item label="处理动作" path="action">
           <n-select v-model:value="newWord.action" :options="actionOptions" />
         </n-form-item>
 
-        <n-form-item label="正則表達式">
-          <n-checkbox v-model:checked="newWord.is_regex">使用正則表達式</n-checkbox>
+        <n-form-item label="正则表达式">
+          <n-checkbox v-model:checked="newWord.is_regex">使用正则表达式</n-checkbox>
         </n-form-item>
 
         <n-form-item label="描述">
           <n-input
             v-model:value="newWord.description"
             type="textarea"
-            placeholder="選填"
+            placeholder="选填"
             :rows="3"
           />
         </n-form-item>
@@ -667,38 +667,38 @@
       </template>
     </n-modal>
 
-    <!-- 編輯敏感詞 Modal -->
-    <n-modal v-model:show="showEditWordModal" preset="dialog" title="編輯敏感詞">
+    <!-- 编辑敏感词 Modal -->
+    <n-modal v-model:show="showEditWordModal" preset="dialog" title="编辑敏感词">
       <n-form ref="editFormRef" :model="editingWord" :rules="wordFormRules">
-        <n-form-item label="敏感詞">
+        <n-form-item label="敏感词">
           <n-input :value="editingWord.word" disabled />
         </n-form-item>
 
-        <n-form-item label="分類" path="category">
+        <n-form-item label="分类" path="category">
           <n-select v-model:value="editingWord.category" :options="categoryOptions" />
         </n-form-item>
 
-        <n-form-item label="嚴重程度" path="severity">
+        <n-form-item label="严重程度" path="severity">
           <n-select v-model:value="editingWord.severity" :options="severityOptions" />
         </n-form-item>
 
-        <n-form-item label="處理動作" path="action">
+        <n-form-item label="处理动作" path="action">
           <n-select v-model:value="editingWord.action" :options="actionOptions" />
         </n-form-item>
 
-        <n-form-item label="正則表達式">
-          <n-checkbox v-model:checked="editingWord.is_regex">使用正則表達式</n-checkbox>
+        <n-form-item label="正则表达式">
+          <n-checkbox v-model:checked="editingWord.is_regex">使用正则表达式</n-checkbox>
         </n-form-item>
 
-        <n-form-item label="啟用">
-          <n-checkbox v-model:checked="editingWord.is_active">啟用此敏感詞</n-checkbox>
+        <n-form-item label="启用">
+          <n-checkbox v-model:checked="editingWord.is_active">启用此敏感词</n-checkbox>
         </n-form-item>
 
         <n-form-item label="描述">
           <n-input
             v-model:value="editingWord.description"
             type="textarea"
-            placeholder="選填"
+            placeholder="选填"
             :rows="3"
           />
         </n-form-item>
@@ -776,7 +776,7 @@ const moderationStats = ref({
 const sensitiveWords = ref([])
 const appeals = ref([])
 const appealResponses = ref({})
-// 申訴照片預覽（appeal.id -> objectURL 或 'error'）
+// 申诉照片预览（appeal.id -> objectURL 或 'error'）
 const appealPhotoUrls = ref({})
 const loadingWords = ref(false)
 const loadingAppeals = ref(false)
@@ -804,11 +804,11 @@ const customRejectReason = ref('')
 
 // Reject reason options
 const rejectReasonOptions = [
-  { label: '裸露內容', value: 'NUDITY' },
-  { label: '暴力內容', value: 'VIOLENCE' },
-  { label: '仇恨言論', value: 'HATE' },
+  { label: '裸露内容', value: 'NUDITY' },
+  { label: '暴力内容', value: 'VIOLENCE' },
+  { label: '仇恨言论', value: 'HATE' },
   { label: '假照片/非本人', value: 'FAKE' },
-  { label: '垃圾內容', value: 'SPAM' },
+  { label: '垃圾内容', value: 'SPAM' },
   { label: '其他', value: 'OTHER' }
 ]
 
@@ -840,7 +840,7 @@ const trustLogs = ref([])
 const loadingTrustLogs = ref(false)
 
 const userStatusOptions = [
-  { label: '活躍', value: true },
+  { label: '活跃', value: true },
   { label: '已封禁', value: false }
 ]
 
@@ -882,11 +882,11 @@ const wordPagination = ref({
 
 // Options
 const categoryOptions = [
-  { label: '色情相關', value: 'SEXUAL' },
-  { label: '詐騙相關', value: 'SCAM' },
-  { label: '騷擾相關', value: 'HARASSMENT' },
-  { label: '暴力相關', value: 'VIOLENCE' },
-  { label: '個人資訊', value: 'PERSONAL_INFO' },
+  { label: '色情相关', value: 'SEXUAL' },
+  { label: '诈骗相关', value: 'SCAM' },
+  { label: '骚扰相关', value: 'HARASSMENT' },
+  { label: '暴力相关', value: 'VIOLENCE' },
+  { label: '个人资讯', value: 'PERSONAL_INFO' },
   { label: '其他', value: 'OTHER' }
 ]
 
@@ -894,17 +894,17 @@ const severityOptions = [
   { label: '低', value: 'LOW' },
   { label: '中', value: 'MEDIUM' },
   { label: '高', value: 'HIGH' },
-  { label: '嚴重', value: 'CRITICAL' }
+  { label: '严重', value: 'CRITICAL' }
 ]
 
 const actionOptions = [
   { label: '警告', value: 'WARN' },
-  { label: '拒絕', value: 'REJECT' },
-  { label: '自動封禁', value: 'AUTO_BAN' }
+  { label: '拒绝', value: 'REJECT' },
+  { label: '自动封禁', value: 'AUTO_BAN' }
 ]
 
 const activeOptions = [
-  { label: '啟用', value: true },
+  { label: '启用', value: true },
   { label: '停用', value: false }
 ]
 
@@ -917,7 +917,7 @@ const userColumns = [
     ellipsis: { tooltip: true }
   },
   {
-    title: '狀態',
+    title: '状态',
     key: 'is_active',
     width: 100,
     render: (row) => {
@@ -926,12 +926,12 @@ const userColumns = [
         {
           type: row.is_active ? 'success' : 'error'
         },
-        { default: () => (row.is_active ? '活躍' : '已封禁') }
+        { default: () => (row.is_active ? '活跃' : '已封禁') }
       )
     }
   },
   {
-    title: '信任分數',
+    title: '信任分数',
     key: 'trust_score',
     width: 100,
     render: (row) => {
@@ -943,12 +943,12 @@ const userColumns = [
     }
   },
   {
-    title: '警告次數',
+    title: '警告次数',
     key: 'warning_count',
     width: 100
   },
   {
-    title: 'Email 驗證',
+    title: 'Email 验证',
     key: 'email_verified',
     width: 100,
     render: (row) => {
@@ -958,17 +958,17 @@ const userColumns = [
           type: row.email_verified ? 'success' : 'error',
           size: 'small'
         },
-        { default: () => (row.email_verified ? '已驗證' : '未驗證') }
+        { default: () => (row.email_verified ? '已验证' : '未验证') }
       )
     }
   },
   {
-    title: '管理員',
+    title: '管理员',
     key: 'is_admin',
     width: 80,
     render: (row) => {
       if (row.is_admin) {
-        return h(NTag, { type: 'info', size: 'small' }, { default: () => '管理員' })
+        return h(NTag, { type: 'info', size: 'small' }, { default: () => '管理员' })
       }
       return '-'
     }
@@ -981,7 +981,7 @@ const userColumns = [
     render: (row) => row.ban_reason || '-'
   },
   {
-    title: '註冊時間',
+    title: '注册时间',
     key: 'created_at',
     width: 180,
     render: (row) => formatDate(row.created_at)
@@ -999,7 +999,7 @@ const userColumns = [
             tertiary: true,
             onClick: () => showTrustLogs(row)
           },
-          { default: () => '信任歷史' }
+          { default: () => '信任历史' }
         )
       ]
       if (!row.is_admin) {
@@ -1030,35 +1030,35 @@ const userColumns = [
   }
 ]
 
-// 信任分數行為中文標籤（對應 TrustScoreService.ADJUSTMENTS 的 key）
+// 信任分数行为中文标签（对应 TrustScoreService.ADJUSTMENTS 的 key）
 const TRUST_ACTION_LABELS = {
-  email_verified: 'Email 驗證',
-  received_like: '收到喜歡',
-  match_created: '成功配對',
-  positive_interaction: '正常互動',
-  report_confirmed: '舉報成立',
-  content_violation: '內容違規',
-  blocked: '被封鎖',
-  report_rejected: '舉報駁回補償',
-  daily_recovery: '每日自動恢復'
+  email_verified: 'Email 验证',
+  received_like: '收到喜欢',
+  match_created: '成功配对',
+  positive_interaction: '正常互动',
+  report_confirmed: '举报成立',
+  content_violation: '内容违规',
+  blocked: '被封锁',
+  report_rejected: '举报驳回补偿',
+  daily_recovery: '每日自动恢复'
 }
 
 // Trust score log columns for data table
 const trustLogColumns = [
   {
-    title: '時間',
+    title: '时间',
     key: 'created_at',
     width: 170,
     render: (row) => formatDate(row.created_at)
   },
   {
-    title: '行為',
+    title: '行为',
     key: 'action',
     width: 130,
     render: (row) => TRUST_ACTION_LABELS[row.action] || row.action
   },
   {
-    title: '調整',
+    title: '调整',
     key: 'adjustment',
     width: 80,
     render: (row) =>
@@ -1069,7 +1069,7 @@ const trustLogColumns = [
       )
   },
   {
-    title: '變更後',
+    title: '变更后',
     key: 'new_score',
     width: 90
   },
@@ -1084,12 +1084,12 @@ const trustLogColumns = [
 // Word columns for data table
 const wordColumns = [
   {
-    title: '敏感詞',
+    title: '敏感词',
     key: 'word',
     width: 150
   },
   {
-    title: '分類',
+    title: '分类',
     key: 'category',
     width: 120,
     render: (row) => {
@@ -1098,7 +1098,7 @@ const wordColumns = [
     }
   },
   {
-    title: '嚴重程度',
+    title: '严重程度',
     key: 'severity',
     width: 100,
     render: (row) => {
@@ -1114,7 +1114,7 @@ const wordColumns = [
     }
   },
   {
-    title: '處理動作',
+    title: '处理动作',
     key: 'action',
     width: 100,
     render: (row) => {
@@ -1123,13 +1123,13 @@ const wordColumns = [
     }
   },
   {
-    title: '正則',
+    title: '正则',
     key: 'is_regex',
     width: 80,
     render: (row) => (row.is_regex ? '是' : '否')
   },
   {
-    title: '狀態',
+    title: '状态',
     key: 'is_active',
     width: 80,
     render: (row) => {
@@ -1138,7 +1138,7 @@ const wordColumns = [
         {
           type: row.is_active ? 'success' : 'default'
         },
-        { default: () => (row.is_active ? '啟用' : '停用') }
+        { default: () => (row.is_active ? '启用' : '停用') }
       )
     }
   },
@@ -1161,7 +1161,7 @@ const wordColumns = [
             size: 'small',
             onClick: () => handleEditWord(row)
           },
-          { default: () => '編輯' }
+          { default: () => '编辑' }
         ),
         h(
           NButton,
@@ -1170,7 +1170,7 @@ const wordColumns = [
             type: 'error',
             onClick: () => handleDeleteWord(row.id)
           },
-          { default: () => '刪除' }
+          { default: () => '删除' }
         )
       ])
     }
@@ -1180,53 +1180,53 @@ const wordColumns = [
 const wordFormRules = {
   word: {
     required: true,
-    message: '請輸入敏感詞',
+    message: '请输入敏感词',
     trigger: 'blur'
   },
   category: {
     required: true,
-    message: '請選擇分類',
+    message: '请选择分类',
     trigger: 'change'
   },
   severity: {
     required: true,
-    message: '請選擇嚴重程度',
+    message: '请选择严重程度',
     trigger: 'change'
   },
   action: {
     required: true,
-    message: '請選擇處理動作',
+    message: '请选择处理动作',
     trigger: 'change'
   }
 }
 
 // ==================== Dashboard Functions ====================
 
-// 載入統計數據
+// 载入统计数据
 const loadStats = async () => {
   try {
     const response = await apiClient.get('/admin/stats')
     stats.value = response.data
   } catch (error) {
-    logger.error('載入統計數據失敗:', error)
-    message.error('載入統計數據失敗')
+    logger.error('载入统计数据失败:', error)
+    message.error('载入统计数据失败')
   }
 }
 
 // ==================== Moderation Functions ====================
 
-// 載入審核統計
+// 载入审核统计
 const loadModerationStats = async () => {
   try {
     const response = await apiClient.get('/moderation/stats')
     moderationStats.value = response.data
   } catch (error) {
-    logger.error('載入審核統計失敗:', error)
-    message.error('載入審核統計失敗')
+    logger.error('载入审核统计失败:', error)
+    message.error('载入审核统计失败')
   }
 }
 
-// 載入敏感詞列表
+// 载入敏感词列表
 const loadSensitiveWords = async (resetPage = false) => {
   if (resetPage) {
     wordPagination.value.page = 1
@@ -1249,20 +1249,20 @@ const loadSensitiveWords = async (resetPage = false) => {
     sensitiveWords.value = response.data.words
     wordPagination.value.itemCount = response.data.total
   } catch (error) {
-    logger.error('載入敏感詞失敗:', error)
-    message.error('載入敏感詞失敗')
+    logger.error('载入敏感词失败:', error)
+    message.error('载入敏感词失败')
   } finally {
     loadingWords.value = false
   }
 }
 
-// 新增敏感詞
+// 新增敏感词
 const handleAddWord = async () => {
   try {
     await apiClient.post('/moderation/sensitive-words', newWord.value)
     message.success('新增成功')
     showAddWordModal.value = false
-    // 重置表單
+    // 重置表单
     newWord.value = {
       word: '',
       category: 'OTHER',
@@ -1274,18 +1274,18 @@ const handleAddWord = async () => {
     await loadSensitiveWords()
     await loadModerationStats()
   } catch (error) {
-    logger.error('新增敏感詞失敗:', error)
-    message.error(error.response?.data?.detail || '新增失敗')
+    logger.error('新增敏感词失败:', error)
+    message.error(error.response?.data?.detail || '新增失败')
   }
 }
 
-// 編輯敏感詞
+// 编辑敏感词
 const handleEditWord = (word) => {
   editingWord.value = { ...word }
   showEditWordModal.value = true
 }
 
-// 更新敏感詞
+// 更新敏感词
 const handleUpdateWord = async () => {
   try {
     const { id, ...updateData } = editingWord.value
@@ -1295,39 +1295,39 @@ const handleUpdateWord = async () => {
     await loadSensitiveWords()
     await loadModerationStats()
   } catch (error) {
-    logger.error('更新敏感詞失敗:', error)
-    message.error(error.response?.data?.detail || '更新失敗')
+    logger.error('更新敏感词失败:', error)
+    message.error(error.response?.data?.detail || '更新失败')
   }
 }
 
-// 刪除敏感詞（軟刪除）
+// 删除敏感词（软删除）
 const handleDeleteWord = (wordId) => {
   dialog.warning({
-    title: '確認刪除',
-    content: '確定要刪除此敏感詞嗎？此操作為軟刪除，可以稍後重新啟用。',
-    positiveText: '確認',
+    title: '确认删除',
+    content: '确定要删除此敏感词吗？此操作为软删除，可以稍后重新启用。',
+    positiveText: '确认',
     negativeText: '取消',
     onPositiveClick: async () => {
       try {
         await apiClient.delete(`/moderation/sensitive-words/${wordId}`)
-        message.success('刪除成功')
+        message.success('删除成功')
         await loadSensitiveWords()
         await loadModerationStats()
       } catch (error) {
-        logger.error('刪除敏感詞失敗:', error)
-        message.error('刪除失敗')
+        logger.error('删除敏感词失败:', error)
+        message.error('删除失败')
       }
     }
   })
 }
 
-// 分頁改變
+// 分页改变
 const handleWordPageChange = (page) => {
   wordPagination.value.page = page
   loadSensitiveWords()
 }
 
-// 載入申訴列表
+// 载入申诉列表
 const loadAppeals = async () => {
   loadingAppeals.value = true
   try {
@@ -1336,21 +1336,21 @@ const loadAppeals = async () => {
     })
     appeals.value = response.data.appeals
 
-    // 釋放舊的預覽 objectURL 後重新載入照片申訴的隔離區預覽
+    // 释放旧的预览 objectURL 后重新载入照片申诉的隔离区预览
     Object.values(appealPhotoUrls.value).forEach((url) => {
       if (url !== 'error') URL.revokeObjectURL(url)
     })
     appealPhotoUrls.value = {}
     appeals.value.filter((a) => a.appeal_type === 'PHOTO').forEach(loadAppealPhoto)
   } catch (error) {
-    logger.error('載入申訴失敗:', error)
-    message.error('載入申訴失敗')
+    logger.error('载入申诉失败:', error)
+    message.error('载入申诉失败')
   } finally {
     loadingAppeals.value = false
   }
 }
 
-// 隔離照片不在 /uploads 靜態目錄（駁回即下架），需經管理員授權端點以 blob 取回
+// 隔离照片不在 /uploads 静态目录（驳回即下架），需经管理员授权端点以 blob 取回
 const loadAppealPhoto = async (appeal) => {
   const match = appeal.rejected_content?.match(/^\/uploads\/photos\/([^/]+)\/([^/]+)$/)
   if (!match) {
@@ -1368,12 +1368,12 @@ const loadAppealPhoto = async (appeal) => {
   }
 }
 
-// 審核申訴
+// 审核申诉
 const reviewAppeal = async (appealId, status) => {
   const adminResponse = appealResponses.value[appealId]
-  // 與後端 ContentAppealReview 的 min_length=10 對齊
+  // 与后端 ContentAppealReview 的 min_length=10 对齐
   if (!adminResponse || adminResponse.trim().length < 10) {
-    message.error('管理員回覆至少需要 10 字')
+    message.error('管理员回覆至少需要 10 字')
     return
   }
 
@@ -1382,21 +1382,21 @@ const reviewAppeal = async (appealId, status) => {
       status,
       admin_response: adminResponse
     })
-    message.success('處理成功')
+    message.success('处理成功')
     delete appealResponses.value[appealId]
     await loadAppeals()
     await loadModerationStats()
   } catch (error) {
-    logger.error('處理申訴失敗:', error)
-    // 422 驗證錯誤的 detail 是陣列，直接顯示會變成 [object Object]
+    logger.error('处理申诉失败:', error)
+    // 422 验证错误的 detail 是阵列，直接显示会变成 [object Object]
     const detail = error.response?.data?.detail
-    message.error(typeof detail === 'string' ? detail : '處理失敗')
+    message.error(typeof detail === 'string' ? detail : '处理失败')
   }
 }
 
 // ==================== User Management Functions ====================
 
-// 載入用戶列表
+// 载入用户列表
 const loadUsers = async (resetPage = false) => {
   if (resetPage) {
     userPagination.value.page = 1
@@ -1417,17 +1417,17 @@ const loadUsers = async (resetPage = false) => {
 
     const response = await apiClient.get('/admin/users', { params })
     users.value = response.data
-    // 假設後端返回的是完整列表，這裡簡單處理分頁
+    // 假设后端返回的是完整列表，这里简单处理分页
     userPagination.value.itemCount = response.data.length
   } catch (error) {
-    logger.error('載入用戶列表失敗:', error)
-    message.error('載入用戶列表失敗')
+    logger.error('载入用户列表失败:', error)
+    message.error('载入用户列表失败')
   } finally {
     loadingUsers.value = false
   }
 }
 
-// 顯示封禁 Modal
+// 显示封禁 Modal
 const showBanModal = (user) => {
   banningUser.value = user
   banReason.value = ''
@@ -1435,7 +1435,7 @@ const showBanModal = (user) => {
   showBanUserModal.value = true
 }
 
-// 顯示信任分數歷史 Modal
+// 显示信任分数历史 Modal
 const showTrustLogs = async (user) => {
   trustLogsUser.value = user
   trustLogs.value = []
@@ -1445,17 +1445,17 @@ const showTrustLogs = async (user) => {
     const response = await apiClient.get(`/admin/users/${user.id}/trust-logs`)
     trustLogs.value = response.data
   } catch (error) {
-    logger.error('載入信任分數歷史失敗:', error)
-    message.error('載入信任分數歷史失敗')
+    logger.error('载入信任分数历史失败:', error)
+    message.error('载入信任分数历史失败')
   } finally {
     loadingTrustLogs.value = false
   }
 }
 
-// 確認封禁用戶
+// 确认封禁用户
 const confirmBanUser = async () => {
   if (!banReason.value.trim()) {
-    message.error('請輸入封禁原因')
+    message.error('请输入封禁原因')
     return
   }
 
@@ -1465,41 +1465,41 @@ const confirmBanUser = async () => {
       reason: banReason.value.trim(),
       duration_days: banDurationDays.value || null
     })
-    message.success('用戶已被封禁')
+    message.success('用户已被封禁')
     showBanUserModal.value = false
     banningUser.value = null
     await loadUsers()
     await loadStats()
   } catch (error) {
-    logger.error('封禁用戶失敗:', error)
-    message.error(error.response?.data?.detail || '封禁失敗')
+    logger.error('封禁用户失败:', error)
+    message.error(error.response?.data?.detail || '封禁失败')
   }
 }
 
-// 解封用戶
+// 解封用户
 const handleUnbanUser = (user) => {
   dialog.warning({
-    title: '確認解封',
-    content: `確定要解封用戶 ${user.email} 嗎？`,
-    positiveText: '確認解封',
+    title: '确认解封',
+    content: `确定要解封用户 ${user.email} 吗？`,
+    positiveText: '确认解封',
     negativeText: '取消',
     onPositiveClick: async () => {
       try {
         await apiClient.post('/admin/users/unban', {
           user_id: user.id
         })
-        message.success('用戶已解封')
+        message.success('用户已解封')
         await loadUsers()
         await loadStats()
       } catch (error) {
-        logger.error('解封用戶失敗:', error)
-        message.error(error.response?.data?.detail || '解封失敗')
+        logger.error('解封用户失败:', error)
+        message.error(error.response?.data?.detail || '解封失败')
       }
     }
   })
 }
 
-// 用戶分頁改變
+// 用户分页改变
 const handleUserPageChange = (page) => {
   userPagination.value.page = page
   loadUsers()
@@ -1507,18 +1507,18 @@ const handleUserPageChange = (page) => {
 
 // ==================== Photo Moderation Functions ====================
 
-// 載入照片審核統計
+// 载入照片审核统计
 const loadPhotoStats = async () => {
   try {
     const response = await apiClient.get('/admin/photos/stats')
     photoStats.value = response.data
   } catch (error) {
-    logger.error('載入照片統計失敗:', error)
-    message.error('載入照片統計失敗')
+    logger.error('载入照片统计失败:', error)
+    message.error('载入照片统计失败')
   }
 }
 
-// 載入待審核照片
+// 载入待审核照片
 const loadPendingPhotos = async () => {
   loadingPhotos.value = true
   try {
@@ -1532,42 +1532,42 @@ const loadPendingPhotos = async () => {
     pendingPhotos.value = response.data.photos
     photoTotal.value = response.data.total
   } catch (error) {
-    logger.error('載入待審核照片失敗:', error)
-    message.error('載入待審核照片失敗')
+    logger.error('载入待审核照片失败:', error)
+    message.error('载入待审核照片失败')
   } finally {
     loadingPhotos.value = false
   }
 }
 
-// 審核照片
+// 审核照片
 const reviewPhoto = async (photoId, status, rejectionReason = null) => {
   try {
     await apiClient.post(`/admin/photos/${photoId}/review`, {
       status,
       rejection_reason: rejectionReason
     })
-    message.success(status === 'APPROVED' ? '照片已通過' : '照片已拒絕')
+    message.success(status === 'APPROVED' ? '照片已通过' : '照片已拒绝')
     await loadPendingPhotos()
     await loadPhotoStats()
   } catch (error) {
-    logger.error('審核照片失敗:', error)
-    message.error(error.response?.data?.detail || '審核失敗')
+    logger.error('审核照片失败:', error)
+    message.error(error.response?.data?.detail || '审核失败')
   }
 }
 
-// 照片詳情 Modal - 通過並關閉
+// 照片详情 Modal - 通过并关闭
 const approveAndCloseDetail = (photoId) => {
   reviewPhoto(photoId, 'APPROVED')
   showPhotoDetailModal.value = false
 }
 
-// 照片詳情 Modal - 拒絕並關閉
+// 照片详情 Modal - 拒绝并关闭
 const rejectAndCloseDetail = (photo) => {
   showRejectModal(photo)
   showPhotoDetailModal.value = false
 }
 
-// 顯示拒絕 Modal
+// 显示拒绝 Modal
 const showRejectModal = (photo) => {
   rejectingPhoto.value = photo
   rejectReason.value = null
@@ -1575,10 +1575,10 @@ const showRejectModal = (photo) => {
   showRejectReasonModal.value = true
 }
 
-// 確認拒絕照片
+// 确认拒绝照片
 const confirmRejectPhoto = async () => {
   if (!rejectReason.value) {
-    message.error('請選擇拒絕理由')
+    message.error('请选择拒绝理由')
     return
   }
 
@@ -1586,7 +1586,7 @@ const confirmRejectPhoto = async () => {
     rejectReasonOptions.find((o) => o.value === rejectReason.value)?.label || rejectReason.value
   if (rejectReason.value === 'OTHER') {
     if (!customRejectReason.value.trim()) {
-      message.error('請輸入拒絕原因')
+      message.error('请输入拒绝原因')
       return
     }
     reason = customRejectReason.value.trim()
@@ -1597,13 +1597,13 @@ const confirmRejectPhoto = async () => {
   rejectingPhoto.value = null
 }
 
-// 顯示照片詳情
+// 显示照片详情
 const showPhotoDetail = (photo) => {
   selectedPhoto.value = photo
   showPhotoDetailModal.value = true
 }
 
-// 格式化檔案大小
+// 格式化档案大小
 const formatFileSize = (bytes) => {
   if (!bytes) return '-'
   if (bytes < 1024) return bytes + ' B'
@@ -1611,13 +1611,13 @@ const formatFileSize = (bytes) => {
   return (bytes / 1024 / 1024).toFixed(1) + ' MB'
 }
 
-// 照片分頁改變
+// 照片分页改变
 const handlePhotoPageChange = (page) => {
   photoPage.value = page
   loadPendingPhotos()
 }
 
-// 載入舉報列表
+// 载入举报列表
 const loadReports = async () => {
   loading.value = true
   try {
@@ -1626,38 +1626,38 @@ const loadReports = async () => {
     })
     reports.value = response.data
   } catch (error) {
-    logger.error('載入舉報列表失敗:', error)
-    message.error('載入舉報列表失敗')
+    logger.error('载入举报列表失败:', error)
+    message.error('载入举报列表失败')
   } finally {
     loading.value = false
   }
 }
 
-// 處理舉報
+// 处理举报
 const reviewReport = async (reportId, status, action) => {
   try {
     await apiClient.post(`/admin/reports/${reportId}/review`, {
       status,
       action,
-      admin_notes: `系統自動處理: ${action}`
+      admin_notes: `系统自动处理: ${action}`
     })
 
-    message.success('處理成功')
+    message.success('处理成功')
     await loadReports()
     await loadStats()
   } catch (error) {
-    logger.error('處理舉報失敗:', error)
-    message.error('處理失敗')
+    logger.error('处理举报失败:', error)
+    message.error('处理失败')
   }
 }
 
-// 格式化函數
+// 格式化函数
 const formatReportType = (type) => {
   const types = {
-    INAPPROPRIATE: '不當內容',
-    HARASSMENT: '騷擾',
-    FAKE: '假帳號',
-    SCAM: '詐騙',
+    INAPPROPRIATE: '不当内容',
+    HARASSMENT: '骚扰',
+    FAKE: '假帐号',
+    SCAM: '诈骗',
     OTHER: '其他'
   }
   return types[type] || type
@@ -1665,10 +1665,10 @@ const formatReportType = (type) => {
 
 const formatStatus = (status) => {
   const statuses = {
-    PENDING: '待處理',
+    PENDING: '待处理',
     APPROVED: '已批准',
-    REJECTED: '已拒絕',
-    UNDER_REVIEW: '審查中'
+    REJECTED: '已拒绝',
+    UNDER_REVIEW: '审查中'
   }
   return statuses[status] || status
 }
@@ -1701,8 +1701,8 @@ const formatDate = (dateString) => {
 // Appeal formatting functions
 const formatAppealType = (type) => {
   const types = {
-    MESSAGE: '訊息',
-    PROFILE: '個人檔案',
+    MESSAGE: '讯息',
+    PROFILE: '个人档案',
     PHOTO: '照片'
   }
   return types[type] || type
@@ -1710,9 +1710,9 @@ const formatAppealType = (type) => {
 
 const formatAppealStatus = (status) => {
   const statuses = {
-    PENDING: '待處理',
+    PENDING: '待处理',
     APPROVED: '已批准',
-    REJECTED: '已拒絕'
+    REJECTED: '已拒绝'
   }
   return statuses[status] || status
 }
@@ -1747,7 +1747,7 @@ const handleTabChange = (value) => {
     loadModerationStats()
     loadSensitiveWords()
   } else if (value === 'appeals') {
-    // 統計一併刷新，讓分頁徽章的待處理數量保持準確
+    // 统计一并刷新，让分页徽章的待处理数量保持准确
     loadModerationStats()
     loadAppeals()
   } else if (value === 'users') {
@@ -1761,7 +1761,7 @@ const handleTabChange = (value) => {
 onMounted(() => {
   loadStats()
   loadReports()
-  // 申訴分頁徽章需要 pending_appeals，進入後台即載入
+  // 申诉分页徽章需要 pending_appeals，进入后台即载入
   loadModerationStats()
 })
 </script>
@@ -1850,19 +1850,19 @@ onMounted(() => {
   color: #3498db;
 }
 
-/* 預設卡片圖示顏色 */
+/* 预设卡片图示颜色 */
 .stat-card .stat-icon {
   background: linear-gradient(135deg, #e8f4fd 0%, #d4e9f7 100%);
   color: #3498db;
 }
 
-/* 警告狀態 */
+/* 警告状态 */
 .stat-card.warning .stat-icon {
   background: linear-gradient(135deg, #fef9e7 0%, #fdeaa8 100%);
   color: #f39c12;
 }
 
-/* 危險狀態 */
+/* 危险状态 */
 .stat-card.danger .stat-icon {
   background: linear-gradient(135deg, #fdedec 0%, #f9d5d3 100%);
   color: var(--color-error-500);

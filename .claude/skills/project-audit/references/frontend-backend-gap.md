@@ -1,12 +1,12 @@
-# 前後端差異檢查
+# 前后端差异检查
 
-> 檢查前後端 API 是否對應完整。
+> 检查前后端 API 是否对应完整。
 
 ---
 
-## 檢查指令
+## 检查指令
 
-### 列出後端 API
+### 列出后端 API
 
 ```bash
 grep -rh "@router\.\(get\|post\|put\|patch\|delete\)" backend/app/api/ \
@@ -20,10 +20,10 @@ grep -rh "apiClient\.\(get\|post\|put\|patch\|delete\)" frontend/src/ \
   | grep -oE "apiClient\.[a-z]+\('[^']*'" | sort | uniq
 ```
 
-### 搜尋特定 API
+### 搜寻特定 API
 
 ```bash
-# 後端是否有此端點
+# 后端是否有此端点
 grep -rn "/api/some-endpoint" backend/app/api/
 
 # 前端是否有呼叫
@@ -32,9 +32,9 @@ grep -rn "/api/some-endpoint" frontend/src/
 
 ---
 
-## API 對應表
+## API 对应表
 
-| 後端模組 | API 前綴 | 前端 Store/Component |
+| 后端模组 | API 前缀 | 前端 Store/Component |
 |---------|---------|---------------------|
 | auth.py | `/api/auth/*` | user.js |
 | profile.py | `/api/profile/*` | profile.js |
@@ -49,10 +49,10 @@ grep -rn "/api/some-endpoint" frontend/src/
 
 ---
 
-## 常見問題
+## 常见问题
 
-| 類型 | 說明 |
+| 类型 | 说明 |
 |------|------|
-| 後端有，前端無 | API 存在但前端未實現 |
-| 前端有，後端無 | 前端呼叫但 API 不存在（404） |
-| 參數不一致 | 欄位名稱或類型不匹配 |
+| 后端有，前端无 | API 存在但前端未实现 |
+| 前端有，后端无 | 前端呼叫但 API 不存在（404） |
+| 参数不一致 | 栏位名称或类型不匹配 |

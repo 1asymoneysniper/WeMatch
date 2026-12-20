@@ -1,10 +1,10 @@
-"""登入失敗次數限制服務
+"""登入失败次数限制服务
 
-防止暴力破解攻擊，5 次失敗後鎖定 15 分鐘。
+防止暴力破解攻击，5 次失败后锁定 15 分钟。
 
-Redis Key 設計：
-- login_attempts:{email} - 失敗次數 (integer, TTL: 15分鐘)
-- login_lockout:{email} - 鎖定標記 (存在即鎖定, TTL: 15分鐘)
+Redis Key 设计：
+- login_attempts:{email} - 失败次数 (integer, TTL: 15分钟)
+- login_lockout:{email} - 锁定标记 (存在即锁定, TTL: 15分钟)
 """
 
 import logging
@@ -15,19 +15,19 @@ import redis.asyncio as redis
 logger = logging.getLogger(__name__)
 
 # 配置常量
-MAX_ATTEMPTS = 5  # 最大嘗試次數
-LOCKOUT_SECONDS = 900  # 鎖定時間（15 分鐘）
-ATTEMPT_WINDOW = 900  # 嘗試計數窗口（15 分鐘）
+MAX_ATTEMPTS = 5  # 最大尝试次数
+LOCKOUT_SECONDS = 900  # 锁定时间（15 分钟）
+ATTEMPT_WINDOW = 900  # 尝试计数窗口（15 分钟）
 
 
 @dataclass
 class LoginAttemptResult:
-    """登入嘗試結果
+    """登入尝试结果
 
     Attributes:
-        is_locked: 是否被鎖定
-        remaining_attempts: 剩餘嘗試次數（鎖定時為 0）
-        lockout_seconds: 鎖定剩餘秒數（未鎖定時為 0）
+        is_locked: 是否被锁定
+        remaining_attempts: 剩余尝试次数（锁定时为 0）
+        lockout_seconds: 锁定剩余秒数（未锁定时为 0）
     """
 
     is_locked: bool
@@ -42,33 +42,33 @@ class LoginLimiter:
         self._redis = redis_conn
 
     def _get_attempts_key(self, email: str) -> str:
-        """獲取嘗試次數的 Redis Key"""
+        """获取尝试次数的 Redis Key"""
         return f"login_attempts:{email.lower()}"
 
     def _get_lockout_key(self, email: str) -> str:
-        """獲取鎖定狀態的 Redis Key"""
+        """获取锁定状态的 Redis Key"""
         return f"login_lockout:{email.lower()}"
 
     async def check_status(self, email: str) -> LoginAttemptResult:
-        """檢查登入狀態
+        """检查登入状态
 
         Args:
-            email: 用戶 Email
+            email: 用户 Email
 
         Returns:
-            LoginAttemptResult: 包含鎖定狀態、剩餘次數、鎖定時間
+            LoginAttemptResult: 包含锁定状态、剩余次数、锁定时间
         """
         lockout_key = self._get_lockout_key(email)
         attempts_key = self._get_attempts_key(email)
 
-        # 檢查是否被鎖定
+        # 检查是否被锁定
         lockout_ttl = await self._redis.ttl(lockout_key)
         if lockout_ttl > 0:
             return LoginAttemptResult(
                 is_locked=True, remaining_attempts=0, lockout_seconds=lockout_ttl
             )
 
-        # 獲取當前嘗試次數
+        # 获取当前尝试次数
         attempts = await self._redis.get(attempts_key)
         current_attempts = int(attempts) if attempts else 0
         remaining = max(0, MAX_ATTEMPTS - current_attempts)
@@ -76,30 +76,30 @@ class LoginLimiter:
         return LoginAttemptResult(is_locked=False, remaining_attempts=remaining, lockout_seconds=0)
 
     async def record_failure(self, email: str) -> LoginAttemptResult:
-        """記錄登入失敗
+        """记录登入失败
 
         Args:
-            email: 用戶 Email
+            email: 用户 Email
 
         Returns:
-            LoginAttemptResult: 更新後的狀態
+            LoginAttemptResult: 更新后的状态
         """
         attempts_key = self._get_attempts_key(email)
         lockout_key = self._get_lockout_key(email)
 
-        # 使用 INCR 原子性增加失敗次數
+        # 使用 INCR 原子性增加失败次数
         new_count = await self._redis.incr(attempts_key)
 
-        # 首次失敗設置 TTL
+        # 首次失败设置 TTL
         if new_count == 1:
             await self._redis.expire(attempts_key, ATTEMPT_WINDOW)
 
         logger.info(f"Login failure recorded for {email}, attempt {new_count}/{MAX_ATTEMPTS}")
 
-        # 達到上限，觸發鎖定
+        # 达到上限，触发锁定
         if new_count >= MAX_ATTEMPTS:
             await self._redis.set(lockout_key, "1", ex=LOCKOUT_SECONDS)
-            # 清除嘗試計數（鎖定期間不需要）
+            # 清除尝试计数（锁定期间不需要）
             await self._redis.delete(attempts_key)
             logger.warning(f"Account locked for {email} due to {new_count} failed attempts")
 
@@ -112,10 +112,10 @@ class LoginLimiter:
         )
 
     async def clear_attempts(self, email: str) -> None:
-        """清除登入嘗試記錄（登入成功時調用）
+        """清除登入尝试记录（登入成功时调用）
 
         Args:
-            email: 用戶 Email
+            email: 用户 Email
         """
         attempts_key = self._get_attempts_key(email)
         await self._redis.delete(attempts_key)

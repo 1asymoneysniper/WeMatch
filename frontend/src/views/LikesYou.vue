@@ -1,25 +1,25 @@
 <!--
   LikesYou.vue
-  誰喜歡我頁面 - 列出喜歡我但我尚未回應的用戶
+  谁喜欢我页面 - 列出喜欢我但我尚未回应的用户
 
-  從這頁按喜歡必定觸發配對（對方已喜歡我），
-  跳過則 24 小時內不再出現（與探索列表同一套規則）。
+  从这页按喜欢必定触发配对（对方已喜欢我），
+  跳过则 24 小时内不再出现（与探索列表同一套规则）。
 -->
 <template>
   <div class="likes-you">
     <div class="container">
-      <!-- 返回主選單按鈕 -->
-      <router-link to="/" class="back-home-btn" aria-label="返回主選單">
+      <!-- 返回主选单按钮 -->
+      <router-link to="/" class="back-home-btn" aria-label="返回主选单">
         <Icon name="home" size="sm" decorative class="btn-icon" />
-        <span class="btn-text">返回主選單</span>
+        <span class="btn-text">返回主选单</span>
       </router-link>
 
       <h1 class="page-title">
         <Icon name="heart-half" size="lg" decorative class="title-heart-icon" />
-        誰喜歡我
+        谁喜欢我
       </h1>
 
-      <!-- 載入中 - 使用 Skeleton Loader -->
+      <!-- 载入中 - 使用 Skeleton Loader -->
       <div
         v-if="discoveryStore.likesYouLoading && discoveryStore.likesYou.length === 0"
         class="loading-skeleton"
@@ -29,7 +29,7 @@
         </div>
       </div>
 
-      <!-- 錯誤訊息 -->
+      <!-- 错误讯息 -->
       <div v-else-if="discoveryStore.error" class="error-message" role="alert">
         <div class="error-icon" aria-hidden="true">
           <Icon name="alert-outline" size="xl" decorative />
@@ -37,33 +37,33 @@
         <p>{{ discoveryStore.error }}</p>
         <AnimatedButton variant="danger" @click="loadLikesYou">
           <Icon name="refresh" size="sm" decorative />
-          重試
+          重试
         </AnimatedButton>
       </div>
 
-      <!-- 空狀態 -->
+      <!-- 空状态 -->
       <div v-else-if="!discoveryStore.hasLikesYou" class="empty-state">
         <div class="empty-icon" aria-hidden="true">
           <Icon name="heart-outline" size="xl" decorative class="empty-heart-icon" />
         </div>
-        <h2>還沒有人喜歡你</h2>
-        <p>多去探索、完善你的個人檔案，讓更多人認識你！</p>
+        <h2>还没有人喜欢你</h2>
+        <p>多去探索、完善你的个人档案，让更多人认识你！</p>
         <AnimatedButton variant="primary" @click="$router.push('/discovery')">
           <Icon name="search" size="sm" decorative />
-          開始探索
+          开始探索
         </AnimatedButton>
         <p class="empty-matched-hint">
-          已配對的對象請到<router-link to="/matches" class="matches-link">配對列表</router-link>查看
+          已配对的对象请到<router-link to="/matches" class="matches-link">配对列表</router-link>查看
         </p>
       </div>
 
-      <!-- 喜歡我的人列表 -->
+      <!-- 喜欢我的人列表 -->
       <div v-else>
         <div class="likers-stats">
           <Badge variant="success" size="large">
-            {{ discoveryStore.likesYou.length }} 人喜歡你
+            {{ discoveryStore.likesYou.length }} 人喜欢你
           </Badge>
-          <p class="likers-hint">回喜歡就會立即配對成功！</p>
+          <p class="likers-hint">回喜欢就会立即配对成功！</p>
         </div>
 
         <div class="likers-grid">
@@ -73,7 +73,7 @@
             class="liker-card"
             :style="{ animationDelay: `${index * 0.1}s` }"
           >
-            <!-- 用戶頭像（可點擊查看詳情） -->
+            <!-- 用户头像（可点击查看详情） -->
             <div class="liker-avatar clickable" @click="openUserDetail(liker)">
               <div class="avatar-ring" :class="{ online: isOnline(liker.last_active) }">
                 <img
@@ -88,7 +88,7 @@
               <div v-if="isOnline(liker.last_active)" class="online-pulse"></div>
             </div>
 
-            <!-- 用戶資訊（可點擊查看詳情） -->
+            <!-- 用户资讯（可点击查看详情） -->
             <div class="liker-info clickable" @click="openUserDetail(liker)">
               <div class="liker-header">
                 <h3 class="liker-name">{{ liker.display_name }}</h3>
@@ -100,7 +100,7 @@
                 {{ formatDistance(liker.distance_km) }}
               </p>
 
-              <!-- 興趣標籤（共同興趣排前並高亮，作為配對理由） -->
+              <!-- 兴趣标签（共同兴趣排前并高亮，作为配对理由） -->
               <div v-if="liker.interests && liker.interests.length > 0" class="liker-interests">
                 <span
                   v-for="tag in displayInterests(liker, MAX_LIKER_INTERESTS)"
@@ -110,7 +110,7 @@
                 >
                   <template v-if="tag.common">
                     <Icon name="heart" size="xs" decorative />
-                    <span class="sr-only">共同興趣：</span>
+                    <span class="sr-only">共同兴趣：</span>
                   </template>
                   {{ tag.name }}
                 </span>
@@ -120,12 +120,12 @@
               </div>
             </div>
 
-            <!-- 操作按鈕 -->
+            <!-- 操作按钮 -->
             <div class="liker-actions">
               <button
                 class="btn-like-back"
-                title="回喜歡（立即配對）"
-                :aria-label="`喜歡 ${liker.display_name}，將立即配對成功`"
+                title="回喜欢（立即配对）"
+                :aria-label="`喜欢 ${liker.display_name}，将立即配对成功`"
                 :disabled="actingUserId === liker.user_id"
                 @click="handleLikeBack(liker)"
               >
@@ -133,8 +133,8 @@
               </button>
               <button
                 class="btn-pass"
-                title="跳過"
-                :aria-label="`跳過 ${liker.display_name}`"
+                title="跳过"
+                :aria-label="`跳过 ${liker.display_name}`"
                 :disabled="actingUserId === liker.user_id"
                 @click="handlePass(liker)"
               >
@@ -146,14 +146,14 @@
       </div>
     </div>
 
-    <!-- 配對成功彈窗 -->
+    <!-- 配对成功弹窗 -->
     <MatchModal
       :show="showMatchModal"
       :matched-user="discoveryStore.lastMatchedUser"
       @close="handleCloseMatchModal"
     />
 
-    <!-- 用戶詳情彈窗 -->
+    <!-- 用户详情弹窗 -->
     <UserDetailModal :show="showUserDetail" :user="selectedUser || {}" @close="closeUserDetail" />
   </div>
 </template>
@@ -172,35 +172,35 @@ import { displayInterests } from '@/utils/interests'
 import { formatDistance } from '@/utils/distance'
 import { logger } from '@/utils/logger'
 
-// 卡片最多顯示的興趣數
+// 卡片最多显示的兴趣数
 const MAX_LIKER_INTERESTS = 3
 
 const message = useMessage()
 const discoveryStore = useDiscoveryStore()
 
-// 操作中的用戶 ID（防止同一張卡重複點擊）
+// 操作中的用户 ID（防止同一张卡重复点击）
 const actingUserId = ref(null)
 
-// 配對成功彈窗
+// 配对成功弹窗
 const showMatchModal = ref(false)
 
-// 用戶詳情 Modal 狀態
+// 用户详情 Modal 状态
 const showUserDetail = ref(false)
 const selectedUser = ref(null)
 
 /**
- * 載入誰喜歡我列表
+ * 载入谁喜欢我列表
  */
 const loadLikesYou = async () => {
   try {
     await discoveryStore.fetchLikesYou()
   } catch (error) {
-    logger.error('載入誰喜歡我列表失敗:', error)
+    logger.error('载入谁喜欢我列表失败:', error)
   }
 }
 
 /**
- * 回喜歡（對方已喜歡我，必定觸發配對）
+ * 回喜欢（对方已喜欢我，必定触发配对）
  */
 const handleLikeBack = async (liker) => {
   if (actingUserId.value) return
@@ -212,15 +212,15 @@ const handleLikeBack = async (liker) => {
       showMatchModal.value = true
     }
   } catch (error) {
-    logger.error('回喜歡失敗:', error)
-    message.error(discoveryStore.error || '操作失敗，請稍後再試')
+    logger.error('回喜欢失败:', error)
+    message.error(discoveryStore.error || '操作失败，请稍后再试')
   } finally {
     actingUserId.value = null
   }
 }
 
 /**
- * 跳過（24 小時內不再出現，與探索列表同一套規則）
+ * 跳过（24 小时内不再出现，与探索列表同一套规则）
  */
 const handlePass = async (liker) => {
   if (actingUserId.value) return
@@ -229,15 +229,15 @@ const handlePass = async (liker) => {
     await discoveryStore.passUser(liker.user_id)
     discoveryStore.removeFromLikesYou(liker.user_id)
   } catch (error) {
-    logger.error('跳過失敗:', error)
-    message.error(discoveryStore.error || '操作失敗，請稍後再試')
+    logger.error('跳过失败:', error)
+    message.error(discoveryStore.error || '操作失败，请稍后再试')
   } finally {
     actingUserId.value = null
   }
 }
 
 /**
- * 關閉配對成功彈窗
+ * 关闭配对成功弹窗
  */
 const handleCloseMatchModal = () => {
   showMatchModal.value = false
@@ -245,7 +245,7 @@ const handleCloseMatchModal = () => {
 }
 
 /**
- * 開啟用戶詳情 Modal
+ * 开启用户详情 Modal
  */
 const openUserDetail = (liker) => {
   selectedUser.value = liker
@@ -253,7 +253,7 @@ const openUserDetail = (liker) => {
 }
 
 /**
- * 關閉用戶詳情 Modal
+ * 关闭用户详情 Modal
  */
 const closeUserDetail = () => {
   showUserDetail.value = false
@@ -261,7 +261,7 @@ const closeUserDetail = () => {
 }
 
 /**
- * 判斷是否在線（最近 5 分鐘活躍）
+ * 判断是否在线（最近 5 分钟活跃）
  */
 const isOnline = (lastActive) => {
   if (!lastActive) return false
@@ -277,7 +277,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* Screen Reader Only - 僅對螢幕閱讀器可見 */
+/* Screen Reader Only - 仅对荧幕阅读器可见 */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -301,7 +301,7 @@ onMounted(() => {
   margin: 0 auto;
 }
 
-/* 返回主選單按鈕 */
+/* 返回主选单按钮 */
 .back-home-btn {
   display: inline-flex;
   align-items: center;
@@ -345,12 +345,12 @@ onMounted(() => {
   color: var(--color-like);
 }
 
-/* 載入中 - Skeleton */
+/* 载入中 - Skeleton */
 .loading-skeleton {
   padding: var(--space-5) 0;
 }
 
-/* 錯誤訊息 */
+/* 错误讯息 */
 .error-message {
   text-align: center;
   padding: var(--space-16) var(--space-5);
@@ -368,7 +368,7 @@ onMounted(() => {
   font-weight: var(--font-weight-semibold);
 }
 
-/* 空狀態 */
+/* 空状态 */
 .empty-state {
   text-align: center;
   padding: 80px 20px;
@@ -392,7 +392,7 @@ onMounted(() => {
   margin-bottom: var(--space-8);
 }
 
-/* 放大空狀態愛心圖標 */
+/* 放大空状态爱心图标 */
 .empty-heart-icon {
   transform: scale(2); /* 96px / 48px = 2 */
 }
@@ -413,7 +413,7 @@ onMounted(() => {
   margin-right: auto;
 }
 
-/* 配對後對方會從此頁移到配對列表，提示去向 */
+/* 配对后对方会从此页移到配对列表，提示去向 */
 .empty-matched-hint {
   font-size: var(--font-size-sm);
   margin-top: var(--space-6);
@@ -438,7 +438,7 @@ onMounted(() => {
   border-radius: var(--radius-sm);
 }
 
-/* 統計與提示 */
+/* 统计与提示 */
 .likers-stats {
   display: flex;
   flex-direction: column;
@@ -453,14 +453,14 @@ onMounted(() => {
   margin: 0;
 }
 
-/* 網格 */
+/* 网格 */
 .likers-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
   gap: 24px;
 }
 
-/* 喜歡我的人卡片 */
+/* 喜欢我的人卡片 */
 .liker-card {
   position: relative;
   background: white;
@@ -493,7 +493,7 @@ onMounted(() => {
   border-color: rgba(255, 107, 107, 0.3);
 }
 
-/* 可點擊區域 */
+/* 可点击区域 */
 .clickable {
   cursor: pointer;
   transition: opacity 0.2s;
@@ -503,7 +503,7 @@ onMounted(() => {
   opacity: 0.85;
 }
 
-/* 用戶頭像 */
+/* 用户头像 */
 .liker-avatar {
   position: relative;
   flex-shrink: 0;
@@ -564,7 +564,7 @@ onMounted(() => {
   }
 }
 
-/* 用戶資訊 */
+/* 用户资讯 */
 .liker-info {
   flex: 1;
   min-width: 0;
@@ -626,7 +626,7 @@ onMounted(() => {
   font-weight: 600;
 }
 
-/* 共同興趣：實色主色底 + 白字（對比 ≈ 4.9:1，符合 WCAG AA 小字） */
+/* 共同兴趣：实色主色底 + 白字（对比 ≈ 4.9:1，符合 WCAG AA 小字） */
 .interest-tag--common {
   gap: var(--space-1);
   background: var(--color-primary-600);
@@ -643,7 +643,7 @@ onMounted(() => {
   font-weight: 600;
 }
 
-/* 操作按鈕 */
+/* 操作按钮 */
 .liker-actions {
   display: flex;
   flex-direction: column;
@@ -699,7 +699,7 @@ onMounted(() => {
   outline-offset: 3px;
 }
 
-/* 響應式設計 */
+/* 响应式设计 */
 @media (max-width: 480px) {
   .likers-grid {
     grid-template-columns: 1fr;
@@ -717,7 +717,7 @@ onMounted(() => {
   }
 }
 
-/* 尊重減少動效偏好 */
+/* 尊重减少动效偏好 */
 @media (prefers-reduced-motion: reduce) {
   .liker-card {
     animation: none;

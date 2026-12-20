@@ -1,11 +1,11 @@
 """
-Cookie 工具函數
+Cookie 工具函数
 
-提供 HttpOnly Cookie 設置與清除功能，用於安全的 Token 存儲。
+提供 HttpOnly Cookie 设置与清除功能，用于安全的 Token 存储。
 
 安全特性：
-- HttpOnly: 防止 JavaScript 存取（XSS 防護）
-- Secure: 僅 HTTPS 傳輸（生產環境）
+- HttpOnly: 防止 JavaScript 存取（XSS 防护）
+- Secure: 仅 HTTPS 传输（生产环境）
 - SameSite: 防止 CSRF（Strict 或 Lax）
 """
 
@@ -19,15 +19,15 @@ from app.core.config import settings
 def set_auth_cookies(
     response: Response, access_token: str, refresh_token: str, csrf_token: str
 ) -> None:
-    """設置認證 Cookie
+    """设置认证 Cookie
 
     Args:
         response: FastAPI Response 物件
         access_token: JWT Access Token
         refresh_token: JWT Refresh Token
-        csrf_token: CSRF Token（用於 Double Submit Cookie Pattern）
+        csrf_token: CSRF Token（用于 Double Submit Cookie Pattern）
     """
-    # 處理 domain 設置（空字串時不設置 domain）
+    # 处理 domain 设置（空字串时不设置 domain）
     domain = settings.COOKIE_DOMAIN if settings.COOKIE_DOMAIN else None
 
     # Access Token Cookie (HttpOnly)
@@ -42,7 +42,7 @@ def set_auth_cookies(
         domain=domain,
     )
 
-    # Refresh Token Cookie (HttpOnly，限制路徑)
+    # Refresh Token Cookie (HttpOnly，限制路径)
     response.set_cookie(
         key="refresh_token",
         value=refresh_token,
@@ -54,11 +54,11 @@ def set_auth_cookies(
         domain=domain,
     )
 
-    # CSRF Token Cookie (可被 JS 讀取，用於 Double Submit)
+    # CSRF Token Cookie (可被 JS 读取，用于 Double Submit)
     response.set_cookie(
         key="csrf_token",
         value=csrf_token,
-        httponly=False,  # 必須為 False，前端 JS 需要讀取
+        httponly=False,  # 必须为 False，前端 JS 需要读取
         secure=settings.COOKIE_SECURE,
         samesite=settings.COOKIE_SAMESITE,
         max_age=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
@@ -68,7 +68,7 @@ def set_auth_cookies(
 
 
 def clear_auth_cookies(response: Response) -> None:
-    """清除所有認證 Cookie
+    """清除所有认证 Cookie
 
     Args:
         response: FastAPI Response 物件
@@ -88,9 +88,9 @@ def clear_auth_cookies(response: Response) -> None:
 def generate_csrf_token() -> str:
     """生成 CSRF Token
 
-    使用 secrets 模組生成密碼學安全的隨機字串
+    使用 secrets 模组生成密码学安全的随机字串
 
     Returns:
-        str: URL 安全的隨機 CSRF Token
+        str: URL 安全的随机 CSRF Token
     """
     return secrets.token_urlsafe(settings.CSRF_TOKEN_LENGTH)

@@ -17,11 +17,11 @@ export default [
       }
     },
     rules: {
-      // Vue 規則
+      // Vue 规则
       'vue/multi-word-component-names': 'off',
       'vue/no-v-html': 'off',
 
-      // JS 規則
+      // JS 规则
       'no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
       'no-console': 'warn',
       'no-debugger': 'error'

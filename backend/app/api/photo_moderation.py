@@ -1,6 +1,6 @@
-"""照片審核 API
+"""照片审核 API
 
-管理員用於審核用戶上傳的照片。
+管理员用于审核用户上传的照片。
 """
 
 from uuid import UUID
@@ -33,34 +33,34 @@ async def get_quarantined_photo(
     current_admin: User = Depends(get_current_admin_user),
 ):
     """
-    檢視隔離區照片（申訴審閱用）
+    检视隔离区照片（申诉审阅用）
 
-    駁回下架的照片已移出 /uploads 靜態目錄，不對外服務；
-    僅管理員可透過此端點檢視，作為申訴審閱的依據。
+    驳回下架的照片已移出 /uploads 静态目录，不对外服务；
+    仅管理员可透过此端点检视，作为申诉审阅的依据。
     """
     path = file_storage.get_quarantined_path(f"/uploads/photos/{user_id}/{filename}")
     if path is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="隔離照片不存在")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="隔离照片不存在")
 
     return FileResponse(path, media_type="image/jpeg")
 
 
 @router.get("/pending", response_model=PendingPhotosListResponse)
 async def get_pending_photos(
-    page: int = Query(1, ge=1, description="頁碼"),
-    page_size: int = Query(20, ge=1, le=100, description="每頁數量"),
+    page: int = Query(1, ge=1, description="页码"),
+    page_size: int = Query(20, ge=1, le=100, description="每页数量"),
     status: str | None = Query(
-        None, pattern="^(PENDING|APPROVED|REJECTED)$", description="篩選狀態"
+        None, pattern="^(PENDING|APPROVED|REJECTED)$", description="筛选状态"
     ),
     current_admin: User = Depends(get_current_admin_user),
     db: AsyncSession = Depends(get_db),
 ):
     """
-    取得待審核照片列表
+    取得待审核照片列表
 
-    - 預設只顯示待審核（PENDING）照片
-    - 可透過 status 參數篩選其他狀態
-    - 按上傳時間排序（最舊優先）
+    - 预设只显示待审核（PENDING）照片
+    - 可透过 status 参数筛选其他状态
+    - 按上传时间排序（最旧优先）
     """
     photos, total = await PhotoModerationService.get_pending_photos(
         db=db, page=page, page_size=page_size, status=status
@@ -79,15 +79,15 @@ async def get_photo_stats(
     current_admin: User = Depends(get_current_admin_user), db: AsyncSession = Depends(get_db)
 ):
     """
-    取得照片審核統計
+    取得照片审核统计
 
     返回：
-    - 總照片數
-    - 待審核數
-    - 已通過數
-    - 已拒絕數
-    - 今日新增待審核數
-    - 今日已審核數
+    - 总照片数
+    - 待审核数
+    - 已通过数
+    - 已拒绝数
+    - 今日新增待审核数
+    - 今日已审核数
     """
     stats = await PhotoModerationService.get_stats(db)
     return PhotoStatsResponse(**stats)
@@ -100,11 +100,11 @@ async def get_photo_detail(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    取得照片詳情
+    取得照片详情
 
-    返回照片的完整資訊，包含審核歷史。
+    返回照片的完整资讯，包含审核历史。
     """
-    # FastAPI 自動驗證 UUID 格式，無效的 UUID 會返回 422 錯誤
+    # FastAPI 自动验证 UUID 格式，无效的 UUID 会返回 422 错误
     photo_detail = await PhotoModerationService.get_photo_detail(db, photo_id)
 
     if not photo_detail:
@@ -121,17 +121,17 @@ async def review_photo(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    審核照片
+    审核照片
 
-    - APPROVED: 通過審核
-    - REJECTED: 拒絕（需提供原因，會扣除用戶信任分數）
+    - APPROVED: 通过审核
+    - REJECTED: 拒绝（需提供原因，会扣除用户信任分数）
     """
-    # FastAPI 自動驗證 UUID 格式，無效的 UUID 會返回 422 錯誤
+    # FastAPI 自动验证 UUID 格式，无效的 UUID 会返回 422 错误
 
-    # 驗證拒絕時必須提供原因
+    # 验证拒绝时必须提供原因
     if request.status == "REJECTED" and not request.rejection_reason:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="拒絕照片時必須提供原因"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="拒绝照片时必须提供原因"
         )
 
     success, message = await PhotoModerationService.review_photo(

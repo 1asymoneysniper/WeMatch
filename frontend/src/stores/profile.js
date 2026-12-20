@@ -1,6 +1,6 @@
 /**
  * Profile Store
- * 管理個人檔案相關狀態和 API 呼叫
+ * 管理个人档案相关状态和 API 呼叫
  */
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
@@ -17,7 +17,7 @@ export const useProfileStore = defineStore('profile', () => {
   const hasProfile = computed(() => profile.value !== null)
   const isProfileComplete = computed(() => profile.value?.is_complete || false)
   const profilePhotos = computed(() => profile.value?.photos || [])
-  // 駁回照片實體檔案已刪除，url 會 404，展示面一律使用此清單
+  // 驳回照片实体档案已删除，url 会 404，展示面一律使用此清单
   const visiblePhotos = computed(() =>
     profilePhotos.value.filter((p) => p.moderation_status !== 'REJECTED')
   )
@@ -32,7 +32,7 @@ export const useProfileStore = defineStore('profile', () => {
   })
 
   /**
-   * 取得自己的個人檔案
+   * 取得自己的个人档案
    */
   const fetchProfile = async () => {
     loading.value = true
@@ -43,10 +43,10 @@ export const useProfileStore = defineStore('profile', () => {
       return response.data
     } catch (err) {
       if (err.response?.status === 404) {
-        // 檔案不存在是正常情況
+        // 档案不存在是正常情况
         profile.value = null
       } else {
-        error.value = err.response?.data?.detail || '無法取得個人檔案'
+        error.value = err.response?.data?.detail || '无法取得个人档案'
         throw err
       }
     } finally {
@@ -55,11 +55,11 @@ export const useProfileStore = defineStore('profile', () => {
   }
 
   /**
-   * 建立個人檔案
-   * @param {Object} data - 檔案資料
-   * @param {string} data.display_name - 顯示名稱
-   * @param {string} data.gender - 性別 ('male', 'female', 'non_binary', 'prefer_not_to_say')
-   * @param {string} data.bio - 個人簡介
+   * 建立个人档案
+   * @param {Object} data - 档案资料
+   * @param {string} data.display_name - 显示名称
+   * @param {string} data.gender - 性别 ('male', 'female', 'non_binary', 'prefer_not_to_say')
+   * @param {string} data.bio - 个人简介
    * @param {Object} data.location - 地理位置 { latitude, longitude, location_name }
    */
   const createProfile = async (data) => {
@@ -70,7 +70,7 @@ export const useProfileStore = defineStore('profile', () => {
       profile.value = response.data
       return response.data
     } catch (err) {
-      error.value = err.response?.data?.detail || '建立個人檔案失敗'
+      error.value = err.response?.data?.detail || '建立个人档案失败'
       throw err
     } finally {
       loading.value = false
@@ -78,8 +78,8 @@ export const useProfileStore = defineStore('profile', () => {
   }
 
   /**
-   * 更新個人檔案
-   * @param {Object} data - 要更新的欄位
+   * 更新个人档案
+   * @param {Object} data - 要更新的栏位
    */
   const updateProfile = async (data) => {
     loading.value = true
@@ -89,7 +89,7 @@ export const useProfileStore = defineStore('profile', () => {
       profile.value = response.data
       return response.data
     } catch (err) {
-      error.value = err.response?.data?.detail || '更新個人檔案失敗'
+      error.value = err.response?.data?.detail || '更新个人档案失败'
       throw err
     } finally {
       loading.value = false
@@ -97,8 +97,8 @@ export const useProfileStore = defineStore('profile', () => {
   }
 
   /**
-   * 更新興趣標籤
-   * @param {Array<string>} interestIds - 興趣標籤 ID 陣列 (3-10 個)
+   * 更新兴趣标签
+   * @param {Array<string>} interestIds - 兴趣标签 ID 阵列 (3-10 个)
    */
   const updateInterests = async (interestIds) => {
     loading.value = true
@@ -110,7 +110,7 @@ export const useProfileStore = defineStore('profile', () => {
       profile.value = response.data
       return response.data
     } catch (err) {
-      error.value = err.response?.data?.detail || '更新興趣標籤失敗'
+      error.value = err.response?.data?.detail || '更新兴趣标签失败'
       throw err
     } finally {
       loading.value = false
@@ -118,8 +118,8 @@ export const useProfileStore = defineStore('profile', () => {
   }
 
   /**
-   * 上傳照片
-   * @param {File} file - 圖片檔案
+   * 上传照片
+   * @param {File} file - 图片档案
    */
   const uploadPhoto = async (file) => {
     loading.value = true
@@ -134,11 +134,11 @@ export const useProfileStore = defineStore('profile', () => {
         }
       })
 
-      // 重新取得完整檔案以更新照片列表
+      // 重新取得完整档案以更新照片列表
       await fetchProfile()
       return response.data
     } catch (err) {
-      error.value = err.response?.data?.detail || '上傳照片失敗'
+      error.value = err.response?.data?.detail || '上传照片失败'
       throw err
     } finally {
       loading.value = false
@@ -146,7 +146,7 @@ export const useProfileStore = defineStore('profile', () => {
   }
 
   /**
-   * 刪除照片
+   * 删除照片
    * @param {string} photoId - 照片 ID
    */
   const deletePhoto = async (photoId) => {
@@ -154,10 +154,10 @@ export const useProfileStore = defineStore('profile', () => {
     error.value = null
     try {
       await apiClient.delete(`/profile/photos/${photoId}`)
-      // 重新取得完整檔案以更新照片列表
+      // 重新取得完整档案以更新照片列表
       await fetchProfile()
     } catch (err) {
-      error.value = err.response?.data?.detail || '刪除照片失敗'
+      error.value = err.response?.data?.detail || '删除照片失败'
       throw err
     } finally {
       loading.value = false
@@ -165,8 +165,8 @@ export const useProfileStore = defineStore('profile', () => {
   }
 
   /**
-   * 調整照片順序
-   * @param {Array<string>} photoIds - 照片 ID 陣列，按新順序排列
+   * 调整照片顺序
+   * @param {Array<string>} photoIds - 照片 ID 阵列，按新顺序排列
    */
   const reorderPhotos = async (photoIds) => {
     loading.value = true
@@ -175,10 +175,10 @@ export const useProfileStore = defineStore('profile', () => {
       await apiClient.put('/profile/photos/order', {
         photo_ids: photoIds
       })
-      // 重新取得完整檔案以更新照片列表
+      // 重新取得完整档案以更新照片列表
       await fetchProfile()
     } catch (err) {
-      error.value = err.response?.data?.detail || '調整順序失敗'
+      error.value = err.response?.data?.detail || '调整顺序失败'
       throw err
     } finally {
       loading.value = false
@@ -186,7 +186,7 @@ export const useProfileStore = defineStore('profile', () => {
   }
 
   /**
-   * 設定主頭像
+   * 设定主头像
    * @param {string} photoId - 照片 ID
    */
   const setProfilePicture = async (photoId) => {
@@ -194,10 +194,10 @@ export const useProfileStore = defineStore('profile', () => {
     error.value = null
     try {
       await apiClient.put(`/profile/photos/${photoId}/primary`)
-      // 重新取得完整檔案以更新照片列表
+      // 重新取得完整档案以更新照片列表
       await fetchProfile()
     } catch (err) {
-      error.value = err.response?.data?.detail || '設定主頭像失敗'
+      error.value = err.response?.data?.detail || '设定主头像失败'
       throw err
     } finally {
       loading.value = false
@@ -205,8 +205,8 @@ export const useProfileStore = defineStore('profile', () => {
   }
 
   /**
-   * 取得所有興趣標籤
-   * @param {string} category - 可選的分類篩選
+   * 取得所有兴趣标签
+   * @param {string} category - 可选的分类筛选
    */
   const fetchInterestTags = async (category = null) => {
     loading.value = true
@@ -217,7 +217,7 @@ export const useProfileStore = defineStore('profile', () => {
       interestTags.value = response.data
       return response.data
     } catch (err) {
-      error.value = err.response?.data?.detail || '無法取得興趣標籤'
+      error.value = err.response?.data?.detail || '无法取得兴趣标签'
       throw err
     } finally {
       loading.value = false
@@ -225,7 +225,7 @@ export const useProfileStore = defineStore('profile', () => {
   }
 
   /**
-   * 依分類分組興趣標籤
+   * 依分类分组兴趣标签
    */
   const getTagsByCategory = computed(() => {
     const grouped = {}
@@ -239,7 +239,7 @@ export const useProfileStore = defineStore('profile', () => {
   })
 
   /**
-   * 清除錯誤訊息
+   * 清除错误讯息
    */
   const clearError = () => {
     error.value = null

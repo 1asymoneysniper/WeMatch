@@ -1,11 +1,11 @@
-"""信任分數自動恢復測試
+"""信任分数自动恢复测试
 
-驗證：
-- 每日衰減恢復：低於預設分（50）的活躍用戶 +1，封頂於 50
-- 排除軟刪除與停權用戶
-- Redis 日期鎖：當日重複執行不重複加分
-- 舉報駁回補償：+5（上限 50、不降分、不重複發放）
-- 所有恢復寫入審計日誌
+验证：
+- 每日衰减恢复：低于预设分（50）的活跃用户 +1，封顶于 50
+- 排除软删除与停权用户
+- Redis 日期锁：当日重复执行不重复加分
+- 举报驳回补偿：+5（上限 50、不降分、不重复发放）
+- 所有恢复写入审计日志
 """
 
 import asyncio
@@ -52,10 +52,10 @@ def make_user(email: str, trust_score: int, **kwargs) -> User:
 
 @pytest_asyncio.fixture
 async def recovery_lock_cleanup(client: AsyncClient):
-    """清除當日的恢復日期鎖（測試前後），避免跨測試/跨次執行污染
+    """清除当日的恢复日期锁（测试前后），避免跨测试/跨次执行污染
 
-    依賴 client fixture：確保全域 Redis 連線池已由 conftest 在當前測試
-    事件循環初始化，避免自行 close/重建連線池導致跨 loop 連線錯誤。
+    依赖 client fixture：确保全域 Redis 连线池已由 conftest 在当前测试
+    事件循环初始化，避免自行 close/重建连线池导致跨 loop 连线错误。
     """
     redis_conn = await redis_client.get_connection()
     today = datetime.now(UTC).strftime("%Y-%m-%d")
@@ -66,22 +66,22 @@ async def recovery_lock_cleanup(client: AsyncClient):
 
 
 async def get_scores(db: AsyncSession, users: list[User]) -> dict[str, int]:
-    """取得各用戶當前分數（email -> score）"""
+    """取得各用户当前分数（email -> score）"""
     result = await db.execute(
         select(User.email, User.trust_score).where(User.id.in_([u.id for u in users]))
     )
     return dict(result.all())
 
 
-# ==================== 每日衰減恢復 ====================
+# ==================== 每日衰减恢复 ====================
 
 
 @pytest.mark.asyncio
 class TestDailyRecovery:
-    """apply_daily_recovery：低於預設分的活躍用戶每日 +1"""
+    """apply_daily_recovery：低于预设分的活跃用户每日 +1"""
 
     async def test_only_users_below_default_recover(self, test_db: AsyncSession):
-        """低於 50 的用戶 +1；50 以上不變"""
+        """低于 50 的用户 +1；50 以上不变"""
         users = [
             make_user("low30@example.com", 30),
             make_user("low49@example.com", 49),
@@ -96,12 +96,12 @@ class TestDailyRecovery:
         assert recovered == 2
         scores = await get_scores(test_db, users)
         assert scores["low30@example.com"] == 31
-        assert scores["low49@example.com"] == 50  # 封頂於預設分
+        assert scores["low49@example.com"] == 50  # 封顶于预设分
         assert scores["default50@example.com"] == 50
         assert scores["high80@example.com"] == 80
 
     async def test_excludes_deleted_and_inactive_users(self, test_db: AsyncSession):
-        """軟刪除與停權用戶不恢復"""
+        """软删除与停权用户不恢复"""
         users = [
             make_user("active@example.com", 30),
             make_user("deleted@example.com", 30, deleted_at=datetime.now(UTC)),
@@ -119,7 +119,7 @@ class TestDailyRecovery:
         assert scores["banned@example.com"] == 30
 
     async def test_recovery_writes_audit_logs(self, test_db: AsyncSession):
-        """每筆恢復寫入審計日誌"""
+        """每笔恢复写入审计日志"""
         user = make_user("audit@example.com", 40)
         test_db.add(user)
         await test_db.commit()
@@ -134,17 +134,17 @@ class TestDailyRecovery:
         assert logs[0].action == "daily_recovery"
         assert logs[0].adjustment == 1
         assert logs[0].new_score == 41
-        assert logs[0].reason == "每日自動恢復"
+        assert logs[0].reason == "每日自动恢复"
 
     async def test_no_eligible_users_is_noop(self, test_db: AsyncSession):
-        """無符合條件用戶時不動作"""
+        """无符合条件用户时不动作"""
         test_db.add(make_user("fine@example.com", 75))
         await test_db.commit()
 
         assert await apply_daily_recovery(test_db) == 0
 
     async def test_creates_own_session_when_not_injected(self, test_db: AsyncSession, monkeypatch):
-        """未注入 session 時自建 session（正式環境背景任務走的路徑）"""
+        """未注入 session 时自建 session（正式环境背景任务走的路径）"""
         user = make_user("own-session@example.com", 30)
         test_db.add(user)
         await test_db.commit()
@@ -161,7 +161,7 @@ class TestDailyRecovery:
 
 @pytest.mark.asyncio
 class TestDailyRecoveryLock:
-    """run_daily_recovery_once：Redis 日期鎖防止當日重複執行"""
+    """run_daily_recovery_once：Redis 日期锁防止当日重复执行"""
 
     async def test_runs_only_once_per_day(self, test_db: AsyncSession, recovery_lock_cleanup):
         user = make_user("once@example.com", 30)
@@ -172,7 +172,7 @@ class TestDailyRecoveryLock:
         second = await run_daily_recovery_once(test_db)
 
         assert first == 1
-        assert second == 0  # 當日已執行，不重複加分
+        assert second == 0  # 当日已执行，不重复加分
 
         scores = await get_scores(test_db, [user])
         assert scores["once@example.com"] == 31
@@ -180,10 +180,10 @@ class TestDailyRecoveryLock:
     async def test_lock_key_is_today_utc_date_with_ttl(
         self, test_db: AsyncSession, recovery_lock_cleanup
     ):
-        """日期鎖以當日 UTC 日期命名並帶 48h TTL
+        """日期锁以当日 UTC 日期命名并带 48h TTL
 
-        key 格式若跑掉（例如 %M 誤用成分鐘），每小時檢查都會重複加分；
-        沒有 TTL 則每天的鎖永久殘留在 Redis。
+        key 格式若跑掉（例如 %M 误用成分钟），每小时检查都会重复加分；
+        没有 TTL 则每天的锁永久残留在 Redis。
         """
         await run_daily_recovery_once(test_db)
 
@@ -193,7 +193,7 @@ class TestDailyRecoveryLock:
         assert RECOVERY_LOCK_TTL_SECONDS - 60 < ttl <= RECOVERY_LOCK_TTL_SECONDS
 
     async def test_redis_unavailable_skips_recovery(self, test_db: AsyncSession, monkeypatch):
-        """Redis 不可用時跳過本輪（寧可延後也不冒重複加分的風險）"""
+        """Redis 不可用时跳过本轮（宁可延后也不冒重复加分的风险）"""
         user = make_user("no-redis@example.com", 30)
         test_db.add(user)
         await test_db.commit()
@@ -210,7 +210,7 @@ class TestDailyRecoveryLock:
     async def test_failure_releases_lock_for_retry(
         self, test_db: AsyncSession, recovery_lock_cleanup, monkeypatch
     ):
-        """恢復失敗時釋放日期鎖，下一輪檢查可重試"""
+        """恢复失败时释放日期锁，下一轮检查可重试"""
         user = make_user("retry@example.com", 30)
         test_db.add(user)
         await test_db.commit()
@@ -227,7 +227,7 @@ class TestDailyRecoveryLock:
 
 
 class TestDailyRecoveryLockEdgeCases:
-    """日期鎖的時區與 Redis 故障情境（以假 Redis 模擬，不需資料庫）"""
+    """日期锁的时区与 Redis 故障情境（以假 Redis 模拟，不需资料库）"""
 
     @pytest.fixture
     def fake_redis(self, monkeypatch):
@@ -241,7 +241,7 @@ class TestDailyRecoveryLockEdgeCases:
         return redis
 
     async def test_lock_key_uses_utc_date_on_utc8_host(self, fake_redis, monkeypatch):
-        """模擬 UTC+8 主機的台灣時間 1/2 00:30（UTC 仍是 1/1）：鎖以 UTC 日期命名"""
+        """模拟 UTC+8 主机的台湾时间 1/2 00:30（UTC 仍是 1/1）：锁以 UTC 日期命名"""
         utc_now = datetime(2026, 1, 1, 16, 30, tzinfo=UTC)
 
         class _Utc8Datetime(datetime):
@@ -261,7 +261,7 @@ class TestDailyRecoveryLockEdgeCases:
         )
 
     async def test_lock_release_failure_keeps_original_error(self, fake_redis, monkeypatch):
-        """恢復失敗後釋放鎖時 Redis 也故障：拋出的仍是原本的恢復錯誤"""
+        """恢复失败后释放锁时 Redis 也故障：抛出的仍是原本的恢复错误"""
         fake_redis.delete = AsyncMock(side_effect=ConnectionError("Redis down"))
         monkeypatch.setattr(
             trust_score_recovery,
@@ -274,7 +274,7 @@ class TestDailyRecoveryLockEdgeCases:
 
 
 class TestRecoveryTask:
-    """背景任務：啟動／停止與每小時迴圈"""
+    """背景任务：启动／停止与每小时回圈"""
 
     async def test_start_is_idempotent_and_stop_cancels(self, monkeypatch):
         running = asyncio.Event()
@@ -287,9 +287,9 @@ class TestRecoveryTask:
 
         await start_recovery_task()
         task = trust_score_recovery._recovery_task
-        await start_recovery_task()  # 已啟動時不重複建立
+        await start_recovery_task()  # 已启动时不重复建立
         assert trust_score_recovery._recovery_task is task
-        await asyncio.wait_for(running.wait(), timeout=1)  # 任務沒啟動時直接失敗而非卡住
+        await asyncio.wait_for(running.wait(), timeout=1)  # 任务没启动时直接失败而非卡住
 
         await stop_recovery_task()
 
@@ -297,7 +297,7 @@ class TestRecoveryTask:
         assert trust_score_recovery._recovery_task is None
 
     async def test_periodic_loop_survives_errors_until_cancelled(self, monkeypatch):
-        """每輪先等待間隔再執行；單輪失敗不中止迴圈，取消時結束"""
+        """每轮先等待间隔再执行；单轮失败不中止回圈，取消时结束"""
         sleeps: list[int] = []
         runs = 0
 
@@ -310,7 +310,7 @@ class TestRecoveryTask:
             nonlocal runs
             runs += 1
             if runs == 1:
-                raise RuntimeError("第一輪失敗")
+                raise RuntimeError("第一轮失败")
             return 0
 
         monkeypatch.setattr(trust_score_recovery.asyncio, "sleep", _sleep)
@@ -322,7 +322,7 @@ class TestRecoveryTask:
         assert runs == 2
 
 
-# ==================== 舉報駁回補償 ====================
+# ==================== 举报驳回补偿 ====================
 
 
 @pytest.mark.asyncio
@@ -330,7 +330,7 @@ class TestReportRejectedCompensation:
     """report_rejected：+5、上限 50、不降分"""
 
     async def test_compensation_capped_at_default_score(self, test_db: AsyncSession):
-        """40 -> 45；48 -> 50（封頂）；60 -> 60（不降分）"""
+        """40 -> 45；48 -> 50（封顶）；60 -> 60（不降分）"""
         cases = [
             (make_user("c40@example.com", 40), 45),
             (make_user("c48@example.com", 48), 50),
@@ -344,13 +344,13 @@ class TestReportRejectedCompensation:
             assert new_score == expected, user.email
 
     async def test_compensation_writes_audit_log(self, test_db: AsyncSession):
-        """補償寫入審計日誌（記名目 +5 與實際 new_score）"""
+        """补偿写入审计日志（记名目 +5 与实际 new_score）"""
         user = make_user("c_log@example.com", 60)
         test_db.add(user)
         await test_db.commit()
 
         await TrustScoreService.adjust_score(
-            test_db, user.id, "report_rejected", reason="舉報 xxx 駁回補償"
+            test_db, user.id, "report_rejected", reason="举报 xxx 驳回补偿"
         )
 
         result = await test_db.execute(
@@ -358,17 +358,17 @@ class TestReportRejectedCompensation:
         )
         log = result.scalar_one()
         assert log.adjustment == 5
-        assert log.new_score == 60  # 不降分也不超過原分數
-        assert log.reason == "舉報 xxx 駁回補償"
+        assert log.new_score == 60  # 不降分也不超过原分数
+        assert log.reason == "举报 xxx 驳回补偿"
 
 
 @pytest.mark.asyncio
 class TestReviewReportRejected:
-    """POST /api/admin/reports/{id}/review 駁回時觸發補償"""
+    """POST /api/admin/reports/{id}/review 驳回时触发补偿"""
 
     @pytest_asyncio.fixture
     async def setup(self, client: AsyncClient, test_db: AsyncSession) -> dict:
-        """建立管理員、被舉報用戶（40 分）與 PENDING 舉報"""
+        """建立管理员、被举报用户（40 分）与 PENDING 举报"""
         admin = User(
             id=uuid.uuid4(),
             email="recovery_admin@example.com",
@@ -380,14 +380,14 @@ class TestReviewReportRejected:
         reporter = make_user("reporter@example.com", 50)
         reported = make_user("reported@example.com", 40)
         test_db.add_all([admin, reporter, reported])
-        await test_db.commit()  # 先寫入用戶，Report 的 FK 才有效
+        await test_db.commit()  # 先写入用户，Report 的 FK 才有效
 
         report = Report(
             id=uuid.uuid4(),
             reporter_id=reporter.id,
             reported_user_id=reported.id,
             report_type="SPAM",
-            reason="測試舉報",
+            reason="测试举报",
         )
         test_db.add(report)
         await test_db.commit()
@@ -408,10 +408,10 @@ class TestReviewReportRejected:
     async def test_rejected_report_compensates_reported_user(
         self, client: AsyncClient, test_db: AsyncSession, setup: dict
     ):
-        """駁回舉報後被舉報用戶 +5"""
+        """驳回举报后被举报用户 +5"""
         response = await client.post(
             f"/api/admin/reports/{setup['report'].id}/review",
-            json={"status": "REJECTED", "admin_notes": "查無不當行為"},
+            json={"status": "REJECTED", "admin_notes": "查无不当行为"},
             headers=setup["headers"],
         )
 
@@ -422,7 +422,7 @@ class TestReviewReportRejected:
     async def test_re_rejecting_does_not_compensate_twice(
         self, client: AsyncClient, test_db: AsyncSession, setup: dict
     ):
-        """重複駁回同一舉報不重複補償"""
+        """重复驳回同一举报不重复补偿"""
         for _ in range(2):
             response = await client.post(
                 f"/api/admin/reports/{setup['report'].id}/review",
@@ -437,11 +437,11 @@ class TestReviewReportRejected:
 
 @pytest.mark.asyncio
 class TestReviewReportApproved:
-    """POST /api/admin/reports/{id}/review 成立時扣分（與駁回補償對稱的防重複）"""
+    """POST /api/admin/reports/{id}/review 成立时扣分（与驳回补偿对称的防重复）"""
 
     @pytest_asyncio.fixture
     async def setup(self, client: AsyncClient, test_db: AsyncSession) -> dict:
-        """建立管理員、被舉報用戶（40 分）與 PENDING 舉報"""
+        """建立管理员、被举报用户（40 分）与 PENDING 举报"""
         admin = User(
             id=uuid.uuid4(),
             email="approve_admin@example.com",
@@ -453,14 +453,14 @@ class TestReviewReportApproved:
         reporter = make_user("approve_reporter@example.com", 50)
         reported = make_user("approve_reported@example.com", 40)
         test_db.add_all([admin, reporter, reported])
-        await test_db.commit()  # 先寫入用戶，Report 的 FK 才有效
+        await test_db.commit()  # 先写入用户，Report 的 FK 才有效
 
         report = Report(
             id=uuid.uuid4(),
             reporter_id=reporter.id,
             reported_user_id=reported.id,
             report_type="SPAM",
-            reason="測試舉報",
+            reason="测试举报",
         )
         test_db.add(report)
         await test_db.commit()
@@ -481,10 +481,10 @@ class TestReviewReportApproved:
     async def test_approved_report_deducts_score(
         self, client: AsyncClient, test_db: AsyncSession, setup: dict
     ):
-        """成立舉報後被舉報用戶 -10 且警告次數 +1"""
+        """成立举报后被举报用户 -10 且警告次数 +1"""
         response = await client.post(
             f"/api/admin/reports/{setup['report'].id}/review",
-            json={"status": "APPROVED", "admin_notes": "違規屬實"},
+            json={"status": "APPROVED", "admin_notes": "违规属实"},
             headers=setup["headers"],
         )
 
@@ -500,7 +500,7 @@ class TestReviewReportApproved:
     async def test_re_approving_does_not_deduct_twice(
         self, client: AsyncClient, test_db: AsyncSession, setup: dict
     ):
-        """重複成立同一舉報不重複扣分、不重複累加警告"""
+        """重复成立同一举报不重复扣分、不重复累加警告"""
         for _ in range(2):
             response = await client.post(
                 f"/api/admin/reports/{setup['report'].id}/review",

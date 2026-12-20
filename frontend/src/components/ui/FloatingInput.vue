@@ -30,7 +30,7 @@
       v-if="showPasswordToggle && type === 'password'"
       type="button"
       class="password-toggle"
-      :aria-label="showPassword ? '隱藏密碼' : '顯示密碼'"
+      :aria-label="showPassword ? '隐藏密码' : '显示密码'"
       @click="togglePasswordVisibility"
     >
       <Icon :name="showPassword ? 'eye-off' : 'eye'" size="sm" decorative />
@@ -96,7 +96,7 @@ const showPassword = ref(false)
 
 const hasValue = computed(() => props.modelValue !== '' && props.modelValue !== null)
 
-// 計算實際的 input type（用於密碼顯示切換）
+// 计算实际的 input type（用于密码显示切换）
 const computedType = computed(() => {
   if (props.type === 'password' && props.showPasswordToggle && showPassword.value) {
     return 'text'
@@ -104,7 +104,7 @@ const computedType = computed(() => {
   return props.type
 })
 
-// 切換密碼顯示
+// 切换密码显示
 const togglePasswordVisibility = () => {
   showPassword.value = !showPassword.value
 }

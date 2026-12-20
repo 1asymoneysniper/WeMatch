@@ -1,13 +1,13 @@
 <template>
   <div class="chat-image-picker">
-    <!-- 圖片選擇按鈕 -->
+    <!-- 图片选择按钮 -->
     <n-button text :disabled="disabled" @click="triggerFileInput">
       <template #icon>
-        <Icon name="image" size="md" label="選擇圖片" />
+        <Icon name="image" size="md" label="选择图片" />
       </template>
     </n-button>
 
-    <!-- 隱藏的檔案輸入 -->
+    <!-- 隐藏的档案输入 -->
     <input
       ref="fileInputRef"
       type="file"
@@ -16,22 +16,22 @@
       @change="handleFileSelect"
     />
 
-    <!-- 預覽 Modal -->
+    <!-- 预览 Modal -->
     <n-modal
       v-model:show="showPreview"
       preset="card"
-      :title="isGif ? '發送 GIF' : '發送圖片'"
+      :title="isGif ? '发送 GIF' : '发送图片'"
       style="width: 90%; max-width: 500px"
       :bordered="false"
     >
       <div class="image-preview">
-        <img :src="previewUrl" :alt="isGif ? 'GIF 預覽' : '圖片預覽'" />
+        <img :src="previewUrl" :alt="isGif ? 'GIF 预览' : '图片预览'" />
       </div>
 
       <template #footer>
         <div class="preview-actions">
           <n-button @click="cancelUpload">取消</n-button>
-          <n-button type="primary" :loading="uploading" @click="confirmUpload"> 發送 </n-button>
+          <n-button type="primary" :loading="uploading" @click="confirmUpload"> 发送 </n-button>
         </div>
       </template>
     </n-modal>
@@ -66,44 +66,44 @@ const previewUrl = ref('')
 const selectedFile = ref(null)
 const uploading = ref(false)
 
-// 判斷是否為 GIF
+// 判断是否为 GIF
 const isGif = computed(() => {
   return selectedFile.value?.type === 'image/gif'
 })
 
-// 觸發檔案選擇
+// 触发档案选择
 const triggerFileInput = () => {
   fileInputRef.value?.click()
 }
 
-// 處理檔案選擇
+// 处理档案选择
 const handleFileSelect = (event) => {
   const file = event.target.files?.[0]
   if (!file) return
 
-  // 驗證檔案類型
+  // 验证档案类型
   const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
   if (!allowedTypes.includes(file.type)) {
-    message.error('不支援的圖片格式，僅支援 JPEG, PNG, GIF, WebP')
+    message.error('不支援的图片格式，仅支援 JPEG, PNG, GIF, WebP')
     resetFileInput()
     return
   }
 
-  // 驗證檔案大小 (5MB)
+  // 验证档案大小 (5MB)
   const maxSize = 5 * 1024 * 1024
   if (file.size > maxSize) {
-    message.error('檔案過大，最大允許 5MB')
+    message.error('档案过大，最大允许 5MB')
     resetFileInput()
     return
   }
 
-  // 設定預覽
+  // 设定预览
   selectedFile.value = file
   previewUrl.value = URL.createObjectURL(file)
   showPreview.value = true
 }
 
-// 重設檔案輸入
+// 重设档案输入
 const resetFileInput = () => {
   if (fileInputRef.value) {
     fileInputRef.value.value = ''
@@ -115,33 +115,33 @@ const resetFileInput = () => {
   }
 }
 
-// 取消上傳
+// 取消上传
 const cancelUpload = () => {
   showPreview.value = false
   resetFileInput()
 }
 
-// 確認上傳並發送
+// 确认上传并发送
 const confirmUpload = async () => {
   if (!selectedFile.value || !props.matchId) return
 
   uploading.value = true
 
   try {
-    // 上傳圖片
+    // 上传图片
     const uploadResult = await chatStore.uploadChatImage(props.matchId, selectedFile.value)
 
-    // 發送圖片訊息
+    // 发送图片讯息
     await chatStore.sendImageMessage(props.matchId, uploadResult)
 
-    message.success('圖片已發送')
+    message.success('图片已发送')
     emit('image-sent', uploadResult)
 
-    // 關閉預覽並重設
+    // 关闭预览并重设
     showPreview.value = false
     resetFileInput()
   } catch (error) {
-    message.error(error.message || '發送圖片失敗')
+    message.error(error.message || '发送图片失败')
   } finally {
     uploading.value = false
   }

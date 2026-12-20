@@ -1,7 +1,7 @@
 {
-  "name": "mergemeet-frontend",
+  "name": "wematch-frontend",
   "version": "1.0.0",
-  "description": "MergeMeet 交友平台前端",
+  "description": "WeMatch 交友平台前端",
   "type": "module",
   "scripts": {
     "dev": "vite",

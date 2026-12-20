@@ -1,4 +1,4 @@
-"""認證相關的 Pydantic Schemas"""
+"""认证相关的 Pydantic Schemas"""
 
 import re
 from datetime import date, datetime
@@ -19,30 +19,30 @@ _WEAK_PASSWORDS = frozenset(
 
 
 def _validate_password_strength(v: str) -> str:
-    """驗證密碼強度（共用邏輯）
+    """验证密码强度（共用逻辑）
 
     要求:
-    - 至少 8 個字元（由 Field 定義）
-    - 至少包含一個大寫字母
-    - 至少包含一個小寫字母
-    - 至少包含一個數字
-    - 不能是常見弱密碼
+    - 至少 8 个字元（由 Field 定义）
+    - 至少包含一个大写字母
+    - 至少包含一个小写字母
+    - 至少包含一个数字
+    - 不能是常见弱密码
     """
     if not re.search(r"[A-Z]", v):
-        raise ValueError("密碼必須包含至少一個大寫字母")
+        raise ValueError("密码必须包含至少一个大写字母")
     if not re.search(r"[a-z]", v):
-        raise ValueError("密碼必須包含至少一個小寫字母")
+        raise ValueError("密码必须包含至少一个小写字母")
     if not re.search(r"\d", v):
-        raise ValueError("密碼必須包含至少一個數字")
+        raise ValueError("密码必须包含至少一个数字")
 
     if v.lower() in _WEAK_PASSWORDS:
-        raise ValueError("密碼太常見，請使用更強的密碼")
+        raise ValueError("密码太常见，请使用更强的密码")
 
     return v
 
 
 class RegisterRequest(BaseModel):
-    """註冊請求"""
+    """注册请求"""
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -55,8 +55,8 @@ class RegisterRequest(BaseModel):
     )
 
     email: EmailStr = Field(..., description="Email 地址")
-    password: str = Field(..., min_length=8, max_length=50, description="密碼（至少 8 個字元）")
-    date_of_birth: date = Field(..., description="出生日期（用於年齡驗證）")
+    password: str = Field(..., min_length=8, max_length=50, description="密码（至少 8 个字元）")
+    date_of_birth: date = Field(..., description="出生日期（用于年龄验证）")
 
     @field_validator("password")
     @classmethod
@@ -65,18 +65,18 @@ class RegisterRequest(BaseModel):
 
 
 class LoginRequest(BaseModel):
-    """登入請求"""
+    """登入请求"""
 
     model_config = ConfigDict(
         json_schema_extra={"example": {"email": "user@example.com", "password": "Password123"}}
     )
 
     email: EmailStr = Field(..., description="Email 地址")
-    password: str = Field(..., description="密碼")
+    password: str = Field(..., description="密码")
 
 
 class TokenResponse(BaseModel):
-    """Token 回應"""
+    """Token 回应"""
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -91,19 +91,19 @@ class TokenResponse(BaseModel):
 
     access_token: str = Field(..., description="存取 Token（JWT）")
     refresh_token: str = Field(..., description="刷新 Token（JWT）")
-    token_type: str = Field(default="bearer", description="Token 類型")
-    expires_in: int = Field(..., description="過期時間（秒）")
+    token_type: str = Field(default="bearer", description="Token 类型")
+    expires_in: int = Field(..., description="过期时间（秒）")
     account_restored: bool = Field(
-        default=False, description="本次登入是否觸發帳號復原（取消刪除程序）"
+        default=False, description="本次登入是否触发帐号复原（取消删除程序）"
     )
 
 
 class RefreshTokenRequest(BaseModel):
-    """刷新 Token 請求
+    """刷新 Token 请求
 
-    refresh_token 為可選：
-    - Web 前端：從 HttpOnly Cookie 讀取（發送空 body 或不發送 body）
-    - API 客戶端/移動端：從 request body 提供
+    refresh_token 为可选：
+    - Web 前端：从 HttpOnly Cookie 读取（发送空 body 或不发送 body）
+    - API 客户端/移动端：从 request body 提供
     """
 
     model_config = ConfigDict(
@@ -111,12 +111,12 @@ class RefreshTokenRequest(BaseModel):
     )
 
     refresh_token: str | None = Field(
-        None, description="刷新 Token（可選，Web 前端從 Cookie 讀取）"
+        None, description="刷新 Token（可选，Web 前端从 Cookie 读取）"
     )
 
 
 class UserResponse(BaseModel):
-    """用戶回應"""
+    """用户回应"""
 
     model_config = ConfigDict(
         from_attributes=True,
@@ -132,27 +132,27 @@ class UserResponse(BaseModel):
         },
     )
 
-    id: str = Field(..., description="用戶 ID")
+    id: str = Field(..., description="用户 ID")
     email: str = Field(..., description="Email 地址")
-    email_verified: bool = Field(..., description="Email 是否已驗證")
-    is_active: bool = Field(..., description="帳號是否啟用")
-    is_admin: bool = Field(..., description="是否為管理員")
-    created_at: datetime = Field(..., description="建立時間")
+    email_verified: bool = Field(..., description="Email 是否已验证")
+    is_active: bool = Field(..., description="帐号是否启用")
+    is_admin: bool = Field(..., description="是否为管理员")
+    created_at: datetime = Field(..., description="建立时间")
 
 
 class EmailVerificationRequest(BaseModel):
-    """Email 驗證請求"""
+    """Email 验证请求"""
 
     model_config = ConfigDict(
         json_schema_extra={"example": {"email": "user@example.com", "verification_code": "123456"}}
     )
 
     email: EmailStr = Field(..., description="Email 地址")
-    verification_code: str = Field(..., min_length=6, max_length=6, description="6 位數驗證碼")
+    verification_code: str = Field(..., min_length=6, max_length=6, description="6 位数验证码")
 
 
 class ResendVerificationRequest(BaseModel):
-    """重新發送驗證碼請求"""
+    """重新发送验证码请求"""
 
     model_config = ConfigDict(json_schema_extra={"example": {"email": "user@example.com"}})
 
@@ -160,15 +160,15 @@ class ResendVerificationRequest(BaseModel):
 
 
 class ForgotPasswordRequest(BaseModel):
-    """忘記密碼請求"""
+    """忘记密码请求"""
 
     model_config = ConfigDict(json_schema_extra={"example": {"email": "user@example.com"}})
 
-    email: EmailStr = Field(..., description="註冊時使用的 Email")
+    email: EmailStr = Field(..., description="注册时使用的 Email")
 
 
 class ResetPasswordRequest(BaseModel):
-    """重置密碼請求"""
+    """重置密码请求"""
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -176,9 +176,9 @@ class ResetPasswordRequest(BaseModel):
         }
     )
 
-    token: str = Field(..., description="密碼重置 Token")
+    token: str = Field(..., description="密码重置 Token")
     new_password: str = Field(
-        ..., min_length=8, max_length=50, description="新密碼（至少 8 個字元）"
+        ..., min_length=8, max_length=50, description="新密码（至少 8 个字元）"
     )
 
     @field_validator("new_password")
@@ -188,7 +188,7 @@ class ResetPasswordRequest(BaseModel):
 
 
 class VerifyResetTokenResponse(BaseModel):
-    """驗證重置 Token 回應"""
+    """验证重置 Token 回应"""
 
     model_config = ConfigDict(
         json_schema_extra={"example": {"valid": True, "email": "us***r@example.com"}}
@@ -196,12 +196,12 @@ class VerifyResetTokenResponse(BaseModel):
 
     valid: bool = Field(..., description="Token 是否有效")
     email: str | None = Field(
-        None, description="關聯的遮罩 Email（僅當 valid=True 時返回，格式: us***r@example.com）"
+        None, description="关联的遮罩 Email（仅当 valid=True 时返回，格式: us***r@example.com）"
     )
 
 
 class ChangePasswordRequest(BaseModel):
-    """修改密碼請求"""
+    """修改密码请求"""
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -209,9 +209,9 @@ class ChangePasswordRequest(BaseModel):
         }
     )
 
-    current_password: str = Field(..., min_length=1, description="當前密碼")
+    current_password: str = Field(..., min_length=1, description="当前密码")
     new_password: str = Field(
-        ..., min_length=8, max_length=50, description="新密碼（至少 8 個字元）"
+        ..., min_length=8, max_length=50, description="新密码（至少 8 个字元）"
     )
 
     @field_validator("new_password")
@@ -221,20 +221,20 @@ class ChangePasswordRequest(BaseModel):
 
 
 class ChangePasswordResponse(BaseModel):
-    """修改密碼回應"""
+    """修改密码回应"""
 
     model_config = ConfigDict(
         json_schema_extra={
-            "example": {"message": "密碼修改成功，請重新登入", "tokens_invalidated": True}
+            "example": {"message": "密码修改成功，请重新登入", "tokens_invalidated": True}
         }
     )
 
-    message: str = Field(..., description="結果訊息")
+    message: str = Field(..., description="结果讯息")
     tokens_invalidated: bool = Field(..., description="是否已使所有 Token 失效")
 
 
 class LogoutResponse(BaseModel):
-    """登出回應"""
+    """登出回应"""
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -246,84 +246,84 @@ class LogoutResponse(BaseModel):
         }
     )
 
-    message: str = Field(..., description="結果訊息")
-    user_id: str = Field(..., description="用戶 ID")
+    message: str = Field(..., description="结果讯息")
+    user_id: str = Field(..., description="用户 ID")
     tokens_invalidated: list[str] = Field(
-        default_factory=list, description="已失效的 Token 類型列表"
+        default_factory=list, description="已失效的 Token 类型列表"
     )
 
 
 class EmailVerificationResponse(BaseModel):
-    """Email 驗證回應"""
+    """Email 验证回应"""
 
     model_config = ConfigDict(
         json_schema_extra={
-            "example": {"message": "Email 驗證成功", "email": "user@example.com", "verified": True}
+            "example": {"message": "Email 验证成功", "email": "user@example.com", "verified": True}
         }
     )
 
-    message: str = Field(..., description="結果訊息")
-    email: str = Field(..., description="已驗證的 Email")
-    verified: bool = Field(..., description="是否已驗證")
+    message: str = Field(..., description="结果讯息")
+    email: str = Field(..., description="已验证的 Email")
+    verified: bool = Field(..., description="是否已验证")
 
 
 class ResendVerificationResponse(BaseModel):
-    """重新發送驗證碼回應"""
+    """重新发送验证码回应"""
 
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
-                "message": "如果該信箱已註冊且未驗證，驗證碼已發送",
+                "message": "如果该信箱已注册且未验证，验证码已发送",
                 "email": "user@example.com",
             }
         }
     )
 
-    message: str = Field(..., description="結果訊息")
-    email: str = Field(..., description="目標 Email")
+    message: str = Field(..., description="结果讯息")
+    email: str = Field(..., description="目标 Email")
 
 
 class ForgotPasswordResponse(BaseModel):
-    """忘記密碼回應"""
+    """忘记密码回应"""
 
     model_config = ConfigDict(
-        json_schema_extra={"example": {"message": "如果該信箱已註冊，我們已發送密碼重置郵件"}}
+        json_schema_extra={"example": {"message": "如果该信箱已注册，我们已发送密码重置邮件"}}
     )
 
-    message: str = Field(..., description="結果訊息")
+    message: str = Field(..., description="结果讯息")
 
 
 class ResetPasswordResponse(BaseModel):
-    """重置密碼回應"""
+    """重置密码回应"""
 
     model_config = ConfigDict(
-        json_schema_extra={"example": {"message": "密碼重置成功，請使用新密碼登入"}}
+        json_schema_extra={"example": {"message": "密码重置成功，请使用新密码登入"}}
     )
 
-    message: str = Field(..., description="結果訊息")
+    message: str = Field(..., description="结果讯息")
 
 
 class DeleteAccountRequest(BaseModel):
-    """刪除帳號請求"""
+    """删除帐号请求"""
 
     model_config = ConfigDict(json_schema_extra={"example": {"password": "Password123"}})
 
-    password: str = Field(..., min_length=1, description="當前密碼（驗證本人身分）")
+    password: str = Field(..., min_length=1, description="当前密码（验证本人身分）")
 
 
 class DeleteAccountResponse(BaseModel):
-    """刪除帳號回應"""
+    """删除帐号回应"""
 
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
-                "message": "帳號已排定刪除，30 天內重新登入可復原",
+                "message": "帐号已排定删除，30 天内重新登入可复原",
                 "deleted_at": "2026-06-12T00:00:00Z",
                 "restore_deadline": "2026-07-12T00:00:00Z",
             }
         }
     )
 
-    message: str = Field(..., description="結果訊息")
-    deleted_at: datetime = Field(..., description="刪除請求時間")
-    restore_deadline: datetime = Field(..., description="復原期限（此時間後永久刪除）")
+    message: str = Field(..., description="结果讯息")
+    deleted_at: datetime = Field(..., description="删除请求时间")
+    restore_deadline: datetime = Field(..., description="复原期限（此时间后永久删除）")

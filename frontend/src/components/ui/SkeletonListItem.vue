@@ -1,6 +1,6 @@
 <!--
   SkeletonListItem.vue
-  列表項目骨架載入器 - 用於 ChatList 和 Matches 頁面
+  列表项目骨架载入器 - 用于 ChatList 和 Matches 页面
 
   使用方式:
   <SkeletonListItem />
@@ -8,13 +8,13 @@
   <SkeletonListItem variant="match" />
 -->
 <template>
-  <div class="skeleton-list-item" :class="variant" role="status" aria-label="載入中">
-    <!-- 頭像 -->
+  <div class="skeleton-list-item" :class="variant" role="status" aria-label="载入中">
+    <!-- 头像 -->
     <div class="skeleton-avatar">
       <div class="skeleton-shimmer"></div>
     </div>
 
-    <!-- 內容區域 -->
+    <!-- 内容区域 -->
     <div class="skeleton-content">
       <!-- 名字行 -->
       <div class="skeleton-row">
@@ -26,12 +26,12 @@
         </div>
       </div>
 
-      <!-- 訊息/描述行 -->
+      <!-- 讯息/描述行 -->
       <div class="skeleton-message">
         <div class="skeleton-shimmer"></div>
       </div>
 
-      <!-- 額外標籤（用於 match variant） -->
+      <!-- 额外标签（用于 match variant） -->
       <div v-if="variant === 'match'" class="skeleton-tags">
         <div class="skeleton-tag">
           <div class="skeleton-shimmer"></div>
@@ -42,19 +42,19 @@
       </div>
     </div>
 
-    <!-- 未讀標記 (chat variant) -->
+    <!-- 未读标记 (chat variant) -->
     <div v-if="variant === 'chat'" class="skeleton-badge-dot">
       <div class="skeleton-shimmer"></div>
     </div>
 
-    <span class="sr-only">正在載入資料...</span>
+    <span class="sr-only">正在载入资料...</span>
   </div>
 </template>
 
 <script setup>
 defineProps({
   /**
-   * 變體類型
+   * 变体类型
    * @type {'chat' | 'match' | 'default'}
    */
   variant: {
@@ -90,7 +90,7 @@ defineProps({
   box-shadow: var(--shadow-sm);
 }
 
-/* 頭像骨架 */
+/* 头像骨架 */
 .skeleton-avatar {
   flex-shrink: 0;
   width: 56px;
@@ -106,7 +106,7 @@ defineProps({
   margin-bottom: var(--space-2);
 }
 
-/* 內容區域 */
+/* 内容区域 */
 .skeleton-content {
   flex: 1;
   min-width: 0;
@@ -140,7 +140,7 @@ defineProps({
   width: 80px;
 }
 
-/* 時間骨架 */
+/* 时间骨架 */
 .skeleton-time {
   width: 40px;
   height: 14px;
@@ -149,7 +149,7 @@ defineProps({
   overflow: hidden;
 }
 
-/* 訊息骨架 */
+/* 讯息骨架 */
 .skeleton-message {
   width: 80%;
   height: 14px;
@@ -163,7 +163,7 @@ defineProps({
   margin: 0 auto;
 }
 
-/* 標籤骨架 */
+/* 标签骨架 */
 .skeleton-tags {
   display: flex;
   justify-content: center;
@@ -179,7 +179,7 @@ defineProps({
   overflow: hidden;
 }
 
-/* 未讀標記骨架 */
+/* 未读标记骨架 */
 .skeleton-badge-dot {
   flex-shrink: 0;
   width: 10px;
@@ -189,7 +189,7 @@ defineProps({
   overflow: hidden;
 }
 
-/* 閃爍動畫 */
+/* 闪烁动画 */
 .skeleton-shimmer {
   width: 100%;
   height: 100%;
@@ -224,5 +224,5 @@ defineProps({
   border-width: 0;
 }
 
-/* prefers-reduced-motion 由 tokens.css 全域處理 */
+/* prefers-reduced-motion 由 tokens.css 全域处理 */
 </style>

@@ -1,4 +1,4 @@
-"""Middleware 模組"""
+"""Middleware 模组"""
 
 from .last_active import (
     LastActiveMiddleware,

@@ -1,9 +1,9 @@
-"""通用工具函數"""
+"""通用工具函数"""
 
 
 def mask_email(email: str) -> str:
     """
-    Email 脫敏處理，保護用戶隱私
+    Email 脱敏处理，保护用户隐私
 
     示例:
     - user@example.com -> us***r@example.com
@@ -14,14 +14,14 @@ def mask_email(email: str) -> str:
         email: 原始 email 地址
 
     Returns:
-        脫敏後的 email 地址
+        脱敏后的 email 地址
     """
     if not email or "@" not in email:
         return "***@***"
 
     local, domain = email.split("@", 1)
 
-    # 短的只保留第一個字符；其餘保留前兩個和最後一個字符，中間替換為 ***
+    # 短的只保留第一个字符；其余保留前两个和最后一个字符，中间替换为 ***
     masked_local = local[:1] + "***" if len(local) <= 3 else local[:2] + "***" + local[-1]
 
     return f"{masked_local}@{domain}"

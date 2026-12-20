@@ -19,7 +19,7 @@ depends_on = None
 
 
 def upgrade() -> None:
-    # 確保 pgcrypto 擴展已安裝（用於 gen_random_uuid()）
+    # 确保 pgcrypto 扩展已安装（用于 gen_random_uuid()）
     op.execute('CREATE EXTENSION IF NOT EXISTS "pgcrypto"')
 
     # 建立 sensitive_words 表
@@ -97,41 +97,41 @@ def upgrade() -> None:
         op.f("ix_moderation_logs_created_at"), "moderation_logs", ["created_at"], unique=False
     )
 
-    # 插入現有的敏感詞（從硬編碼遷移到資料庫）
-    # 注意：這裡使用 UUID 需要生成函數，簡化起見先用 SQL 函數
+    # 插入现有的敏感词（从硬编码迁移到资料库）
+    # 注意：这里使用 UUID 需要生成函数，简化起见先用 SQL 函数
     op.execute("""
         INSERT INTO sensitive_words (id, word, category, severity, action, is_regex, is_active, created_at)
         VALUES
-            -- 色情相關
+            -- 色情相关
             (gen_random_uuid(), '色情', 'SEXUAL', 'HIGH', 'REJECT', false, true, now()),
             (gen_random_uuid(), '裸露', 'SEXUAL', 'HIGH', 'REJECT', false, true, now()),
             (gen_random_uuid(), '成人', 'SEXUAL', 'MEDIUM', 'WARN', false, true, now()),
             (gen_random_uuid(), '18禁', 'SEXUAL', 'HIGH', 'REJECT', false, true, now()),
-            -- 詐騙相關
-            (gen_random_uuid(), '詐騙', 'SCAM', 'HIGH', 'REJECT', false, true, now()),
-            (gen_random_uuid(), '匯款', 'SCAM', 'MEDIUM', 'WARN', false, true, now()),
-            (gen_random_uuid(), '轉帳', 'SCAM', 'MEDIUM', 'WARN', false, true, now()),
-            (gen_random_uuid(), '投資', 'SCAM', 'LOW', 'WARN', false, true, now()),
-            (gen_random_uuid(), '賺錢', 'SCAM', 'MEDIUM', 'WARN', false, true, now()),
-            (gen_random_uuid(), '兼職', 'SCAM', 'LOW', 'WARN', false, true, now()),
-            (gen_random_uuid(), '加賴', 'SCAM', 'MEDIUM', 'WARN', false, true, now()),
-            -- 騷擾相關
-            (gen_random_uuid(), '約炮', 'HARASSMENT', 'HIGH', 'REJECT', false, true, now()),
+            -- 诈骗相关
+            (gen_random_uuid(), '诈骗', 'SCAM', 'HIGH', 'REJECT', false, true, now()),
+            (gen_random_uuid(), '汇款', 'SCAM', 'MEDIUM', 'WARN', false, true, now()),
+            (gen_random_uuid(), '转帐', 'SCAM', 'MEDIUM', 'WARN', false, true, now()),
+            (gen_random_uuid(), '投资', 'SCAM', 'LOW', 'WARN', false, true, now()),
+            (gen_random_uuid(), '赚钱', 'SCAM', 'MEDIUM', 'WARN', false, true, now()),
+            (gen_random_uuid(), '兼职', 'SCAM', 'LOW', 'WARN', false, true, now()),
+            (gen_random_uuid(), '加赖', 'SCAM', 'MEDIUM', 'WARN', false, true, now()),
+            -- 骚扰相关
+            (gen_random_uuid(), '约炮', 'HARASSMENT', 'HIGH', 'REJECT', false, true, now()),
             (gen_random_uuid(), '一夜情', 'HARASSMENT', 'HIGH', 'REJECT', false, true, now()),
             (gen_random_uuid(), '援交', 'HARASSMENT', 'CRITICAL', 'AUTO_BAN', false, true, now()),
-            -- 個人資訊
-            (gen_random_uuid(), '身分證', 'PERSONAL_INFO', 'MEDIUM', 'WARN', false, true, now()),
+            -- 个人资讯
+            (gen_random_uuid(), '身分证', 'PERSONAL_INFO', 'MEDIUM', 'WARN', false, true, now()),
             (gen_random_uuid(), '信用卡', 'PERSONAL_INFO', 'HIGH', 'REJECT', false, true, now()),
-            (gen_random_uuid(), '銀行帳號', 'PERSONAL_INFO', 'HIGH', 'REJECT', false, true, now()),
-            -- 暴力相關
-            (gen_random_uuid(), '殺', 'VIOLENCE', 'MEDIUM', 'WARN', false, true, now()),
+            (gen_random_uuid(), '银行帐号', 'PERSONAL_INFO', 'HIGH', 'REJECT', false, true, now()),
+            -- 暴力相关
+            (gen_random_uuid(), '杀', 'VIOLENCE', 'MEDIUM', 'WARN', false, true, now()),
             (gen_random_uuid(), '死', 'VIOLENCE', 'LOW', 'WARN', false, true, now()),
             (gen_random_uuid(), '暴力', 'VIOLENCE', 'MEDIUM', 'WARN', false, true, now())
     """)
 
 
 def downgrade() -> None:
-    # 刪除審核相關表
+    # 删除审核相关表
     op.drop_index(op.f("ix_moderation_logs_created_at"), table_name="moderation_logs")
     op.drop_index(op.f("ix_moderation_logs_user_id"), table_name="moderation_logs")
     op.drop_table("moderation_logs")
@@ -144,5 +144,5 @@ def downgrade() -> None:
     op.drop_index(op.f("ix_sensitive_words_word"), table_name="sensitive_words")
     op.drop_table("sensitive_words")
 
-    # 注意：不刪除 pgcrypto 擴展，因為其他表可能也在使用
-    # 如需清理，請手動執行: DROP EXTENSION IF EXISTS "pgcrypto" CASCADE;
+    # 注意：不删除 pgcrypto 扩展，因为其他表可能也在使用
+    # 如需清理，请手动执行: DROP EXTENSION IF EXISTS "pgcrypto" CASCADE;

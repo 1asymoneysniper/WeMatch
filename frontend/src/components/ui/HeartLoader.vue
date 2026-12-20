@@ -4,7 +4,7 @@
     role="status"
     aria-live="polite"
     aria-busy="true"
-    :aria-label="text || '載入中，請稍候'"
+    :aria-label="text || '载入中，请稍候'"
   >
     <div class="heart-loader" aria-hidden="true">
       <div class="heart"></div>
@@ -12,8 +12,8 @@
       <div class="heart"></div>
     </div>
     <p v-if="text" class="loader-text" aria-hidden="true">{{ text }}</p>
-    <!-- 為螢幕閱讀器提供的隱藏文字 -->
-    <span class="sr-only">{{ text || '載入中，請稍候' }}</span>
+    <!-- 为荧幕阅读器提供的隐藏文字 -->
+    <span class="sr-only">{{ text || '载入中，请稍候' }}</span>
   </div>
 </template>
 
@@ -27,7 +27,7 @@ defineProps({
 </script>
 
 <style scoped>
-/* Screen Reader Only - 僅對螢幕閱讀器可見 */
+/* Screen Reader Only - 仅对荧幕阅读器可见 */
 .sr-only {
   position: absolute;
   width: 1px;

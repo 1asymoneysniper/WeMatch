@@ -1,7 +1,7 @@
-"""認證依賴（get_current_user 等）單元測試
+"""认证依赖（get_current_user 等）单元测试
 
-逐一檢查每個拒絕分支的狀態碼、訊息與 WWW-Authenticate header；
-Cookie／Bearer 的 API 整合流程見 test_cookie_auth.py。
+逐一检查每个拒绝分支的状态码、讯息与 WWW-Authenticate header；
+Cookie／Bearer 的 API 整合流程见 test_cookie_auth.py。
 """
 
 import uuid
@@ -81,7 +81,7 @@ class TestGetCurrentUser:
         assert isinstance(call.args[1], int) and call.args[1] > 0  # iat
 
     async def test_cookie_preferred_over_bearer(self, test_db: AsyncSession, user: User):
-        """同時帶 Cookie 與 Bearer 時以 Cookie 為準（並因此必須通過 CSRF 驗證）"""
+        """同时带 Cookie 与 Bearer 时以 Cookie 为准（并因此必须通过 CSRF 验证）"""
         other = User(email="other@example.com", password_hash="x", date_of_birth=date(1995, 1, 1))
         test_db.add(other)
         await test_db.commit()
@@ -97,14 +97,14 @@ class TestGetCurrentUser:
         assert result.id == user.id
 
     async def test_no_credentials(self, test_db: AsyncSession):
-        assert await rejection(test_db) == (401, "未提供認證憑證", BEARER)
+        assert await rejection(test_db) == (401, "未提供认证凭证", BEARER)
 
     @pytest.mark.parametrize(
         ("header", "csrf", "detail"),
         [
-            (None, "csrf", "CSRF 驗證失敗：缺少 CSRF Token"),
-            ("csrf", None, "CSRF 驗證失敗：缺少 CSRF Token"),
-            ("csrf", "other", "CSRF 驗證失敗：Token 不匹配"),
+            (None, "csrf", "CSRF 验证失败：缺少 CSRF Token"),
+            ("csrf", None, "CSRF 验证失败：缺少 CSRF Token"),
+            ("csrf", "other", "CSRF 验证失败：Token 不匹配"),
         ],
         ids=["no-header", "no-cookie", "mismatch"],
     )
@@ -123,7 +123,7 @@ class TestGetCurrentUser:
 
         assert await rejection(test_db, credentials=bearer(token)) == (
             401,
-            "Token 已失效，請重新登入",
+            "Token 已失效，请重新登入",
             BEARER,
         )
         blacklist.assert_awaited_once_with(token)
@@ -131,7 +131,7 @@ class TestGetCurrentUser:
     async def test_malformed_token(self, test_db: AsyncSession):
         assert await rejection(test_db, credentials=bearer("not-a-jwt")) == (
             401,
-            "無效的認證憑證",
+            "无效的认证凭证",
             BEARER,
         )
 
@@ -140,7 +140,7 @@ class TestGetCurrentUser:
 
         assert await rejection(test_db, credentials=bearer(token)) == (
             401,
-            "無效的 Token 類型",
+            "无效的 Token 类型",
             BEARER,
         )
 
@@ -149,7 +149,7 @@ class TestGetCurrentUser:
 
         assert await rejection(test_db, credentials=bearer(token)) == (
             401,
-            "無效的 Token",
+            "无效的 Token",
             BEARER,
         )
 
@@ -159,14 +159,14 @@ class TestGetCurrentUser:
 
         assert await rejection(test_db, credentials=bearer(token)) == (
             401,
-            "Token 已失效（密碼已變更），請重新登入",
+            "Token 已失效（密码已变更），请重新登入",
             BEARER,
         )
 
     async def test_token_without_iat_checked_as_issued_at_epoch(
         self, test_db: AsyncSession, user: User, invalidator
     ):
-        """缺少 iat 視為最早簽發：只要有全局失效記錄就無效"""
+        """缺少 iat 视为最早签发：只要有全局失效记录就无效"""
         token = jwt.encode(
             {
                 "sub": str(user.id),
@@ -186,7 +186,7 @@ class TestGetCurrentUser:
 
         assert await rejection(test_db, credentials=bearer(token)) == (
             401,
-            "用戶不存在",
+            "用户不存在",
             BEARER,
         )
 
@@ -195,7 +195,7 @@ class TestGetCurrentUser:
         await test_db.commit()
         token = create_access_token({"sub": str(user.id)})
 
-        assert await rejection(test_db, credentials=bearer(token)) == (403, "帳號已被停用", None)
+        assert await rejection(test_db, credentials=bearer(token)) == (403, "帐号已被停用", None)
 
 
 class TestRoleDependencies:
@@ -206,7 +206,7 @@ class TestRoleDependencies:
         with pytest.raises(HTTPException) as exc_info:
             await get_current_admin_user(user)
 
-        assert (exc_info.value.status_code, exc_info.value.detail) == (403, "需要管理員權限")
+        assert (exc_info.value.status_code, exc_info.value.detail) == (403, "需要管理员权限")
 
     async def test_admin_allowed(self, user: User):
         user.is_admin = True

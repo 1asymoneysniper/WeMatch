@@ -1,4 +1,4 @@
-"""Alembic 環境配置"""
+"""Alembic 环境配置"""
 
 import os
 import sys
@@ -8,26 +8,26 @@ from sqlalchemy import engine_from_config, pool
 
 from alembic import context
 
-# 加入專案路徑
+# 加入专案路径
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
-# 導入 Alembic Config 對象
+# 导入 Alembic Config 对象
 config = context.config
 
-# 解析 alembic.ini 的日誌設定
+# 解析 alembic.ini 的日志设定
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# 導入所有模型（這樣 Alembic 才能偵測到）
+# 导入所有模型（这样 Alembic 才能侦测到）
 from app.core.database import Base
 
-# 設定 MetaData
+# 设定 MetaData
 target_metadata = Base.metadata
 
-# 從環境變數讀取資料庫 URL
+# 从环境变数读取资料库 URL
 from app.core.config import settings
 
-# Alembic 需要使用同步驅動，將 asyncpg 替換為 psycopg（psycopg3）
+# Alembic 需要使用同步驱动，将 asyncpg 替换为 psycopg（psycopg3）
 sync_database_url = str(settings.DATABASE_URL).replace(
     "postgresql+asyncpg://", "postgresql+psycopg://"
 )
@@ -36,45 +36,45 @@ config.set_main_option("sqlalchemy.url", sync_database_url)
 
 def include_name(name, type_, parent_names):
     """
-    在 schema 層級排除 PostGIS 相關的 schema
+    在 schema 层级排除 PostGIS 相关的 schema
 
-    這個函數在更早的階段過濾，避免 Alembic 去反射不需要的 schema。
-    參考: https://alembic.sqlalchemy.org/en/latest/autogenerate.html
+    这个函数在更早的阶段过滤，避免 Alembic 去反射不需要的 schema。
+    参考: https://alembic.sqlalchemy.org/en/latest/autogenerate.html
 
     Args:
-        name: 對象名稱
-        type_: 對象類型 (schema, table, column 等)
-        parent_names: 父級名稱字典
+        name: 对象名称
+        type_: 对象类型 (schema, table, column 等)
+        parent_names: 父级名称字典
 
     Returns:
-        bool: True 表示包含此對象，False 表示排除
+        bool: True 表示包含此对象，False 表示排除
     """
     if type_ == "schema":
-        # 只處理 public schema（None = 預設 schema）
-        # 排除 tiger, tiger_data, topology 等 PostGIS 相關 schema
+        # 只处理 public schema（None = 预设 schema）
+        # 排除 tiger, tiger_data, topology 等 PostGIS 相关 schema
         return name in [None, "public"]
     return True
 
 
 def include_object(object, name, type_, reflected, compare_to):
     """
-    排除不需要追蹤的表和 schema
+    排除不需要追踪的表和 schema
 
     Args:
-        object: 資料庫對象
-        name: 對象名稱
-        type_: 對象類型 (table, column, index 等)
-        reflected: 是否從資料庫反射而來
-        compare_to: 比較目標
+        object: 资料库对象
+        name: 对象名称
+        type_: 对象类型 (table, column, index 等)
+        reflected: 是否从资料库反射而来
+        compare_to: 比较目标
 
     Returns:
-        bool: True 表示包含此對象，False 表示排除
+        bool: True 表示包含此对象，False 表示排除
     """
-    # 排除 tiger 和 topology schema 的所有對象
+    # 排除 tiger 和 topology schema 的所有对象
     if hasattr(object, "schema") and object.schema in ["tiger", "topology", "tiger_data"]:
         return False
 
-    # 排除 PostGIS 系統表
+    # 排除 PostGIS 系统表
     postgis_tables = [
         "spatial_ref_sys",
         "geography_columns",
@@ -85,7 +85,7 @@ def include_object(object, name, type_, reflected, compare_to):
     if type_ == "table" and name in postgis_tables:
         return False
 
-    # 對於從資料庫反射的表，只包含在我們的 metadata 中定義的表
+    # 对于从资料库反射的表，只包含在我们的 metadata 中定义的表
     if type_ == "table" and reflected:
         return name in target_metadata.tables
 
@@ -94,10 +94,10 @@ def include_object(object, name, type_, reflected, compare_to):
 
 def run_migrations_offline() -> None:
     """
-    在 'offline' 模式下運行遷移
+    在 'offline' 模式下运行迁移
 
-    這會配置 context 只使用 URL，而不需要建立 Engine
-    適用於生成 SQL 腳本而不執行
+    这会配置 context 只使用 URL，而不需要建立 Engine
+    适用于生成 SQL 脚本而不执行
     """
     url = config.get_main_option("sqlalchemy.url")
     context.configure(
@@ -105,9 +105,9 @@ def run_migrations_offline() -> None:
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
-        compare_type=True,  # 比較欄位類型變更
-        compare_server_default=True,  # 比較預設值變更
-        include_name=include_name,  # 在 schema 層級排除 PostGIS
+        compare_type=True,  # 比较栏位类型变更
+        compare_server_default=True,  # 比较预设值变更
+        include_name=include_name,  # 在 schema 层级排除 PostGIS
         include_object=include_object,  # 排除 PostGIS 表
     )
 
@@ -117,9 +117,9 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
     """
-    在 'online' 模式下運行遷移
+    在 'online' 模式下运行迁移
 
-    建立 Engine 並關聯 connection 到 context
+    建立 Engine 并关联 connection 到 context
     """
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
@@ -131,9 +131,9 @@ def run_migrations_online() -> None:
         context.configure(
             connection=connection,
             target_metadata=target_metadata,
-            compare_type=True,  # 比較欄位類型變更
-            compare_server_default=True,  # 比較預設值變更
-            include_name=include_name,  # 在 schema 層級排除 PostGIS
+            compare_type=True,  # 比较栏位类型变更
+            compare_server_default=True,  # 比较预设值变更
+            include_name=include_name,  # 在 schema 层级排除 PostGIS
             include_object=include_object,  # 排除 PostGIS 表
         )
 

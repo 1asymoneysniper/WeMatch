@@ -1,4 +1,4 @@
-"""安全功能 API - 封鎖與舉報"""
+"""安全功能 API - 封锁与举报"""
 
 import logging
 import uuid
@@ -36,24 +36,24 @@ async def block_user(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    封鎖用戶
+    封锁用户
 
-    - 封鎖後自動取消配對
-    - 被封鎖用戶不會出現在探索頁面
-    - 不能封鎖自己
+    - 封锁后自动取消配对
+    - 被封锁用户不会出现在探索页面
+    - 不能封锁自己
     """
-    # 驗證不能封鎖自己
+    # 验证不能封锁自己
     if current_user.id == user_id:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="無法封鎖自己")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="无法封锁自己")
 
-    # 檢查用戶是否存在
+    # 检查用户是否存在
     result = await db.execute(select(User).where(User.id == user_id))
     target_user = result.scalar_one_or_none()
 
     if not target_user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="用戶不存在")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="用户不存在")
 
-    # 檢查是否已經封鎖
+    # 检查是否已经封锁
     result = await db.execute(
         select(BlockedUser).where(
             and_(BlockedUser.blocker_id == current_user.id, BlockedUser.blocked_id == user_id)
@@ -62,13 +62,13 @@ async def block_user(
     existing_block = result.scalar_one_or_none()
 
     if existing_block:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="已經封鎖此用戶")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="已经封锁此用户")
 
-    # 創建封鎖記錄
+    # 创建封锁记录
     new_block = BlockedUser(blocker_id=current_user.id, blocked_id=user_id, reason=request.reason)
     db.add(new_block)
 
-    # 如果有配對，自動取消
+    # 如果有配对，自动取消
     result = await db.execute(
         select(Match).where(
             and_(
@@ -89,11 +89,11 @@ async def block_user(
 
     await db.commit()
 
-    # 信任分數減分：被封鎖者 -2 分
+    # 信任分数减分：被封锁者 -2 分
     await TrustScoreService.adjust_score(db, user_id, "blocked")
     logger.info(f"Trust score -2 for user {user_id} (blocked)")
 
-    return {"blocked": True, "message": "已封鎖用戶", "match_cancelled": match is not None}
+    return {"blocked": True, "message": "已封锁用户", "match_cancelled": match is not None}
 
 
 @router.delete("/block/{user_id}", response_model=UnblockResponse)
@@ -102,8 +102,8 @@ async def unblock_user(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """解除封鎖用戶"""
-    # 查找封鎖記錄
+    """解除封锁用户"""
+    # 查找封锁记录
     result = await db.execute(
         select(BlockedUser).where(
             and_(BlockedUser.blocker_id == current_user.id, BlockedUser.blocked_id == user_id)
@@ -112,12 +112,12 @@ async def unblock_user(
     block = result.scalar_one_or_none()
 
     if not block:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="未封鎖此用戶")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="未封锁此用户")
 
     await db.delete(block)
     await db.commit()
 
-    return {"unblocked": True, "message": "已解除封鎖"}
+    return {"unblocked": True, "message": "已解除封锁"}
 
 
 @router.get("/blocked", response_model=list[BlockedUserResponse])
@@ -125,9 +125,9 @@ async def get_blocked_users(
     current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
 ):
     """
-    取得封鎖列表
+    取得封锁列表
 
-    優化：批次載入用戶資訊，避免 N+1 查詢問題
+    优化：批次载入用户资讯，避免 N+1 查询问题
     """
     result = await db.execute(
         select(BlockedUser)
@@ -139,19 +139,19 @@ async def get_blocked_users(
     if not blocked_users:
         return []
 
-    # 批次載入：收集所有被封鎖用戶 ID
+    # 批次载入：收集所有被封锁用户 ID
     blocked_user_ids = [block.blocked_id for block in blocked_users]
 
-    # 批次查詢所有被封鎖用戶的 display_name（只選需要的欄位）
+    # 批次查询所有被封锁用户的 display_name（只选需要的栏位）
     profiles_result = await db.execute(
         select(Profile.user_id, Profile.display_name).where(Profile.user_id.in_(blocked_user_ids))
     )
     display_names = {row[0]: row[1] for row in profiles_result.all()}
 
-    # 組裝回應
+    # 组装回应
     response = []
     for block in blocked_users:
-        display_name = display_names.get(block.blocked_id, "未知用戶")
+        display_name = display_names.get(block.blocked_id, "未知用户")
         response.append(
             BlockedUserResponse(
                 id=str(block.id),
@@ -172,35 +172,35 @@ async def report_user(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    舉報用戶
+    举报用户
 
-    - 可舉報不當行為、騷擾、假帳號、詐騙等
-    - 不能舉報自己
-    - 需提供舉報原因（至少 10 字）
+    - 可举报不当行为、骚扰、假帐号、诈骗等
+    - 不能举报自己
+    - 需提供举报原因（至少 10 字）
     """
-    # UUID 格式已在 Schema 層驗證，這裡直接轉換
+    # UUID 格式已在 Schema 层验证，这里直接转换
     reported_user_uuid = uuid.UUID(request.reported_user_id)
 
-    # 驗證不能舉報自己（使用統一的 UUID 類型）
+    # 验证不能举报自己（使用统一的 UUID 类型）
     if current_user.id == reported_user_uuid:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="無法舉報自己")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="无法举报自己")
 
-    # 檢查被舉報用戶是否存在（使用統一的 UUID 類型）
+    # 检查被举报用户是否存在（使用统一的 UUID 类型）
     result = await db.execute(select(User).where(User.id == reported_user_uuid))
     reported_user = result.scalar_one_or_none()
 
     if not reported_user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="被舉報用戶不存在")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="被举报用户不存在")
 
-    # 驗證舉報類型
+    # 验证举报类型
     valid_types = ["INAPPROPRIATE", "HARASSMENT", "FAKE", "SCAM", "OTHER"]
     if request.report_type not in valid_types:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"無效的舉報類型。有效類型：{', '.join(valid_types)}",
+            detail=f"无效的举报类型。有效类型：{', '.join(valid_types)}",
         )
 
-    # 重複舉報檢查：同一舉報者對同一用戶不可有 PENDING 或 UNDER_REVIEW 的舉報
+    # 重复举报检查：同一举报者对同一用户不可有 PENDING 或 UNDER_REVIEW 的举报
     existing_report = await db.execute(
         select(Report).where(
             Report.reporter_id == current_user.id,
@@ -211,10 +211,10 @@ async def report_user(
     if existing_report.scalar_one_or_none():
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="您已對該用戶提交過舉報，目前正在處理中",
+            detail="您已对该用户提交过举报，目前正在处理中",
         )
 
-    # 創建舉報記錄（使用統一的 UUID 對象）
+    # 创建举报记录（使用统一的 UUID 对象）
     new_report = Report(
         reporter_id=current_user.id,
         reported_user_id=reported_user_uuid,
@@ -242,7 +242,7 @@ async def report_user(
 async def get_my_reports(
     current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
 ):
-    """取得我的舉報記錄"""
+    """取得我的举报记录"""
     result = await db.execute(
         select(Report)
         .where(Report.reporter_id == current_user.id)

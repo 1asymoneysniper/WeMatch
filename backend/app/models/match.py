@@ -1,4 +1,4 @@
-"""配對相關資料模型"""
+"""配对相关资料模型"""
 
 import uuid
 
@@ -11,7 +11,7 @@ from app.core.database import Base
 
 
 class Like(Base):
-    """喜歡記錄"""
+    """喜欢记录"""
 
     __tablename__ = "likes"
 
@@ -25,7 +25,7 @@ class Like(Base):
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
-    # 約束：不能喜歡自己，且同一對用戶只能有一個喜歡記錄
+    # 约束：不能喜欢自己，且同一对用户只能有一个喜欢记录
     __table_args__ = (
         CheckConstraint("from_user_id != to_user_id", name="no_self_like"),
         UniqueConstraint("from_user_id", "to_user_id", name="unique_like"),
@@ -36,15 +36,15 @@ class Like(Base):
 
 
 class Pass(Base):
-    """跳過記錄
+    """跳过记录
 
-    記錄用戶跳過操作，24 小時內跳過的用戶不會再次出現。
-    24 小時後可重新配對（類似 Tinder 做法），給用戶第二次機會。
+    记录用户跳过操作，24 小时内跳过的用户不会再次出现。
+    24 小时后可重新配对（类似 Tinder 做法），给用户第二次机会。
 
-    簡化實現：不需要 expires_at 欄位，直接在查詢時用 passed_at 計算。
+    简化实现：不需要 expires_at 栏位，直接在查询时用 passed_at 计算。
 
-    記錄清理：7 天前的記錄由背景任務每日刪除，
-    避免資料表無限增長（見 services/pass_cleanup.py）。
+    记录清理：7 天前的记录由背景任务每日删除，
+    避免资料表无限增长（见 services/pass_cleanup.py）。
     """
 
     __tablename__ = "passes"
@@ -58,7 +58,7 @@ class Pass(Base):
     )
     passed_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
 
-    # 約束：不能跳過自己
+    # 约束：不能跳过自己
     __table_args__ = (
         CheckConstraint("from_user_id != to_user_id", name="no_self_pass"),
         UniqueConstraint("from_user_id", "to_user_id", name="unique_pass"),
@@ -69,13 +69,13 @@ class Pass(Base):
 
 
 class Match(Base):
-    """配對記錄"""
+    """配对记录"""
 
     __tablename__ = "matches"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
 
-    # 用戶 ID（保證 user1_id < user2_id，避免重複）
+    # 用户 ID（保证 user1_id < user2_id，避免重复）
     user1_id = Column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
@@ -83,18 +83,18 @@ class Match(Base):
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
 
-    # 配對狀態: ACTIVE(活躍), UNMATCHED(已取消)
+    # 配对状态: ACTIVE(活跃), UNMATCHED(已取消)
     status = Column(String(20), nullable=False, default="ACTIVE", index=True)
 
-    # 時間戳記
+    # 时间戳记
     matched_at = Column(DateTime(timezone=True), server_default=func.now())
     unmatched_at = Column(DateTime(timezone=True), nullable=True)
     unmatched_by = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
 
-    # 關聯
+    # 关联
     messages = relationship("Message", back_populates="match", cascade="all, delete-orphan")
 
-    # 約束：保證 user1_id < user2_id，避免重複配對
+    # 约束：保证 user1_id < user2_id，避免重复配对
     __table_args__ = (
         CheckConstraint("user1_id < user2_id", name="user_order"),
         UniqueConstraint("user1_id", "user2_id", name="unique_match"),
@@ -105,7 +105,7 @@ class Match(Base):
 
 
 class Message(Base):
-    """聊天訊息"""
+    """聊天讯息"""
 
     __tablename__ = "messages"
 
@@ -117,18 +117,18 @@ class Message(Base):
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
 
-    # 訊息內容
+    # 讯息内容
     content = Column(Text, nullable=False)
     message_type = Column(String(20), default="TEXT")  # TEXT, IMAGE, GIF
 
-    # 狀態
-    is_read = Column(DateTime(timezone=True), nullable=True)  # 讀取時間
-    deleted_at = Column(DateTime(timezone=True), nullable=True)  # 刪除時間
+    # 状态
+    is_read = Column(DateTime(timezone=True), nullable=True)  # 读取时间
+    deleted_at = Column(DateTime(timezone=True), nullable=True)  # 删除时间
 
-    # 時間戳記
+    # 时间戳记
     sent_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
 
-    # 關聯
+    # 关联
     match = relationship("Match", back_populates="messages")
 
     def __repr__(self):
@@ -136,7 +136,7 @@ class Message(Base):
 
 
 class BlockedUser(Base):
-    """封鎖用戶記錄"""
+    """封锁用户记录"""
 
     __tablename__ = "blocked_users"
 
@@ -151,7 +151,7 @@ class BlockedUser(Base):
     reason = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
-    # 約束：不能封鎖自己，且同一對用戶只能有一個封鎖記錄
+    # 约束：不能封锁自己，且同一对用户只能有一个封锁记录
     __table_args__ = (
         CheckConstraint("blocker_id != blocked_id", name="no_self_block"),
         UniqueConstraint("blocker_id", "blocked_id", name="unique_block"),

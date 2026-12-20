@@ -1,6 +1,6 @@
-"""Email 發送速率限制測試
+"""Email 发送速率限制测试
 
-測試 EmailRateLimiter 服務。
+测试 EmailRateLimiter 服务。
 """
 
 from datetime import UTC, datetime, timedelta
@@ -19,7 +19,7 @@ from app.services.email_rate_limiter import (
 
 @pytest.fixture
 def mock_redis():
-    """Mock Redis 連線"""
+    """Mock Redis 连线"""
     redis = AsyncMock()
     redis.ttl = AsyncMock(return_value=-2)  # Key 不存在
     redis.incr = AsyncMock(return_value=1)
@@ -30,28 +30,28 @@ def mock_redis():
 
 @pytest.fixture
 def limiter(mock_redis):
-    """建立 EmailRateLimiter 實例"""
+    """建立 EmailRateLimiter 实例"""
     return EmailRateLimiter(mock_redis)
 
 
 class TestEmailRateLimiter:
-    """EmailRateLimiter 單元測試"""
+    """EmailRateLimiter 单元测试"""
 
     @pytest.mark.asyncio
     async def test_first_send_allowed(self, limiter, mock_redis):
-        """測試：首次發送允許，並設置計數 TTL 與冷卻標記"""
+        """测试：首次发送允许，并设置计数 TTL 与冷却标记"""
         result = await limiter.check_and_record("test@example.com")
 
         assert result.allowed is True
         assert result.cooldown_seconds == 0
         assert result.daily_limit_reached is False
-        mock_redis.expire.assert_called_once()  # 首次計數設置 TTL 到午夜
-        mock_redis.set.assert_called_once()  # 記錄 60 秒冷卻
+        mock_redis.expire.assert_called_once()  # 首次计数设置 TTL 到午夜
+        mock_redis.set.assert_called_once()  # 记录 60 秒冷却
         assert mock_redis.set.call_args.kwargs["ex"] == COOLDOWN_SECONDS
 
     @pytest.mark.asyncio
     async def test_cooldown_blocks_send(self, limiter, mock_redis):
-        """測試：冷卻期內拒絕發送，回報剩餘秒數"""
+        """测试：冷却期内拒绝发送，回报剩余秒数"""
         mock_redis.ttl.return_value = 30
 
         result = await limiter.check_and_record("test@example.com")
@@ -59,11 +59,11 @@ class TestEmailRateLimiter:
         assert result.allowed is False
         assert result.cooldown_seconds == 30
         assert result.daily_limit_reached is False
-        mock_redis.incr.assert_not_called()  # 冷卻中不計入今日次數
+        mock_redis.incr.assert_not_called()  # 冷却中不计入今日次数
 
     @pytest.mark.asyncio
     async def test_daily_limit_reached(self, limiter, mock_redis):
-        """測試：達到每日上限拒絕發送，且不記錄冷卻"""
+        """测试：达到每日上限拒绝发送，且不记录冷却"""
         mock_redis.incr.return_value = MAX_DAILY_SENDS + 1
 
         result = await limiter.check_and_record("test@example.com")
@@ -74,7 +74,7 @@ class TestEmailRateLimiter:
 
     @pytest.mark.asyncio
     async def test_last_send_of_the_day_allowed(self, limiter, mock_redis):
-        """測試：第 MAX_DAILY_SENDS 次仍允許（上限是「最多 5 次」而非「少於 5 次」）"""
+        """测试：第 MAX_DAILY_SENDS 次仍允许（上限是「最多 5 次」而非「少于 5 次」）"""
         mock_redis.incr.return_value = MAX_DAILY_SENDS
 
         result = await limiter.check_and_record("test@example.com")
@@ -85,7 +85,7 @@ class TestEmailRateLimiter:
     @pytest.mark.asyncio
     @pytest.mark.parametrize(("ttl", "allowed"), [(1, False), (0, True), (-2, True)])
     async def test_cooldown_boundary(self, limiter, mock_redis, ttl, allowed):
-        """測試：冷卻剩 1 秒仍擋下；TTL 0（即將過期）或 -2（不存在）放行"""
+        """测试：冷却剩 1 秒仍挡下；TTL 0（即将过期）或 -2（不存在）放行"""
         mock_redis.ttl.return_value = ttl
 
         result = await limiter.check_and_record("test@example.com")
@@ -95,7 +95,7 @@ class TestEmailRateLimiter:
 
     @pytest.mark.asyncio
     async def test_subsequent_send_keeps_count_ttl(self, limiter, mock_redis):
-        """測試：非首次發送不重設計數 TTL"""
+        """测试：非首次发送不重设计数 TTL"""
         mock_redis.incr.return_value = 2
 
         result = await limiter.check_and_record("test@example.com")
@@ -105,7 +105,7 @@ class TestEmailRateLimiter:
 
     @pytest.mark.asyncio
     async def test_email_case_insensitive(self, limiter, mock_redis):
-        """測試：Email 大小寫不敏感（Key 統一小寫）"""
+        """测试：Email 大小写不敏感（Key 统一小写）"""
         await limiter.check_and_record("Test@Example.com")
 
         assert mock_redis.incr.call_args[0][0] == "email_rate:test@example.com:count"
@@ -114,17 +114,17 @@ class TestEmailRateLimiter:
 
 
 def test_seconds_until_utc_midnight_range():
-    """測試：距 UTC 午夜秒數在合理範圍內"""
+    """测试：距 UTC 午夜秒数在合理范围内"""
     seconds = _seconds_until_utc_midnight()
     assert 1 <= seconds <= 86400
 
 
 @pytest.fixture
 def freeze_now(monkeypatch):
-    """凍結 email_rate_limiter 內的 datetime.now
+    """冻结 email_rate_limiter 内的 datetime.now
 
-    模擬部署在台灣時區（UTC+8）的主機：now() 不帶 tz 時回傳當地時間，
-    確保「UTC 午夜」真的以 UTC 計算（在 UTC 主機上兩者無從區分）。
+    模拟部署在台湾时区（UTC+8）的主机：now() 不带 tz 时回传当地时间，
+    确保「UTC 午夜」真的以 UTC 计算（在 UTC 主机上两者无从区分）。
     """
 
     def _freeze(frozen: datetime) -> None:
@@ -144,13 +144,13 @@ def freeze_now(monkeypatch):
     ("frozen", "expected"),
     [
         (datetime(2026, 1, 1, 12, 0, tzinfo=UTC), 12 * 3600),
-        # 29.000001 秒 → 距午夜 30.999999 秒，無條件捨去為 30
+        # 29.000001 秒 → 距午夜 30.999999 秒，无条件舍去为 30
         (datetime(2026, 1, 1, 23, 59, 29, 1, tzinfo=UTC), 30),
-        # 不足 1 秒時至少回傳 1（Redis TTL 不能為 0）
+        # 不足 1 秒时至少回传 1（Redis TTL 不能为 0）
         (datetime(2026, 1, 1, 23, 59, 59, 1, tzinfo=UTC), 1),
     ],
 )
 def test_seconds_until_utc_midnight(freeze_now, frozen, expected):
-    """測試：以 UTC 計算到下一個午夜的秒數"""
+    """测试：以 UTC 计算到下一个午夜的秒数"""
     freeze_now(frozen)
     assert _seconds_until_utc_midnight() == expected

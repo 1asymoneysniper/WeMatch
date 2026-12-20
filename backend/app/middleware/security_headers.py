@@ -1,19 +1,19 @@
 """HTTP Security Headers Middleware
 
-為所有響應加上安全相關 HTTP Headers：
-- Strict-Transport-Security (HSTS)：強制瀏覽器使用 HTTPS（HTTP 連線下瀏覽器會忽略此 header，開發環境無影響）
-- X-Content-Type-Options：防止 MIME 嗅探攻擊
-- X-Frame-Options：防止點擊劫持（Clickjacking）
-- Referrer-Policy：避免跨站洩漏來源 URL（交友平台隱私考量）
-- Content-Security-Policy：API 響應採最嚴格策略；img-src 'self' 允許直接瀏覽 /uploads 圖片
+为所有响应加上安全相关 HTTP Headers：
+- Strict-Transport-Security (HSTS)：强制浏览器使用 HTTPS（HTTP 连线下浏览器会忽略此 header，开发环境无影响）
+- X-Content-Type-Options：防止 MIME 嗅探攻击
+- X-Frame-Options：防止点击劫持（Clickjacking）
+- Referrer-Policy：避免跨站泄漏来源 URL（交友平台隐私考量）
+- Content-Security-Policy：API 响应采最严格策略；img-src 'self' 允许直接浏览 /uploads 图片
 
-/docs 與 /redoc 不套用 CSP（Swagger UI / ReDoc 需載入 CDN 腳本與 inline script）。
+/docs 与 /redoc 不套用 CSP（Swagger UI / ReDoc 需载入 CDN 脚本与 inline script）。
 """
 
 from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-# CSP 豁免路徑前綴（API 文件頁面）
+# CSP 豁免路径前缀（API 文件页面）
 CSP_EXEMPT_PREFIXES = ("/docs", "/redoc")
 
 SECURITY_HEADERS = {
@@ -27,7 +27,7 @@ CONTENT_SECURITY_POLICY = "default-src 'none'; img-src 'self'; frame-ancestors '
 
 
 class SecurityHeadersMiddleware:
-    """為所有 HTTP 響應加上安全 Headers 的 Middleware（純 ASGI）"""
+    """为所有 HTTP 响应加上安全 Headers 的 Middleware（纯 ASGI）"""
 
     def __init__(self, app: ASGIApp) -> None:
         self.app = app

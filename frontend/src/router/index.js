@@ -120,50 +120,50 @@ const router = createRouter({
   ]
 })
 
-// 路由守衛：檢查認證狀態、Profile 完整性和管理員權限
+// 路由守卫：检查认证状态、Profile 完整性和管理员权限
 router.beforeEach(async (to, from, next) => {
   const userStore = useUserStore()
 
-  // 曾登入過（localStorage 留有 access token）但已過期 → 先以 refresh cookie 靜默續期。
-  // 不限 requiresAuth 路由：首頁等公開頁重整時也要恢復登入狀態，否則會看起來像被登出
+  // 曾登入过（localStorage 留有 access token）但已过期 → 先以 refresh cookie 静默续期。
+  // 不限 requiresAuth 路由：首页等公开页重整时也要恢复登入状态，否则会看起来像被登出
   if (!userStore.isAuthenticated && localStorage.getItem('access_token')) {
     try {
-      // 成功時 'token-refreshed' 事件會同步更新 Pinia Store
+      // 成功时 'token-refreshed' 事件会同步更新 Pinia Store
       await refreshAuthToken()
     } catch (error) {
-      // 只有後端明確拒絕（401：refresh cookie 過期、失效或未帶上）才清除殘留 token。
-      // 網路錯誤或 5xx（例如電腦喚醒瞬間、後端重啟中）保留 token，下次導航再試，
-      // 否則一次瞬斷就會永久登出，即使 refresh cookie 還有效
+      // 只有后端明确拒绝（401：refresh cookie 过期、失效或未带上）才清除残留 token。
+      // 网路错误或 5xx（例如电脑唤醒瞬间、后端重启中）保留 token，下次导航再试，
+      // 否则一次瞬断就会永久登出，即使 refresh cookie 还有效
       if (error.response?.status === 401) {
         userStore.clearTokens()
       }
     }
   }
 
-  // 檢查是否需要認證
+  // 检查是否需要认证
   if (to.meta.requiresAuth && !userStore.isAuthenticated) {
-    // 需要認證但未登入，導向登入頁
+    // 需要认证但未登入，导向登入页
     next('/login')
     return
   }
 
-  // 檢查是否需要 Email 驗證（已登入但未驗證）
+  // 检查是否需要 Email 验证（已登入但未验证）
   if (
     to.meta.requiresAuth &&
     userStore.isAuthenticated &&
     !userStore.user?.email_verified &&
     to.path !== '/verify-email'
   ) {
-    // 已登入但未驗證 Email，導向驗證頁面
+    // 已登入但未验证 Email，导向验证页面
     next('/verify-email')
     return
   }
 
-  // 檢查是否需要完整 Profile
+  // 检查是否需要完整 Profile
   if (to.meta.requiresCompleteProfile && userStore.isAuthenticated) {
     const profileStore = useProfileStore()
 
-    // 確保 Profile 數據已載入
+    // 确保 Profile 数据已载入
     if (!profileStore.hasProfile) {
       try {
         await profileStore.fetchProfile()
@@ -172,9 +172,9 @@ router.beforeEach(async (to, from, next) => {
       }
     }
 
-    // 檢查 Profile 是否完整
+    // 检查 Profile 是否完整
     if (!profileStore.isProfileComplete) {
-      discreteMessage.warning('請先完成個人檔案設定（需要至少一張照片）', {
+      discreteMessage.warning('请先完成个人档案设定（需要至少一张照片）', {
         duration: 4000,
         closable: true
       })
@@ -183,20 +183,20 @@ router.beforeEach(async (to, from, next) => {
     }
   }
 
-  // 檢查是否需要管理員權限
+  // 检查是否需要管理员权限
   if (to.meta.requiresAdmin && !userStore.isAdmin) {
-    // 需要管理員權限但不是管理員，導向管理員登入頁
+    // 需要管理员权限但不是管理员，导向管理员登入页
     next('/admin/login')
     return
   }
 
-  // 已登入但訪問登入/註冊頁，導向首頁
+  // 已登入但访问登入/注册页，导向首页
   if ((to.path === '/login' || to.path === '/register') && userStore.isAuthenticated) {
     next('/')
     return
   }
 
-  // 已是管理員但訪問管理員登入頁，導向管理後台
+  // 已是管理员但访问管理员登入页，导向管理后台
   if (to.path === '/admin/login' && userStore.isAdmin) {
     next('/admin')
     return

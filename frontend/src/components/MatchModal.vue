@@ -6,29 +6,29 @@
         class="modal-overlay"
         role="dialog"
         aria-modal="true"
-        aria-label="配對成功"
+        aria-label="配对成功"
         @click="handleClose"
         @keydown.escape="handleClose"
       >
-        <!-- 慶祝粒子 -->
+        <!-- 庆祝粒子 -->
         <div class="confetti" aria-hidden="true">
           <span v-for="i in 20" :key="i" class="particle" :style="particleStyle(i)"></span>
         </div>
 
         <div class="modal-container" @click.stop>
           <div class="modal-content">
-            <!-- MergeMeet 品牌視覺簽名：雙心交疊 -->
+            <!-- WeMatch 品牌视觉签名：双心交叠 -->
             <div class="brand-hearts" aria-hidden="true">
               <div class="heart-left">❤</div>
               <div class="heart-right">❤</div>
               <div class="merge-spark"></div>
             </div>
 
-            <!-- 標題 -->
+            <!-- 标题 -->
             <h2 class="modal-title">It's a Match!</h2>
-            <p class="modal-subtitle">太棒了，你們互相喜歡對方</p>
+            <p class="modal-subtitle">太棒了，你们互相喜欢对方</p>
 
-            <!-- 用戶資訊 -->
+            <!-- 用户资讯 -->
             <div v-if="matchedUser" class="user-info">
               <div class="user-avatar">
                 <img
@@ -41,14 +41,14 @@
                 </div>
               </div>
               <h3 class="user-name">{{ matchedUser.display_name }}</h3>
-              <p v-if="matchedUser.age" class="user-age">{{ matchedUser.age }} 歲</p>
+              <p v-if="matchedUser.age" class="user-age">{{ matchedUser.age }} 岁</p>
 
-              <!-- 共同興趣（後端依瀏覽者計算，無共同興趣則不顯示） -->
+              <!-- 共同兴趣（后端依浏览者计算，无共同兴趣则不显示） -->
               <div
                 v-if="matchedUser.common_interests && matchedUser.common_interests.length > 0"
                 class="common-interests"
               >
-                <p class="interests-title">你們都喜歡</p>
+                <p class="interests-title">你们都喜欢</p>
                 <div class="interests-tags">
                   <span
                     v-for="interest in matchedUser.common_interests.slice(0, 3)"
@@ -64,13 +64,13 @@
               </div>
             </div>
 
-            <!-- 操作按鈕 -->
+            <!-- 操作按钮 -->
             <div class="modal-actions">
-              <button class="btn-secondary" aria-label="繼續探索" @click="handleClose">
-                繼續探索
+              <button class="btn-secondary" aria-label="继续探索" @click="handleClose">
+                继续探索
               </button>
-              <button class="btn-primary" aria-label="開始聊天" @click="goToMatches">
-                開始聊天
+              <button class="btn-primary" aria-label="开始聊天" @click="goToMatches">
+                开始聊天
               </button>
             </div>
           </div>
@@ -107,7 +107,7 @@ const goToMatches = () => {
 }
 
 /**
- * 為每個慶祝粒子生成隨機樣式
+ * 为每个庆祝粒子生成随机样式
  */
 const particleStyle = (i) => {
   const hue = (i * 18) % 360
@@ -126,7 +126,7 @@ const particleStyle = (i) => {
 </script>
 
 <style scoped>
-/* Modal 覆蓋層 */
+/* Modal 覆盖层 */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -139,7 +139,7 @@ const particleStyle = (i) => {
   overflow: hidden;
 }
 
-/* 慶祝粒子 */
+/* 庆祝粒子 */
 .confetti {
   position: absolute;
   inset: 0;
@@ -196,15 +196,15 @@ const particleStyle = (i) => {
   }
 }
 
-/* Modal 內容 */
+/* Modal 内容 */
 .modal-content {
   padding: var(--space-10) var(--space-8) var(--space-8);
   text-align: center;
 }
 
 /* ========================================
-   品牌視覺簽名：雙心交疊 (MergeMeet)
-   兩顆心從左右滑入、交疊、產生火花
+   品牌视觉签名：双心交叠 (WeMatch)
+   两颗心从左右滑入、交叠、产生火花
    ======================================== */
 .brand-hearts {
   position: relative;
@@ -261,7 +261,7 @@ const particleStyle = (i) => {
   }
 }
 
-/* 交疊時的火花效果 */
+/* 交叠时的火花效果 */
 .merge-spark {
   position: absolute;
   width: 24px;
@@ -287,7 +287,7 @@ const particleStyle = (i) => {
   }
 }
 
-/* 標題 */
+/* 标题 */
 .modal-title {
   font-size: var(--font-size-3xl);
   font-weight: var(--font-weight-extrabold);
@@ -302,7 +302,7 @@ const particleStyle = (i) => {
   margin: 0 0 var(--space-8);
 }
 
-/* 用戶資訊 */
+/* 用户资讯 */
 .user-info {
   margin-bottom: var(--space-8);
 }
@@ -376,7 +376,7 @@ const particleStyle = (i) => {
   }
 }
 
-/* 共同興趣 */
+/* 共同兴趣 */
 .common-interests {
   margin-top: var(--space-5);
   padding-top: var(--space-5);
@@ -407,7 +407,7 @@ const particleStyle = (i) => {
   font-weight: var(--font-weight-medium);
 }
 
-/* 操作按鈕 */
+/* 操作按钮 */
 .modal-actions {
   display: flex;
   gap: var(--space-3);
@@ -450,7 +450,7 @@ const particleStyle = (i) => {
   outline-offset: 2px;
 }
 
-/* Modal 過渡效果 */
+/* Modal 过渡效果 */
 .modal-enter-active,
 .modal-leave-active {
   transition: opacity 0.3s ease;
@@ -461,7 +461,7 @@ const particleStyle = (i) => {
   opacity: 0;
 }
 
-/* 響應式設計 */
+/* 响应式设计 */
 @media (max-width: 768px) {
   .modal-content {
     padding: var(--space-8) var(--space-5) var(--space-5);
@@ -490,7 +490,7 @@ const particleStyle = (i) => {
   }
 }
 
-/* 無障礙：減少動態效果 */
+/* 无障碍：减少动态效果 */
 @media (prefers-reduced-motion: reduce) {
   .particle {
     animation: none;

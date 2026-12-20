@@ -1,4 +1,4 @@
-"""個人檔案相關的 Pydantic Schemas"""
+"""个人档案相关的 Pydantic Schemas"""
 
 import uuid as uuid_module
 from datetime import datetime
@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validat
 
 
 class GenderEnum(str, Enum):  # noqa: UP042
-    """性別枚舉"""
+    """性别枚举"""
 
     MALE = "male"
     FEMALE = "female"
@@ -17,7 +17,7 @@ class GenderEnum(str, Enum):  # noqa: UP042
 
 
 class GenderPreferenceEnum(str, Enum):  # noqa: UP042
-    """性別偏好枚舉"""
+    """性别偏好枚举"""
 
     MALE = "male"
     FEMALE = "female"
@@ -26,7 +26,7 @@ class GenderPreferenceEnum(str, Enum):  # noqa: UP042
 
 
 class LocationRequest(BaseModel):
-    """地理位置請求"""
+    """地理位置请求"""
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -34,39 +34,39 @@ class LocationRequest(BaseModel):
         }
     )
 
-    latitude: float = Field(..., ge=-90, le=90, description="緯度")
-    longitude: float = Field(..., ge=-180, le=180, description="經度")
-    location_name: str | None = Field(None, max_length=255, description="地點名稱")
+    latitude: float = Field(..., ge=-90, le=90, description="纬度")
+    longitude: float = Field(..., ge=-180, le=180, description="经度")
+    location_name: str | None = Field(None, max_length=255, description="地点名称")
 
 
 class ProfileCreateRequest(BaseModel):
-    """建立個人檔案請求"""
+    """建立个人档案请求"""
 
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
                 "display_name": "小明",
                 "gender": "male",
-                "bio": "喜歡旅遊和美食",
+                "bio": "喜欢旅游和美食",
                 "location": {"latitude": 25.0330, "longitude": 121.5654, "location_name": "台北市"},
             }
         }
     )
 
-    display_name: str = Field(..., min_length=1, max_length=100, description="顯示名稱")
-    gender: GenderEnum = Field(..., description="性別")
-    bio: str | None = Field(None, max_length=500, description="自我介紹")
+    display_name: str = Field(..., min_length=1, max_length=100, description="显示名称")
+    gender: GenderEnum = Field(..., description="性别")
+    bio: str | None = Field(None, max_length=500, description="自我介绍")
     location: LocationRequest | None = Field(None, description="地理位置")
 
 
 class ProfileUpdateRequest(BaseModel):
-    """更新個人檔案請求"""
+    """更新个人档案请求"""
 
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
                 "display_name": "小明",
-                "bio": "喜歡旅遊、美食和運動",
+                "bio": "喜欢旅游、美食和运动",
                 "min_age_preference": 25,
                 "max_age_preference": 35,
                 "max_distance_km": 50,
@@ -75,30 +75,30 @@ class ProfileUpdateRequest(BaseModel):
         }
     )
 
-    display_name: str | None = Field(None, min_length=1, max_length=100, description="顯示名稱")
-    gender: GenderEnum | None = Field(None, description="性別")
-    bio: str | None = Field(None, max_length=500, description="自我介紹")
+    display_name: str | None = Field(None, min_length=1, max_length=100, description="显示名称")
+    gender: GenderEnum | None = Field(None, description="性别")
+    bio: str | None = Field(None, max_length=500, description="自我介绍")
     location: LocationRequest | None = Field(None, description="地理位置")
-    min_age_preference: int | None = Field(None, ge=18, le=99, description="最小年齡偏好")
-    max_age_preference: int | None = Field(None, ge=18, le=99, description="最大年齡偏好")
-    max_distance_km: int | None = Field(None, ge=1, le=500, description="最大距離（公里）")
-    gender_preference: GenderPreferenceEnum | None = Field(None, description="性別偏好")
+    min_age_preference: int | None = Field(None, ge=18, le=99, description="最小年龄偏好")
+    max_age_preference: int | None = Field(None, ge=18, le=99, description="最大年龄偏好")
+    max_distance_km: int | None = Field(None, ge=1, le=500, description="最大距离（公里）")
+    gender_preference: GenderPreferenceEnum | None = Field(None, description="性别偏好")
 
     @field_validator("max_age_preference")
     @classmethod
     def validate_age_range(cls, v: int | None, info: ValidationInfo) -> int | None:
-        """驗證年齡範圍"""
+        """验证年龄范围"""
         if (
             info.data.get("min_age_preference") is not None
             and v is not None
             and v < info.data["min_age_preference"]
         ):
-            raise ValueError("最大年齡必須大於或等於最小年齡")
+            raise ValueError("最大年龄必须大于或等于最小年龄")
         return v
 
 
 class PhotoModerationStatusEnum(str, Enum):  # noqa: UP042
-    """照片審核狀態枚舉"""
+    """照片审核状态枚举"""
 
     PENDING = "PENDING"
     APPROVED = "APPROVED"
@@ -106,33 +106,33 @@ class PhotoModerationStatusEnum(str, Enum):  # noqa: UP042
 
 
 class PhotoResponse(BaseModel):
-    """照片回應"""
+    """照片回应"""
 
     model_config = ConfigDict(from_attributes=True)
 
     id: str = Field(..., description="照片 ID")
     url: str = Field(..., description="照片 URL")
-    thumbnail_url: str | None = Field(None, description="縮圖 URL")
-    display_order: int = Field(..., description="顯示順序")
-    is_profile_picture: bool = Field(..., description="是否為頭像")
-    moderation_status: str = Field(..., description="審核狀態")
-    rejection_reason: str | None = Field(None, description="拒絕原因")
-    created_at: datetime = Field(..., description="建立時間")
+    thumbnail_url: str | None = Field(None, description="缩图 URL")
+    display_order: int = Field(..., description="显示顺序")
+    is_profile_picture: bool = Field(..., description="是否为头像")
+    moderation_status: str = Field(..., description="审核状态")
+    rejection_reason: str | None = Field(None, description="拒绝原因")
+    created_at: datetime = Field(..., description="建立时间")
 
 
 class InterestTagResponse(BaseModel):
-    """興趣標籤回應"""
+    """兴趣标签回应"""
 
     model_config = ConfigDict(from_attributes=True)
 
-    id: str = Field(..., description="標籤 ID")
-    name: str = Field(..., description="標籤名稱")
-    category: str = Field(..., description="標籤分類")
-    icon: str | None = Field(None, description="圖示")
+    id: str = Field(..., description="标签 ID")
+    name: str = Field(..., description="标签名称")
+    category: str = Field(..., description="标签分类")
+    icon: str | None = Field(None, description="图示")
 
 
 class ProfileResponse(BaseModel):
-    """個人檔案回應"""
+    """个人档案回应"""
 
     model_config = ConfigDict(
         from_attributes=True,
@@ -142,7 +142,7 @@ class ProfileResponse(BaseModel):
                 "user_id": "550e8400-e29b-41d4-a716-446655440001",
                 "display_name": "小明",
                 "gender": "male",
-                "bio": "喜歡旅遊和美食",
+                "bio": "喜欢旅游和美食",
                 "location_name": "台北市",
                 "age": 28,
                 "min_age_preference": 25,
@@ -158,46 +158,46 @@ class ProfileResponse(BaseModel):
         },
     )
 
-    id: str = Field(..., description="檔案 ID")
-    user_id: str = Field(..., description="用戶 ID")
-    display_name: str = Field(..., description="顯示名稱")
-    gender: str | None = Field(None, description="性別")
-    bio: str | None = Field(None, description="自我介紹")
-    location_name: str | None = Field(None, description="地點名稱")
-    age: int | None = Field(None, description="年齡")
+    id: str = Field(..., description="档案 ID")
+    user_id: str = Field(..., description="用户 ID")
+    display_name: str = Field(..., description="显示名称")
+    gender: str | None = Field(None, description="性别")
+    bio: str | None = Field(None, description="自我介绍")
+    location_name: str | None = Field(None, description="地点名称")
+    age: int | None = Field(None, description="年龄")
 
-    # 偏好設定
-    min_age_preference: int = Field(..., description="最小年齡偏好")
-    max_age_preference: int = Field(..., description="最大年齡偏好")
-    max_distance_km: int = Field(..., description="最大距離（公里）")
-    gender_preference: str | None = Field(None, description="性別偏好")
+    # 偏好设定
+    min_age_preference: int = Field(..., description="最小年龄偏好")
+    max_age_preference: int = Field(..., description="最大年龄偏好")
+    max_distance_km: int = Field(..., description="最大距离（公里）")
+    gender_preference: str | None = Field(None, description="性别偏好")
 
-    # 狀態
-    is_complete: bool = Field(..., description="檔案是否完整")
-    is_visible: bool = Field(..., description="檔案是否可見")
+    # 状态
+    is_complete: bool = Field(..., description="档案是否完整")
+    is_visible: bool = Field(..., description="档案是否可见")
 
-    # 照片和興趣
+    # 照片和兴趣
     photos: list[PhotoResponse] = Field(default=[], description="照片列表")
-    interests: list[InterestTagResponse] = Field(default=[], description="興趣標籤")
+    interests: list[InterestTagResponse] = Field(default=[], description="兴趣标签")
 
-    created_at: datetime = Field(..., description="建立時間")
-    updated_at: datetime | None = Field(None, description="更新時間")
+    created_at: datetime = Field(..., description="建立时间")
+    updated_at: datetime | None = Field(None, description="更新时间")
 
 
 class InterestTagCreateRequest(BaseModel):
-    """建立興趣標籤請求"""
+    """建立兴趣标签请求"""
 
     model_config = ConfigDict(
-        json_schema_extra={"example": {"name": "籃球", "category": "sports", "icon": "🏀"}}
+        json_schema_extra={"example": {"name": "篮球", "category": "sports", "icon": "🏀"}}
     )
 
-    name: str = Field(..., min_length=1, max_length=50, description="標籤名稱")
-    category: str = Field(..., min_length=1, max_length=50, description="標籤分類")
-    icon: str | None = Field(None, max_length=10, description="圖示（emoji）")
+    name: str = Field(..., min_length=1, max_length=50, description="标签名称")
+    category: str = Field(..., min_length=1, max_length=50, description="标签分类")
+    icon: str | None = Field(None, max_length=10, description="图示（emoji）")
 
 
 class UpdateInterestsRequest(BaseModel):
-    """更新興趣標籤請求"""
+    """更新兴趣标签请求"""
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -212,25 +212,25 @@ class UpdateInterestsRequest(BaseModel):
     )
 
     interest_ids: list[str] = Field(
-        ..., min_length=3, max_length=10, description="興趣標籤 ID 列表（3-10個）"
+        ..., min_length=3, max_length=10, description="兴趣标签 ID 列表（3-10个）"
     )
 
     @field_validator("interest_ids")
     @classmethod
     def validate_uuid_list(cls, v: list[str]) -> list[str]:
-        """驗證每個 ID 都是有效的 UUID 格式"""
+        """验证每个 ID 都是有效的 UUID 格式"""
         for id_str in v:
             if id_str is None:
-                raise ValueError("標籤 ID 不能為空")
+                raise ValueError("标签 ID 不能为空")
             try:
                 uuid_module.UUID(id_str)
             except (ValueError, TypeError) as e:
-                raise ValueError(f"無效的標籤 ID 格式: {id_str}") from e
+                raise ValueError(f"无效的标签 ID 格式: {id_str}") from e
         return v
 
 
 class PhotoOrderRequest(BaseModel):
-    """照片順序調整請求"""
+    """照片顺序调整请求"""
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -245,5 +245,5 @@ class PhotoOrderRequest(BaseModel):
     )
 
     photo_ids: list[str] = Field(
-        ..., min_length=1, max_length=6, description="照片 ID 陣列，按新順序排列"
+        ..., min_length=1, max_length=6, description="照片 ID 阵列，按新顺序排列"
     )

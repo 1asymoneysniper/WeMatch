@@ -1,13 +1,13 @@
-"""信任分數每日恢復服務
+"""信任分数每日恢复服务
 
-低於預設分（50）的用戶每日 +1，恢復到預設分為止：
-- 解決被誤報用戶因配對權重降低、難以透過互動翻身的惡性循環
-- 上限為預設分：真正違規者無法靠時間恢復高信任狀態
-- 排除軟刪除（deleted_at）與被停權（is_active=False）用戶
-- 以 Redis 日期鎖（SET NX）確保每日只執行一次（應用重啟不重複加分）
-- 每筆恢復寫入 trust_score_logs 審計日誌
+低于预设分（50）的用户每日 +1，恢复到预设分为止：
+- 解决被误报用户因配对权重降低、难以透过互动翻身的恶性循环
+- 上限为预设分：真正违规者无法靠时间恢复高信任状态
+- 排除软删除（deleted_at）与被停权（is_active=False）用户
+- 以 Redis 日期锁（SET NX）确保每日只执行一次（应用重启不重复加分）
+- 每笔恢复写入 trust_score_logs 审计日志
 
-背景任務模式同 account_cleanup：lifespan 啟動/停止，先等待再執行。
+背景任务模式同 account_cleanup：lifespan 启动/停止，先等待再执行。
 """
 
 import asyncio
@@ -29,10 +29,10 @@ logger = logging.getLogger(__name__)
 
 DAILY_RECOVERY_ACTION = "daily_recovery"
 
-# 檢查間隔（秒）：每小時檢查當日是否已執行
+# 检查间隔（秒）：每小时检查当日是否已执行
 RECOVERY_CHECK_INTERVAL_SECONDS = 60 * 60
 
-# Redis 日期鎖 TTL（48 小時，跨日後自動過期）
+# Redis 日期锁 TTL（48 小时，跨日后自动过期）
 RECOVERY_LOCK_TTL_SECONDS = 48 * 60 * 60
 
 _recovery_task: asyncio.Task | None = None
@@ -43,17 +43,17 @@ def _lock_key(date_str: str) -> str:
 
 
 async def apply_daily_recovery(db: AsyncSession | None = None) -> int:
-    """為低於預設分的活躍用戶加分（含審計日誌）
+    """为低于预设分的活跃用户加分（含审计日志）
 
     Note:
-        不含防重複執行保護，呼叫端需確保每日只執行一次
-        （見 run_daily_recovery_once）。
+        不含防重复执行保护，呼叫端需确保每日只执行一次
+        （见 run_daily_recovery_once）。
 
     Args:
-        db: 測試時可注入 session；未提供時自建
+        db: 测试时可注入 session；未提供时自建
 
     Returns:
-        int: 本次恢復的用戶數
+        int: 本次恢复的用户数
     """
     if db is not None:
         return await _apply(db)
@@ -65,7 +65,7 @@ async def apply_daily_recovery(db: AsyncSession | None = None) -> int:
 async def _apply(db: AsyncSession) -> int:
     adjustment = TrustScoreService.ADJUSTMENTS[DAILY_RECOVERY_ACTION]
 
-    # 批次原子更新並取回新分數，供審計日誌寫入（同一交易提交）
+    # 批次原子更新并取回新分数，供审计日志写入（同一交易提交）
     result = await db.execute(
         update(User)
         .where(
@@ -86,7 +86,7 @@ async def _apply(db: AsyncSession) -> int:
             action=DAILY_RECOVERY_ACTION,
             adjustment=adjustment,
             new_score=row.trust_score,
-            reason="每日自動恢復",
+            reason="每日自动恢复",
         )
         for row in rows
     )
@@ -96,13 +96,13 @@ async def _apply(db: AsyncSession) -> int:
 
 
 async def run_daily_recovery_once(db: AsyncSession | None = None) -> int:
-    """若今日尚未執行則執行恢復（Redis SET NX 日期鎖防重複）
+    """若今日尚未执行则执行恢复（Redis SET NX 日期锁防重复）
 
     Args:
-        db: 測試時可注入 session；未提供時自建
+        db: 测试时可注入 session；未提供时自建
 
     Returns:
-        int: 本次恢復的用戶數（已執行過或 Redis 不可用時為 0）
+        int: 本次恢复的用户数（已执行过或 Redis 不可用时为 0）
     """
     today = datetime.now(UTC).strftime("%Y-%m-%d")
     try:
@@ -111,7 +111,7 @@ async def run_daily_recovery_once(db: AsyncSession | None = None) -> int:
             _lock_key(today), "1", nx=True, ex=RECOVERY_LOCK_TTL_SECONDS
         )
     except Exception as e:
-        # 無鎖時跳過本輪（寧可延後也不重複加分），下一輪再試
+        # 无锁时跳过本轮（宁可延后也不重复加分），下一轮再试
         logger.warning(f"Trust score recovery skipped, Redis unavailable: {e}")
         return 0
 
@@ -124,14 +124,14 @@ async def run_daily_recovery_once(db: AsyncSession | None = None) -> int:
             logger.info(f"Trust score daily recovery: +1 for {recovered} users")
         return recovered
     except Exception:
-        # 執行失敗時釋放日期鎖，讓下一輪重試
+        # 执行失败时释放日期锁，让下一轮重试
         with contextlib.suppress(Exception):
             await redis_conn.delete(_lock_key(today))
         raise
 
 
 async def start_recovery_task() -> None:
-    """啟動定期恢復任務（lifespan 啟動時呼叫）"""
+    """启动定期恢复任务（lifespan 启动时呼叫）"""
     global _recovery_task
     if _recovery_task is None:
         _recovery_task = asyncio.create_task(_periodic_recovery())
@@ -139,7 +139,7 @@ async def start_recovery_task() -> None:
 
 
 async def stop_recovery_task() -> None:
-    """停止定期恢復任務（lifespan 關閉時呼叫）"""
+    """停止定期恢复任务（lifespan 关闭时呼叫）"""
     global _recovery_task
     if _recovery_task is not None:
         _recovery_task.cancel()
@@ -150,7 +150,7 @@ async def stop_recovery_task() -> None:
 
 
 async def _periodic_recovery() -> None:
-    """每小時檢查當日是否已執行（先等待再執行，避免啟動時搶占資源）"""
+    """每小时检查当日是否已执行（先等待再执行，避免启动时抢占资源）"""
     while True:
         try:
             await asyncio.sleep(RECOVERY_CHECK_INTERVAL_SECONDS)

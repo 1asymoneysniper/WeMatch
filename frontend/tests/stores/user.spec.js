@@ -1,5 +1,5 @@
 /**
- * User Store 單元測試
+ * User Store 单元测试
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
@@ -20,10 +20,10 @@ vi.mock('@/api/auth', () => ({
 
 describe('User Store', () => {
   beforeEach(() => {
-    // 每次測試前創建新的 Pinia 實例
+    // 每次测试前创建新的 Pinia 实例
     setActivePinia(createPinia())
 
-    // 清除 localStorage 並設置預設返回值為 null
+    // 清除 localStorage 并设置预设返回值为 null
     localStorage.clear()
     localStorage.getItem.mockReturnValue(null)
     localStorage.getItem.mockClear()
@@ -34,8 +34,8 @@ describe('User Store', () => {
     vi.clearAllMocks()
   })
 
-  describe('初始狀態', () => {
-    it('應該初始化為未登入狀態', () => {
+  describe('初始状态', () => {
+    it('应该初始化为未登入状态', () => {
       const store = useUserStore()
 
       expect(store.user).toBeNull()
@@ -45,7 +45,7 @@ describe('User Store', () => {
       expect(store.error).toBeNull()
     })
 
-    it('應該從 localStorage 載入 access token', () => {
+    it('应该从 localStorage 载入 access token', () => {
       localStorage.getItem.mockImplementation((key) => {
         if (key === 'access_token') return 'stored_access_token'
         return null
@@ -56,15 +56,15 @@ describe('User Store', () => {
       expect(store.accessToken).toBe('stored_access_token')
     })
 
-    it('初始化時應清除舊版遺留在 localStorage 的 refresh token', () => {
+    it('初始化时应清除旧版遗留在 localStorage 的 refresh token', () => {
       useUserStore()
 
       expect(localStorage.removeItem).toHaveBeenCalledWith('refresh_token')
     })
   })
 
-  describe('註冊功能', () => {
-    it('應該成功註冊用戶', async () => {
+  describe('注册功能', () => {
+    it('应该成功注册用户', async () => {
       const store = useUserStore()
       const mockResponse = {
         access_token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyMTIzIiwiZW1haWwiOiJ0ZXN0QGV4YW1wbGUuY29tIiwiZW1haWxfdmVyaWZpZWQiOmZhbHNlfQ.test',
@@ -86,16 +86,16 @@ describe('User Store', () => {
       expect(store.user.id).toBe('user123')
       expect(store.user.email).toBe('test@example.com')
       expect(localStorage.setItem).toHaveBeenCalledWith('access_token', mockResponse.access_token)
-      // refresh token 僅存於 HttpOnly Cookie，不寫入 localStorage
+      // refresh token 仅存于 HttpOnly Cookie，不写入 localStorage
       expect(localStorage.setItem).not.toHaveBeenCalledWith('refresh_token', expect.anything())
     })
 
-    it('應該處理註冊失敗（電子郵件已被使用）', async () => {
+    it('应该处理注册失败（电子邮件已被使用）', async () => {
       const store = useUserStore()
       const mockError = {
         response: {
           data: {
-            detail: '電子郵件已被使用'
+            detail: '电子邮件已被使用'
           }
         }
       }
@@ -109,12 +109,12 @@ describe('User Store', () => {
       })
 
       expect(result).toBe(false)
-      expect(store.error).toBe('電子郵件已被使用')
+      expect(store.error).toBe('电子邮件已被使用')
       expect(store.isAuthenticated).toBe(false)
       expect(store.user).toBeNull()
     })
 
-    it('應該處理註冊失敗（無詳細訊息）', async () => {
+    it('应该处理注册失败（无详细讯息）', async () => {
       const store = useUserStore()
       authAPI.register.mockRejectedValue(new Error('Network error'))
 
@@ -124,12 +124,12 @@ describe('User Store', () => {
       })
 
       expect(result).toBe(false)
-      expect(store.error).toBe('註冊失敗')
+      expect(store.error).toBe('注册失败')
     })
   })
 
   describe('登入功能', () => {
-    it('應該成功登入用戶', async () => {
+    it('应该成功登入用户', async () => {
       const store = useUserStore()
       // authAPI.login 返回 { success, data } 格式
       const mockResponse = {
@@ -156,7 +156,7 @@ describe('User Store', () => {
       })
     })
 
-    it('登入回應含 account_restored 時應更新狀態', async () => {
+    it('登入回应含 account_restored 时应更新状态', async () => {
       const store = useUserStore()
       const mockResponse = {
         success: true,
@@ -174,7 +174,7 @@ describe('User Store', () => {
       expect(store.accountRestored).toBe(true)
     })
 
-    it('一般登入 accountRestored 應為 false', async () => {
+    it('一般登入 accountRestored 应为 false', async () => {
       const store = useUserStore()
       const mockResponse = {
         success: true,
@@ -192,12 +192,12 @@ describe('User Store', () => {
       expect(store.accountRestored).toBe(false)
     })
 
-    it('應該處理登入失敗（密碼錯誤）', async () => {
+    it('应该处理登入失败（密码错误）', async () => {
       const store = useUserStore()
-      // authAPI.login 失敗時返回 { success: false, error, ... } 格式
+      // authAPI.login 失败时返回 { success: false, error, ... } 格式
       const mockResponse = {
         success: false,
-        error: '電子郵件或密碼錯誤',
+        error: '电子邮件或密码错误',
         remainingAttempts: 4,
         lockoutSeconds: 0,
         isLocked: false
@@ -211,16 +211,16 @@ describe('User Store', () => {
       })
 
       expect(result).toBe(false)
-      expect(store.error).toBe('電子郵件或密碼錯誤')
+      expect(store.error).toBe('电子邮件或密码错误')
       expect(store.isAuthenticated).toBe(false)
     })
   })
 
   describe('登出功能', () => {
-    it('應該正確登出並清除狀態', async () => {
+    it('应该正确登出并清除状态', async () => {
       const store = useUserStore()
 
-      // 設置已登入狀態
+      // 设置已登入状态
       store.accessToken = 'test_token'
       store.user = { id: '123', email: 'test@example.com' }
 
@@ -236,16 +236,16 @@ describe('User Store', () => {
     })
   })
 
-  describe('刪除帳號', () => {
-    it('應該成功刪除帳號並清除本地狀態', async () => {
+  describe('删除帐号', () => {
+    it('应该成功删除帐号并清除本地状态', async () => {
       const store = useUserStore()
 
-      // 設置已登入狀態
+      // 设置已登入状态
       store.accessToken = 'test_token'
       store.user = { id: '123', email: 'test@example.com' }
 
       authAPI.deleteAccount.mockResolvedValue({
-        message: '帳號已排定刪除，30 天內重新登入可復原',
+        message: '帐号已排定删除，30 天内重新登入可复原',
         deleted_at: '2026-06-12T00:00:00Z',
         restore_deadline: '2026-07-12T00:00:00Z'
       })
@@ -259,7 +259,7 @@ describe('User Store', () => {
       expect(localStorage.removeItem).toHaveBeenCalledWith('access_token')
     })
 
-    it('密碼錯誤時應保留狀態並設置錯誤訊息', async () => {
+    it('密码错误时应保留状态并设置错误讯息', async () => {
       const store = useUserStore()
 
       store.accessToken = 'test_token'
@@ -268,7 +268,7 @@ describe('User Store', () => {
       authAPI.deleteAccount.mockRejectedValue({
         response: {
           data: {
-            detail: '密碼錯誤'
+            detail: '密码错误'
           }
         }
       })
@@ -276,14 +276,14 @@ describe('User Store', () => {
       const result = await store.deleteAccount('WrongPassword')
 
       expect(result).toBe(false)
-      expect(store.error).toBe('密碼錯誤')
+      expect(store.error).toBe('密码错误')
       expect(store.accessToken).toBe('test_token')
       expect(store.user).toBeTruthy()
     })
   })
 
-  describe('Email 驗證', () => {
-    it('應該成功驗證 Email', async () => {
+  describe('Email 验证', () => {
+    it('应该成功验证 Email', async () => {
       const store = useUserStore()
       store.user = { id: '123', email: 'test@example.com', email_verified: false }
 
@@ -299,24 +299,24 @@ describe('User Store', () => {
       })
     })
 
-    it('應該處理驗證失敗（無用戶 Email）', async () => {
+    it('应该处理验证失败（无用户 Email）', async () => {
       const store = useUserStore()
       store.user = null
 
       const result = await store.verifyEmail('123456')
 
       expect(result).toBe(false)
-      expect(store.error).toBe('找不到用戶 Email')
+      expect(store.error).toBe('找不到用户 Email')
     })
 
-    it('應該處理驗證失敗（驗證碼錯誤）', async () => {
+    it('应该处理验证失败（验证码错误）', async () => {
       const store = useUserStore()
       store.user = { id: '123', email: 'test@example.com' }
 
       authAPI.verifyEmail.mockRejectedValue({
         response: {
           data: {
-            detail: '驗證碼錯誤'
+            detail: '验证码错误'
           }
         }
       })
@@ -324,12 +324,12 @@ describe('User Store', () => {
       const result = await store.verifyEmail('000000')
 
       expect(result).toBe(false)
-      expect(store.error).toBe('驗證碼錯誤')
+      expect(store.error).toBe('验证码错误')
     })
   })
 
-  describe('重新發送驗證碼', () => {
-    it('應該成功重新發送驗證碼', async () => {
+  describe('重新发送验证码', () => {
+    it('应该成功重新发送验证码', async () => {
       const store = useUserStore()
       store.user = { id: '123', email: 'test@example.com' }
 
@@ -341,19 +341,19 @@ describe('User Store', () => {
       expect(authAPI.resendVerification).toHaveBeenCalledWith('test@example.com')
     })
 
-    it('應該處理無用戶 Email 的情況', async () => {
+    it('应该处理无用户 Email 的情况', async () => {
       const store = useUserStore()
       store.user = null
 
       const result = await store.resendVerification()
 
       expect(result).toBe(false)
-      expect(store.error).toBe('找不到用戶 Email')
+      expect(store.error).toBe('找不到用户 Email')
     })
   })
 
   describe('Token 管理', () => {
-    it('應該正確儲存 Access Token（refresh token 不寫入 localStorage）', () => {
+    it('应该正确储存 Access Token（refresh token 不写入 localStorage）', () => {
       const store = useUserStore()
 
       store.saveTokens({
@@ -366,7 +366,7 @@ describe('User Store', () => {
       expect(localStorage.setItem).not.toHaveBeenCalledWith('refresh_token', expect.anything())
     })
 
-    it('應該正確清除 Tokens', () => {
+    it('应该正确清除 Tokens', () => {
       const store = useUserStore()
       store.accessToken = 'test_token'
       store.user = { id: '123' }
@@ -378,7 +378,7 @@ describe('User Store', () => {
       expect(localStorage.removeItem).toHaveBeenCalledWith('access_token')
     })
 
-    it('應該從 JWT Token 正確解析用戶資料', () => {
+    it('应该从 JWT Token 正确解析用户资料', () => {
       const store = useUserStore()
 
       // 有效的 JWT token (payload: {sub: "user123", email: "test@example.com", email_verified: true})
@@ -393,7 +393,7 @@ describe('User Store', () => {
       expect(store.user.email_verified).toBe(true)
     })
 
-    it('應該處理無效的 JWT Token', () => {
+    it('应该处理无效的 JWT Token', () => {
       const store = useUserStore()
       store.accessToken = 'invalid_token'
 
@@ -404,13 +404,13 @@ describe('User Store', () => {
     })
   })
 
-  describe('Computed 屬性', () => {
-    it('isAuthenticated 應該根據 accessToken 正確計算', () => {
+  describe('Computed 属性', () => {
+    it('isAuthenticated 应该根据 accessToken 正确计算', () => {
       const store = useUserStore()
 
       expect(store.isAuthenticated).toBe(false)
 
-      // 建立帶有效 exp 的假 JWT（exp 設為未來時間）
+      // 建立带有效 exp 的假 JWT（exp 设为未来时间）
       const futureExp = Math.floor(Date.now() / 1000) + 3600
       const header = btoa(JSON.stringify({ alg: 'HS256' }))
       const payload = btoa(JSON.stringify({ exp: futureExp }))
@@ -421,7 +421,7 @@ describe('User Store', () => {
       expect(store.isAuthenticated).toBe(false)
     })
 
-    it('userEmail 應該正確返回用戶 Email', () => {
+    it('userEmail 应该正确返回用户 Email', () => {
       const store = useUserStore()
 
       expect(store.userEmail).toBeNull()
@@ -431,10 +431,10 @@ describe('User Store', () => {
     })
   })
 
-  describe('錯誤處理', () => {
-    it('應該正確清除錯誤訊息', () => {
+  describe('错误处理', () => {
+    it('应该正确清除错误讯息', () => {
       const store = useUserStore()
-      store.error = '某個錯誤訊息'
+      store.error = '某个错误讯息'
 
       store.clearError()
 

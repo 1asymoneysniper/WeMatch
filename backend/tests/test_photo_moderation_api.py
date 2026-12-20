@@ -1,4 +1,4 @@
-"""照片審核 API 測試"""
+"""照片审核 API 测试"""
 
 import io
 import uuid
@@ -20,7 +20,7 @@ from app.models.user import User
 
 @pytest_asyncio.fixture
 async def test_user(test_db: AsyncSession):
-    """建立測試用戶"""
+    """建立测试用户"""
     user = User(
         id=uuid.uuid4(),
         email="user@example.com",
@@ -38,7 +38,7 @@ async def test_user(test_db: AsyncSession):
 
 @pytest_asyncio.fixture
 async def admin_user(test_db: AsyncSession):
-    """建立管理員用戶"""
+    """建立管理员用户"""
     admin = User(
         id=uuid.uuid4(),
         email="admin@example.com",
@@ -57,13 +57,13 @@ async def admin_user(test_db: AsyncSession):
 
 @pytest_asyncio.fixture
 async def test_profile(test_db: AsyncSession, test_user: User):
-    """建立測試個人檔案"""
+    """建立测试个人档案"""
     profile = Profile(
         id=uuid.uuid4(),
         user_id=test_user.id,
-        display_name="測試用戶",
+        display_name="测试用户",
         gender="male",
-        bio="測試簡介",
+        bio="测试简介",
     )
     test_db.add(profile)
     await test_db.commit()
@@ -73,7 +73,7 @@ async def test_profile(test_db: AsyncSession, test_user: User):
 
 @pytest_asyncio.fixture
 async def pending_photo(test_db: AsyncSession, test_profile: Profile):
-    """建立待審核照片"""
+    """建立待审核照片"""
     photo = Photo(
         id=uuid.uuid4(),
         profile_id=test_profile.id,
@@ -95,19 +95,19 @@ async def pending_photo(test_db: AsyncSession, test_profile: Profile):
 
 @pytest.fixture
 def user_token(test_user: User):
-    """一般用戶 Token"""
+    """一般用户 Token"""
     return create_access_token(data={"sub": str(test_user.id)})
 
 
 @pytest.fixture
 def admin_token(admin_user: User):
-    """管理員 Token"""
+    """管理员 Token"""
     return create_access_token(data={"sub": str(admin_user.id)})
 
 
 @pytest.fixture
 def sample_image_bytes():
-    """產生測試用 JPEG 圖片"""
+    """产生测试用 JPEG 图片"""
     img = Image.new("RGB", (800, 600), color="blue")
     buffer = io.BytesIO()
     img.save(buffer, format="JPEG")
@@ -120,25 +120,25 @@ def sample_image_bytes():
 
 @pytest.mark.asyncio
 class TestPhotoModerationAPIPermissions:
-    """照片審核 API 權限測試"""
+    """照片审核 API 权限测试"""
 
     async def test_get_pending_photos_requires_admin(self, client: AsyncClient, user_token: str):
-        """測試：一般用戶無法存取待審核照片列表"""
+        """测试：一般用户无法存取待审核照片列表"""
         response = await client.get(
             "/api/admin/photos/pending", headers={"Authorization": f"Bearer {user_token}"}
         )
         assert response.status_code == 403
-        assert response.json()["detail"] == "需要管理員權限"
+        assert response.json()["detail"] == "需要管理员权限"
 
     async def test_get_pending_photos_requires_auth(self, client: AsyncClient):
-        """測試：未認證無法存取待審核照片列表"""
+        """测试：未认证无法存取待审核照片列表"""
         response = await client.get("/api/admin/photos/pending")
         assert response.status_code == 401
 
     async def test_review_photo_requires_admin(
         self, client: AsyncClient, user_token: str, pending_photo: Photo
     ):
-        """測試：一般用戶無法審核照片"""
+        """测试：一般用户无法审核照片"""
         response = await client.post(
             f"/api/admin/photos/{pending_photo.id}/review",
             headers={"Authorization": f"Bearer {user_token}"},
@@ -149,12 +149,12 @@ class TestPhotoModerationAPIPermissions:
 
 @pytest.mark.asyncio
 class TestGetPendingPhotosAPI:
-    """取得待審核照片 API 測試"""
+    """取得待审核照片 API 测试"""
 
     async def test_get_pending_photos_success(
         self, client: AsyncClient, admin_token: str, pending_photo: Photo
     ):
-        """測試：管理員成功取得待審核照片"""
+        """测试：管理员成功取得待审核照片"""
         response = await client.get(
             "/api/admin/photos/pending", headers={"Authorization": f"Bearer {admin_token}"}
         )
@@ -166,7 +166,7 @@ class TestGetPendingPhotosAPI:
         assert data["total"] >= 1
 
     async def test_get_pending_photos_with_pagination(self, client: AsyncClient, admin_token: str):
-        """測試：分頁功能"""
+        """测试：分页功能"""
         response = await client.get(
             "/api/admin/photos/pending?page=1&page_size=10",
             headers={"Authorization": f"Bearer {admin_token}"},
@@ -180,7 +180,7 @@ class TestGetPendingPhotosAPI:
     async def test_get_pending_photos_with_status_filter(
         self, client: AsyncClient, admin_token: str
     ):
-        """測試：狀態篩選"""
+        """测试：状态筛选"""
         response = await client.get(
             "/api/admin/photos/pending?status=PENDING",
             headers={"Authorization": f"Bearer {admin_token}"},
@@ -191,7 +191,7 @@ class TestGetPendingPhotosAPI:
     async def test_page_and_status_are_applied(
         self, client: AsyncClient, test_db: AsyncSession, admin_token: str, test_profile: Profile
     ):
-        """分頁參數與狀態篩選確實傳給查詢（不只是原樣回傳）"""
+        """分页参数与状态筛选确实传给查询（不只是原样回传）"""
         photos = [
             Photo(
                 profile_id=test_profile.id,
@@ -222,12 +222,12 @@ class TestGetPendingPhotosAPI:
 
 @pytest.mark.asyncio
 class TestGetPhotoStatsAPI:
-    """照片統計 API 測試"""
+    """照片统计 API 测试"""
 
     async def test_get_photo_stats_success(
         self, client: AsyncClient, admin_token: str, pending_photo: Photo
     ):
-        """測試：成功取得統計數據"""
+        """测试：成功取得统计数据"""
         response = await client.get(
             "/api/admin/photos/stats", headers={"Authorization": f"Bearer {admin_token}"}
         )
@@ -244,12 +244,12 @@ class TestGetPhotoStatsAPI:
 
 @pytest.mark.asyncio
 class TestGetPhotoDetailAPI:
-    """照片詳情 API 測試"""
+    """照片详情 API 测试"""
 
     async def test_get_photo_detail_success(
         self, client: AsyncClient, admin_token: str, pending_photo: Photo
     ):
-        """測試：成功取得照片詳情"""
+        """测试：成功取得照片详情"""
         response = await client.get(
             f"/api/admin/photos/{pending_photo.id}",
             headers={"Authorization": f"Bearer {admin_token}"},
@@ -261,7 +261,7 @@ class TestGetPhotoDetailAPI:
         assert data["moderation_status"] == "PENDING"
 
     async def test_get_photo_detail_not_found(self, client: AsyncClient, admin_token: str):
-        """測試：照片不存在"""
+        """测试：照片不存在"""
         fake_id = uuid.uuid4()
         response = await client.get(
             f"/api/admin/photos/{fake_id}", headers={"Authorization": f"Bearer {admin_token}"}
@@ -271,23 +271,23 @@ class TestGetPhotoDetailAPI:
         assert response.json()["detail"] == "照片不存在"
 
     async def test_get_photo_detail_invalid_id(self, client: AsyncClient, admin_token: str):
-        """測試：無效照片 ID"""
+        """测试：无效照片 ID"""
         response = await client.get(
             "/api/admin/photos/invalid-uuid", headers={"Authorization": f"Bearer {admin_token}"}
         )
 
-        # FastAPI 使用 UUID 類型註解，無效 UUID 會返回 422 Validation Error
+        # FastAPI 使用 UUID 类型注解，无效 UUID 会返回 422 Validation Error
         assert response.status_code == 422
 
 
 @pytest.mark.asyncio
 class TestReviewPhotoAPI:
-    """審核照片 API 測試"""
+    """审核照片 API 测试"""
 
     async def test_approve_photo_success(
         self, client: AsyncClient, admin_token: str, pending_photo: Photo
     ):
-        """測試：成功批准照片"""
+        """测试：成功批准照片"""
         response = await client.post(
             f"/api/admin/photos/{pending_photo.id}/review",
             headers={"Authorization": f"Bearer {admin_token}"},
@@ -302,11 +302,11 @@ class TestReviewPhotoAPI:
     async def test_reject_photo_with_reason_success(
         self, client: AsyncClient, admin_token: str, pending_photo: Photo
     ):
-        """測試：成功拒絕照片（附原因）"""
+        """测试：成功拒绝照片（附原因）"""
         response = await client.post(
             f"/api/admin/photos/{pending_photo.id}/review",
             headers={"Authorization": f"Bearer {admin_token}"},
-            json={"status": "REJECTED", "rejection_reason": "照片包含不當內容"},
+            json={"status": "REJECTED", "rejection_reason": "照片包含不当内容"},
         )
 
         assert response.status_code == 200
@@ -317,7 +317,7 @@ class TestReviewPhotoAPI:
     async def test_reject_photo_without_reason_fails(
         self, client: AsyncClient, admin_token: str, pending_photo: Photo
     ):
-        """測試：拒絕照片未提供原因應失敗"""
+        """测试：拒绝照片未提供原因应失败"""
         response = await client.post(
             f"/api/admin/photos/{pending_photo.id}/review",
             headers={"Authorization": f"Bearer {admin_token}"},
@@ -325,12 +325,12 @@ class TestReviewPhotoAPI:
         )
 
         assert response.status_code == 400
-        assert response.json()["detail"] == "拒絕照片時必須提供原因"
+        assert response.json()["detail"] == "拒绝照片时必须提供原因"
 
     async def test_review_photo_invalid_status(
         self, client: AsyncClient, admin_token: str, pending_photo: Photo
     ):
-        """測試：無效審核狀態"""
+        """测试：无效审核状态"""
         response = await client.post(
             f"/api/admin/photos/{pending_photo.id}/review",
             headers={"Authorization": f"Bearer {admin_token}"},
@@ -340,7 +340,7 @@ class TestReviewPhotoAPI:
         assert response.status_code == 422  # Pydantic validation error
 
     async def test_review_nonexistent_photo(self, client: AsyncClient, admin_token: str):
-        """測試：審核不存在的照片"""
+        """测试：审核不存在的照片"""
         fake_id = uuid.uuid4()
         response = await client.post(
             f"/api/admin/photos/{fake_id}/review",
@@ -367,7 +367,7 @@ class TestReviewPhotoAPI:
 
         assert response.json() == {
             "success": True,
-            "message": "審核完成",
+            "message": "审核完成",
             "photo_id": str(pending_photo.id),
             "status": "APPROVED",
         }
@@ -377,7 +377,7 @@ class TestReviewPhotoAPI:
 
 @pytest.mark.asyncio
 class TestPhotoUploadWithModeration:
-    """照片上傳審核狀態測試"""
+    """照片上传审核状态测试"""
 
     async def test_uploaded_photo_has_pending_status(
         self,
@@ -387,7 +387,7 @@ class TestPhotoUploadWithModeration:
         user_token: str,
         sample_image_bytes,
     ):
-        """測試：上傳的照片狀態為 PENDING"""
+        """测试：上传的照片状态为 PENDING"""
         with patch("app.services.file_storage.file_storage.save_photo") as mock_save:
             mock_save.return_value = (
                 str(uuid.uuid4()),
@@ -408,10 +408,10 @@ class TestPhotoUploadWithModeration:
 
 @pytest.mark.asyncio
 class TestQuarantinePhotoAPI:
-    """隔離照片檢視端點測試（申訴審閱用）"""
+    """隔离照片检视端点测试（申诉审阅用）"""
 
     async def test_get_quarantined_photo_requires_admin(self, client: AsyncClient, user_token: str):
-        """測試：一般用戶無法檢視隔離照片"""
+        """测试：一般用户无法检视隔离照片"""
         response = await client.get(
             "/api/admin/photos/quarantine/some-user/photo.jpg",
             headers={"Authorization": f"Bearer {user_token}"},
@@ -419,14 +419,14 @@ class TestQuarantinePhotoAPI:
         assert response.status_code == 403
 
     async def test_get_quarantined_photo_requires_auth(self, client: AsyncClient):
-        """測試：未認證無法檢視隔離照片"""
+        """测试：未认证无法检视隔离照片"""
         response = await client.get("/api/admin/photos/quarantine/some-user/photo.jpg")
         assert response.status_code == 401
 
     async def test_get_quarantined_photo_success(
         self, client: AsyncClient, admin_token: str, sample_image_bytes, tmp_path
     ):
-        """測試：管理員可取得隔離中的照片"""
+        """测试：管理员可取得隔离中的照片"""
         quarantined_file = tmp_path / "photo.jpg"
         quarantined_file.write_bytes(sample_image_bytes)
 
@@ -445,7 +445,7 @@ class TestQuarantinePhotoAPI:
         mock_path.assert_called_once_with("/uploads/photos/some-user/photo.jpg")
 
     async def test_get_quarantined_photo_not_found(self, client: AsyncClient, admin_token: str):
-        """測試：隔離照片不存在（已清除或路徑無效）回 404"""
+        """测试：隔离照片不存在（已清除或路径无效）回 404"""
         with patch(
             "app.api.photo_moderation.file_storage.get_quarantined_path",
             return_value=None,
@@ -456,4 +456,4 @@ class TestQuarantinePhotoAPI:
             )
 
         assert response.status_code == 404
-        assert response.json()["detail"] == "隔離照片不存在"
+        assert response.json()["detail"] == "隔离照片不存在"

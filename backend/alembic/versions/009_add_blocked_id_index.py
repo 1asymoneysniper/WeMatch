@@ -1,7 +1,7 @@
 """blocked_users.blocked_id 加入索引
 
-探索頁排除「誰封鎖了我」的子查詢需要此索引，
-UniqueConstraint(blocker_id, blocked_id) 的複合索引無法覆蓋 blocked_id 單獨查詢。
+探索页排除「谁封锁了我」的子查询需要此索引，
+UniqueConstraint(blocker_id, blocked_id) 的复合索引无法覆盖 blocked_id 单独查询。
 
 Revision ID: 009
 Revises: 008

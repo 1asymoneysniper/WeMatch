@@ -1,6 +1,6 @@
 /**
  * Safety Store
- * 管理封鎖和舉報相關狀態和 API 呼叫
+ * 管理封锁和举报相关状态和 API 呼叫
  */
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
@@ -20,9 +20,9 @@ export const useSafetyStore = defineStore('safety', () => {
   const blockedUserIds = computed(() => blockedUsers.value.map((u) => u.blocked_user_id))
 
   /**
-   * 封鎖用戶
-   * @param {string} userId - 用戶 ID
-   * @param {string} reason - 封鎖原因
+   * 封锁用户
+   * @param {string} userId - 用户 ID
+   * @param {string} reason - 封锁原因
    */
   const blockUser = async (userId, reason = null) => {
     loading.value = true
@@ -32,12 +32,12 @@ export const useSafetyStore = defineStore('safety', () => {
         reason
       })
 
-      // 重新載入封鎖列表
+      // 重新载入封锁列表
       await fetchBlockedUsers()
 
       return response.data
     } catch (err) {
-      error.value = err.response?.data?.detail || '封鎖失敗'
+      error.value = err.response?.data?.detail || '封锁失败'
       throw err
     } finally {
       loading.value = false
@@ -45,8 +45,8 @@ export const useSafetyStore = defineStore('safety', () => {
   }
 
   /**
-   * 解除封鎖用戶
-   * @param {string} userId - 用戶 ID
+   * 解除封锁用户
+   * @param {string} userId - 用户 ID
    */
   const unblockUser = async (userId) => {
     loading.value = true
@@ -54,12 +54,12 @@ export const useSafetyStore = defineStore('safety', () => {
     try {
       await apiClient.delete(`/safety/block/${userId}`)
 
-      // 從列表中移除
+      // 从列表中移除
       blockedUsers.value = blockedUsers.value.filter((u) => u.blocked_user_id !== userId)
 
       return true
     } catch (err) {
-      error.value = err.response?.data?.detail || '解除封鎖失敗'
+      error.value = err.response?.data?.detail || '解除封锁失败'
       throw err
     } finally {
       loading.value = false
@@ -67,7 +67,7 @@ export const useSafetyStore = defineStore('safety', () => {
   }
 
   /**
-   * 取得封鎖列表
+   * 取得封锁列表
    */
   const fetchBlockedUsers = async () => {
     loading.value = true
@@ -77,7 +77,7 @@ export const useSafetyStore = defineStore('safety', () => {
       blockedUsers.value = response.data
       return response.data
     } catch (err) {
-      error.value = err.response?.data?.detail || '無法取得封鎖列表'
+      error.value = err.response?.data?.detail || '无法取得封锁列表'
       throw err
     } finally {
       loading.value = false
@@ -85,16 +85,16 @@ export const useSafetyStore = defineStore('safety', () => {
   }
 
   /**
-   * 檢查用戶是否已被封鎖
-   * @param {string} userId - 用戶 ID
+   * 检查用户是否已被封锁
+   * @param {string} userId - 用户 ID
    */
   const isBlocked = (userId) => {
     return blockedUserIds.value.includes(userId)
   }
 
   /**
-   * 舉報用戶
-   * @param {Object} reportData - 舉報資料
+   * 举报用户
+   * @param {Object} reportData - 举报资料
    */
   const reportUser = async (reportData) => {
     loading.value = true
@@ -103,7 +103,7 @@ export const useSafetyStore = defineStore('safety', () => {
       const response = await apiClient.post('/safety/report', reportData)
       return response.data
     } catch (err) {
-      error.value = err.response?.data?.detail || '舉報失敗'
+      error.value = err.response?.data?.detail || '举报失败'
       throw err
     } finally {
       loading.value = false
@@ -111,7 +111,7 @@ export const useSafetyStore = defineStore('safety', () => {
   }
 
   /**
-   * 取得我的舉報記錄
+   * 取得我的举报记录
    */
   const fetchMyReports = async () => {
     loading.value = true
@@ -121,7 +121,7 @@ export const useSafetyStore = defineStore('safety', () => {
       myReports.value = response.data
       return response.data
     } catch (err) {
-      error.value = err.response?.data?.detail || '無法取得舉報記錄'
+      error.value = err.response?.data?.detail || '无法取得举报记录'
       throw err
     } finally {
       loading.value = false
@@ -129,7 +129,7 @@ export const useSafetyStore = defineStore('safety', () => {
   }
 
   /**
-   * 取得我的照片申訴記錄
+   * 取得我的照片申诉记录
    */
   const fetchMyAppeals = async () => {
     loading.value = true
@@ -140,7 +140,7 @@ export const useSafetyStore = defineStore('safety', () => {
       appealsTotal.value = response.data.total
       return response.data
     } catch (err) {
-      error.value = err.response?.data?.detail || '無法取得申訴記錄'
+      error.value = err.response?.data?.detail || '无法取得申诉记录'
       throw err
     } finally {
       loading.value = false
@@ -148,7 +148,7 @@ export const useSafetyStore = defineStore('safety', () => {
   }
 
   /**
-   * 清除錯誤訊息
+   * 清除错误讯息
    */
   const clearError = () => {
     error.value = null

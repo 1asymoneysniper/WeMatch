@@ -116,7 +116,7 @@ def upgrade() -> None:
     )
     op.create_index(op.f("ix_photos_profile_id"), "photos", ["profile_id"], unique=False)
 
-    # 建立 profile_interests 關聯表
+    # 建立 profile_interests 关联表
     op.create_table(
         "profile_interests",
         sa.Column("profile_id", postgresql.UUID(as_uuid=True), nullable=False),

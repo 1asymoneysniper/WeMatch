@@ -5,23 +5,23 @@
         <div class="logo-animation">
           <Icon name="chat" size="xl" decorative />
         </div>
-        <h1>驗證您的 Email</h1>
-        <p>我們已發送驗證碼至</p>
+        <h1>验证您的 Email</h1>
+        <p>我们已发送验证码至</p>
         <p class="email-display">{{ userEmail }}</p>
       </div>
 
-      <!-- 驗證成功狀態 -->
+      <!-- 验证成功状态 -->
       <div v-if="verifySuccess" class="success-state">
         <div class="success-icon"><Icon name="check-circle" size="xl" decorative /></div>
-        <h2>驗證成功！</h2>
-        <p class="success-text">正在前往個人資料頁面...</p>
+        <h2>验证成功！</h2>
+        <p class="success-text">正在前往个人资料页面...</p>
       </div>
 
-      <!-- 驗證碼輸入表單 -->
+      <!-- 验证码输入表单 -->
       <form v-else class="auth-form" @submit.prevent="handleVerify">
-        <p class="instruction">請輸入 6 位數驗證碼</p>
+        <p class="instruction">请输入 6 位数验证码</p>
 
-        <!-- 6 位數驗證碼輸入框 -->
+        <!-- 6 位数验证码输入框 -->
         <div class="code-inputs">
           <input
             v-for="i in 6"
@@ -36,7 +36,7 @@
             inputmode="numeric"
             maxlength="1"
             :disabled="isLoading"
-            :aria-label="`驗證碼第 ${i} 位，共 6 位`"
+            :aria-label="`验证码第 ${i} 位，共 6 位`"
             class="code-input"
             :class="{ 'has-value': codeDigits[i - 1] }"
             @input="handleCodeInput(i - 1, $event)"
@@ -46,23 +46,23 @@
           />
         </div>
 
-        <!-- 錯誤訊息 -->
+        <!-- 错误讯息 -->
         <p v-if="error" class="error-message">{{ error }}</p>
 
-        <!-- 驗證按鈕 -->
+        <!-- 验证按钮 -->
         <AnimatedButton
           type="submit"
           variant="primary"
           :disabled="!isCodeComplete || isLoading"
           :loading="isLoading"
         >
-          <span v-if="!isLoading">驗證 Email</span>
+          <span v-if="!isLoading">验证 Email</span>
         </AnimatedButton>
 
-        <!-- 重新發送區塊 -->
+        <!-- 重新发送区块 -->
         <div class="resend-section">
           <p v-if="cooldownSeconds > 0" class="cooldown-text">
-            {{ cooldownSeconds }} 秒後可重新發送
+            {{ cooldownSeconds }} 秒后可重新发送
           </p>
           <button
             v-else
@@ -71,19 +71,19 @@
             class="resend-btn"
             @click="handleResend"
           >
-            {{ isResending ? '發送中...' : '重新發送驗證碼' }}
+            {{ isResending ? '发送中...' : '重新发送验证码' }}
           </button>
-          <p v-if="resendSuccess" class="resend-success">驗證碼已重新發送，請查收郵件</p>
+          <p v-if="resendSuccess" class="resend-success">验证码已重新发送，请查收邮件</p>
         </div>
 
         <!-- 提示 -->
         <div class="hint-section">
-          <p class="hint-text">沒有收到郵件？請檢查垃圾郵件資料夾</p>
+          <p class="hint-text">没有收到邮件？请检查垃圾邮件资料夹</p>
         </div>
       </form>
     </div>
 
-    <!-- 裝飾性背景元素 -->
+    <!-- 装饰性背景元素 -->
     <div class="bg-decoration">
       <div class="circle circle-1"></div>
       <div class="circle circle-2"></div>
@@ -102,56 +102,56 @@ import Icon from '@/components/ui/Icon.vue'
 const router = useRouter()
 const userStore = useUserStore()
 
-// 驗證碼相關
+// 验证码相关
 const codeDigits = ref(['', '', '', '', '', ''])
 const codeInputs = ref([])
 
-// 狀態
+// 状态
 const isLoading = ref(false)
 const isResending = ref(false)
 const error = ref('')
 const verifySuccess = ref(false)
 const resendSuccess = ref(false)
 
-// 60 秒冷卻倒計時
+// 60 秒冷却倒计时
 const cooldownSeconds = ref(0)
 let cooldownTimer = null
 
-// 計算屬性
-const userEmail = computed(() => userStore.user?.email || '您的郵箱')
+// 计算属性
+const userEmail = computed(() => userStore.user?.email || '您的邮箱')
 const isCodeComplete = computed(() => codeDigits.value.every((d) => d !== ''))
 const verificationCode = computed(() => codeDigits.value.join(''))
 
-// 處理驗證碼輸入
+// 处理验证码输入
 const handleCodeInput = (index, event) => {
   const value = event.target.value.replace(/\D/g, '')
   codeDigits.value[index] = value
 
-  // 自動聚焦下一個輸入框
+  // 自动聚焦下一个输入框
   if (value && index < 5) {
     codeInputs.value[index + 1]?.focus()
   }
 }
 
-// 處理鍵盤事件
+// 处理键盘事件
 const handleKeyDown = (index, event) => {
-  // Backspace 時聚焦前一個輸入框
+  // Backspace 时聚焦前一个输入框
   if (event.key === 'Backspace' && !codeDigits.value[index] && index > 0) {
     codeInputs.value[index - 1]?.focus()
   }
 
-  // 左箭頭
+  // 左箭头
   if (event.key === 'ArrowLeft' && index > 0) {
     codeInputs.value[index - 1]?.focus()
   }
 
-  // 右箭頭
+  // 右箭头
   if (event.key === 'ArrowRight' && index < 5) {
     codeInputs.value[index + 1]?.focus()
   }
 }
 
-// 處理貼上
+// 处理贴上
 const handlePaste = (event) => {
   event.preventDefault()
   const pastedData = event.clipboardData.getData('text').replace(/\D/g, '')
@@ -160,20 +160,20 @@ const handlePaste = (event) => {
     codeDigits.value[i] = pastedData[i]
   }
 
-  // 聚焦到最後一個填入的輸入框或第六個
+  // 聚焦到最后一个填入的输入框或第六个
   const lastIndex = Math.min(pastedData.length - 1, 5)
   if (lastIndex >= 0) {
     codeInputs.value[lastIndex]?.focus()
   }
 }
 
-// 處理聚焦
+// 处理聚焦
 const handleFocus = (index) => {
-  // 選中當前輸入框的內容
+  // 选中当前输入框的内容
   codeInputs.value[index]?.select()
 }
 
-// 處理驗證
+// 处理验证
 const handleVerify = async () => {
   if (!isCodeComplete.value || isLoading.value) return
 
@@ -185,13 +185,13 @@ const handleVerify = async () => {
 
     if (success) {
       verifySuccess.value = true
-      // 2 秒後導向個人資料頁
+      // 2 秒后导向个人资料页
       setTimeout(() => {
         router.push('/profile')
       }, 2000)
     } else {
-      error.value = userStore.error || '驗證失敗，請檢查驗證碼'
-      // 清空驗證碼輸入
+      error.value = userStore.error || '验证失败，请检查验证码'
+      // 清空验证码输入
       codeDigits.value = ['', '', '', '', '', '']
       codeInputs.value[0]?.focus()
     }
@@ -200,7 +200,7 @@ const handleVerify = async () => {
   }
 }
 
-// 啟動冷卻倒計時
+// 启动冷却倒计时
 const startCooldown = () => {
   cooldownSeconds.value = 60
   cooldownTimer = setInterval(() => {
@@ -211,7 +211,7 @@ const startCooldown = () => {
   }, 1000)
 }
 
-// 處理重新發送
+// 处理重新发送
 const handleResend = async () => {
   if (cooldownSeconds.value > 0 || isResending.value) return
 
@@ -226,33 +226,33 @@ const handleResend = async () => {
       resendSuccess.value = true
       startCooldown()
 
-      // 3 秒後隱藏成功訊息
+      // 3 秒后隐藏成功讯息
       setTimeout(() => {
         resendSuccess.value = false
       }, 3000)
     } else {
-      error.value = userStore.error || '重新發送失敗'
+      error.value = userStore.error || '重新发送失败'
     }
   } finally {
     isResending.value = false
   }
 }
 
-// 生命週期
+// 生命周期
 onMounted(() => {
-  // 檢查用戶是否已登入
+  // 检查用户是否已登入
   if (!userStore.isAuthenticated) {
     router.push('/login')
     return
   }
 
-  // 檢查是否已驗證
+  // 检查是否已验证
   if (userStore.user?.email_verified) {
     router.push('/profile')
     return
   }
 
-  // 自動聚焦第一個輸入框
+  // 自动聚焦第一个输入框
   setTimeout(() => {
     codeInputs.value[0]?.focus()
   }, 100)
@@ -277,7 +277,7 @@ onUnmounted(() => {
   overflow: hidden;
 }
 
-/* 裝飾性背景動畫 */
+/* 装饰性背景动画 */
 .bg-decoration {
   position: absolute;
   top: 0;
@@ -406,7 +406,7 @@ onUnmounted(() => {
   font-size: 1.1rem !important;
 }
 
-/* 成功狀態 */
+/* 成功状态 */
 .success-state {
   text-align: center;
   padding: 20px 0;
@@ -440,7 +440,7 @@ onUnmounted(() => {
   font-size: 1.1rem;
 }
 
-/* 表單 */
+/* 表单 */
 .auth-form {
   display: flex;
   flex-direction: column;
@@ -454,7 +454,7 @@ onUnmounted(() => {
   margin-bottom: 8px;
 }
 
-/* 驗證碼輸入框 */
+/* 验证码输入框 */
 .code-inputs {
   display: flex;
   justify-content: center;
@@ -491,7 +491,7 @@ onUnmounted(() => {
   cursor: not-allowed;
 }
 
-/* 錯誤訊息 */
+/* 错误讯息 */
 .error-message {
   color: var(--color-error-500);
   font-size: 0.9rem;
@@ -501,7 +501,7 @@ onUnmounted(() => {
   border-radius: var(--radius-sm);
 }
 
-/* 重新發送區塊 */
+/* 重新发送区块 */
 .resend-section {
   text-align: center;
   margin-top: 8px;
@@ -549,7 +549,7 @@ onUnmounted(() => {
   }
 }
 
-/* 提示區塊 */
+/* 提示区块 */
 .hint-section {
   text-align: center;
   padding-top: 16px;
@@ -561,7 +561,7 @@ onUnmounted(() => {
   font-size: 0.85rem;
 }
 
-/* 響應式設計 */
+/* 响应式设计 */
 @media (max-width: 480px) {
   .auth-card {
     padding: 32px 24px;

@@ -5,30 +5,30 @@
         <div class="logo-animation">
           <Icon name="settings" size="xl" decorative />
         </div>
-        <h1>帳號設定</h1>
-        <p>管理您的帳號與配對偏好</p>
+        <h1>帐号设定</h1>
+        <p>管理您的帐号与配对偏好</p>
       </div>
 
-      <!-- Tab 導航 -->
+      <!-- Tab 导航 -->
       <div class="settings-tabs">
         <n-tabs v-model:value="activeTab" type="line" animated>
-          <!-- Tab 1: 配對設定（預設） -->
+          <!-- Tab 1: 配对设定（预设） -->
           <n-tab-pane name="matching">
             <template #tab>
-              <span class="tab-label"><Icon name="heart" size="sm" decorative /> 配對設定</span>
+              <span class="tab-label"><Icon name="heart" size="sm" decorative /> 配对设定</span>
             </template>
             <div class="tab-content">
-              <!-- 載入中 -->
+              <!-- 载入中 -->
               <div v-if="preferenceLoading" class="loading-state">
                 <div class="spinner"></div>
-                <p>載入中...</p>
+                <p>载入中...</p>
               </div>
 
-              <!-- 偏好設定表單 -->
+              <!-- 偏好设定表单 -->
               <form v-else class="preference-form" @submit.prevent="handleSavePreferences">
-                <!-- 年齡範圍 -->
+                <!-- 年龄范围 -->
                 <div class="form-group">
-                  <label class="form-label">年齡範圍</label>
+                  <label class="form-label">年龄范围</label>
                   <div class="age-range">
                     <div class="age-input">
                       <label>最小</label>
@@ -55,9 +55,9 @@
                   <p v-if="ageRangeError" class="field-error">{{ ageRangeError }}</p>
                 </div>
 
-                <!-- 最大距離 -->
+                <!-- 最大距离 -->
                 <div class="form-group">
-                  <label class="form-label">最大距離</label>
+                  <label class="form-label">最大距离</label>
                   <div class="distance-input">
                     <input
                       v-model.number="preferences.maxDistance"
@@ -76,9 +76,9 @@
                   </div>
                 </div>
 
-                <!-- 性別偏好 -->
+                <!-- 性别偏好 -->
                 <div class="form-group">
-                  <label class="form-label">性別偏好</label>
+                  <label class="form-label">性别偏好</label>
                   <div class="gender-options">
                     <label
                       v-for="option in genderOptions"
@@ -100,15 +100,15 @@
                   </div>
                 </div>
 
-                <!-- 錯誤訊息 -->
+                <!-- 错误讯息 -->
                 <p v-if="preferenceError" class="error-message">{{ preferenceError }}</p>
 
-                <!-- 成功訊息 -->
+                <!-- 成功讯息 -->
                 <p v-if="preferenceSaveSuccess" class="success-message">
-                  <Icon name="check-circle" size="sm" decorative /> 偏好設定已儲存
+                  <Icon name="check-circle" size="sm" decorative /> 偏好设定已储存
                 </p>
 
-                <!-- 儲存按鈕 -->
+                <!-- 储存按钮 -->
                 <AnimatedButton
                   type="submit"
                   variant="primary"
@@ -116,44 +116,44 @@
                   :loading="preferenceSaving"
                 >
                   <span v-if="!preferenceSaving"
-                    ><Icon name="save" size="sm" decorative /> 儲存偏好</span
+                    ><Icon name="save" size="sm" decorative /> 储存偏好</span
                   >
                 </AnimatedButton>
               </form>
             </div>
           </n-tab-pane>
 
-          <!-- Tab 2: 帳號安全 -->
+          <!-- Tab 2: 帐号安全 -->
           <n-tab-pane name="security">
             <template #tab>
-              <span class="tab-label"><Icon name="shield" size="sm" decorative /> 帳號安全</span>
+              <span class="tab-label"><Icon name="shield" size="sm" decorative /> 帐号安全</span>
             </template>
             <div class="tab-content">
-              <!-- 密碼修改區塊 -->
+              <!-- 密码修改区块 -->
               <div class="settings-section">
                 <h3 class="subsection-title">
                   <Icon name="lock" size="md" decorative />
-                  修改密碼
+                  修改密码
                 </h3>
 
-                <!-- 成功狀態 -->
+                <!-- 成功状态 -->
                 <div v-if="changeSuccess" class="success-state">
                   <div class="success-icon"><Icon name="check-circle" size="xl" decorative /></div>
-                  <h3>密碼修改成功！</h3>
-                  <p class="success-text">已發送通知郵件到您的信箱</p>
-                  <p class="redirect-text">{{ redirectCountdown }} 秒後自動跳轉至登入頁...</p>
+                  <h3>密码修改成功！</h3>
+                  <p class="success-text">已发送通知邮件到您的信箱</p>
+                  <p class="redirect-text">{{ redirectCountdown }} 秒后自动跳转至登入页...</p>
                   <AnimatedButton variant="primary" class="action-btn" @click="goToLogin">
                     立即登入
                   </AnimatedButton>
                 </div>
 
-                <!-- 密碼修改表單 -->
+                <!-- 密码修改表单 -->
                 <form v-else class="password-form" @submit.prevent="handleChangePassword">
-                  <!-- 當前密碼 -->
+                  <!-- 当前密码 -->
                   <FloatingInput
                     id="current-password"
                     v-model="formData.currentPassword"
-                    label="當前密碼"
+                    label="当前密码"
                     type="password"
                     autocomplete="current-password"
                     :disabled="isLoading"
@@ -161,38 +161,38 @@
                     :error="currentPasswordError"
                   />
 
-                  <!-- 新密碼 -->
+                  <!-- 新密码 -->
                   <FloatingInput
                     id="new-password"
                     v-model="formData.newPassword"
-                    label="新密碼"
+                    label="新密码"
                     type="password"
                     autocomplete="new-password"
                     :disabled="isLoading"
                     :required="true"
                   />
 
-                  <!-- 密碼強度指示器 -->
+                  <!-- 密码强度指示器 -->
                   <div v-if="formData.newPassword" class="password-strength">
                     <span :class="{ valid: passwordStrength.length }">
-                      {{ passwordStrength.length ? '&#x2713;' : '&#x2717;' }} 至少 8 個字元
+                      {{ passwordStrength.length ? '&#x2713;' : '&#x2717;' }} 至少 8 个字元
                     </span>
                     <span :class="{ valid: passwordStrength.uppercase }">
-                      {{ passwordStrength.uppercase ? '&#x2713;' : '&#x2717;' }} 包含大寫字母
+                      {{ passwordStrength.uppercase ? '&#x2713;' : '&#x2717;' }} 包含大写字母
                     </span>
                     <span :class="{ valid: passwordStrength.lowercase }">
-                      {{ passwordStrength.lowercase ? '&#x2713;' : '&#x2717;' }} 包含小寫字母
+                      {{ passwordStrength.lowercase ? '&#x2713;' : '&#x2717;' }} 包含小写字母
                     </span>
                     <span :class="{ valid: passwordStrength.number }">
-                      {{ passwordStrength.number ? '&#x2713;' : '&#x2717;' }} 包含數字
+                      {{ passwordStrength.number ? '&#x2713;' : '&#x2717;' }} 包含数字
                     </span>
                   </div>
 
-                  <!-- 確認新密碼 -->
+                  <!-- 确认新密码 -->
                   <FloatingInput
                     id="confirm-password"
                     v-model="formData.confirmPassword"
-                    label="確認新密碼"
+                    label="确认新密码"
                     type="password"
                     autocomplete="new-password"
                     :disabled="isLoading"
@@ -200,10 +200,10 @@
                     :error="passwordMismatchError"
                   />
 
-                  <!-- 一般錯誤訊息 -->
+                  <!-- 一般错误讯息 -->
                   <p v-if="generalError" class="error-message">{{ generalError }}</p>
 
-                  <!-- 送出按鈕 -->
+                  <!-- 送出按钮 -->
                   <AnimatedButton
                     type="submit"
                     variant="primary"
@@ -211,13 +211,13 @@
                     :loading="isLoading"
                   >
                     <span v-if="!isLoading"
-                      ><Icon name="lock" size="sm" decorative /> 修改密碼</span
+                      ><Icon name="lock" size="sm" decorative /> 修改密码</span
                     >
                   </AnimatedButton>
                 </form>
               </div>
 
-              <!-- 其他功能連結 -->
+              <!-- 其他功能连结 -->
               <div class="settings-section quick-links">
                 <h3 class="subsection-title">
                   <Icon name="clipboard" size="md" decorative />
@@ -226,14 +226,14 @@
                 <div class="link-list">
                   <router-link to="/my-reports" class="link-item">
                     <span class="link-icon"><Icon name="clipboard" size="md" decorative /></span>
-                    <span class="link-text">我的舉報記錄</span>
+                    <span class="link-text">我的举报记录</span>
                     <span class="link-arrow"
                       ><Icon name="back" size="sm" decorative class="arrow-icon"
                     /></span>
                   </router-link>
                   <router-link to="/blocked" class="link-item">
                     <span class="link-icon"><Icon name="shield" size="md" decorative /></span>
-                    <span class="link-text">封鎖名單</span>
+                    <span class="link-text">封锁名单</span>
                     <span class="link-arrow"
                       ><Icon name="back" size="sm" decorative class="arrow-icon"
                     /></span>
@@ -241,28 +241,28 @@
                 </div>
               </div>
 
-              <!-- 危險區域：刪除帳號 -->
+              <!-- 危险区域：删除帐号 -->
               <div class="settings-section danger-zone">
                 <h3 class="subsection-title danger-title">
                   <Icon name="warning" size="md" decorative />
-                  刪除帳號
+                  删除帐号
                 </h3>
 
-                <!-- 成功狀態 -->
+                <!-- 成功状态 -->
                 <div v-if="deleteSuccess" class="success-state">
                   <div class="success-icon"><Icon name="check-circle" size="xl" decorative /></div>
-                  <h3>帳號已排定刪除</h3>
-                  <p class="success-text">30 天內重新登入即可復原帳號</p>
-                  <p class="redirect-text">{{ deleteRedirectCountdown }} 秒後自動跳轉至登入頁...</p>
+                  <h3>帐号已排定删除</h3>
+                  <p class="success-text">30 天内重新登入即可复原帐号</p>
+                  <p class="redirect-text">{{ deleteRedirectCountdown }} 秒后自动跳转至登入页...</p>
                 </div>
 
                 <template v-else>
                   <p class="danger-description">
-                    刪除後帳號將停用並進入 30 天寬限期，期間重新登入即可復原；
-                    逾期後所有個人資料、配對與聊天記錄將永久刪除，無法恢復。
+                    删除后帐号将停用并进入 30 天宽限期，期间重新登入即可复原；
+                    逾期后所有个人资料、配对与聊天记录将永久删除，无法恢复。
                   </p>
 
-                  <!-- 確認表單（點擊按鈕後展開） -->
+                  <!-- 确认表单（点击按钮后展开） -->
                   <form
                     v-if="showDeleteForm"
                     class="delete-form"
@@ -271,7 +271,7 @@
                     <FloatingInput
                       id="delete-password"
                       v-model="deletePassword"
-                      label="輸入密碼確認"
+                      label="输入密码确认"
                       type="password"
                       autocomplete="current-password"
                       :disabled="deleteLoading"
@@ -294,7 +294,7 @@
                         :loading="deleteLoading"
                       >
                         <span v-if="!deleteLoading"
-                          ><Icon name="trash" size="sm" decorative /> 確認刪除</span
+                          ><Icon name="trash" size="sm" decorative /> 确认删除</span
                         >
                       </AnimatedButton>
                     </div>
@@ -306,7 +306,7 @@
                     variant="danger"
                     @click="showDeleteForm = true"
                   >
-                    <Icon name="trash" size="sm" decorative /> 刪除我的帳號
+                    <Icon name="trash" size="sm" decorative /> 删除我的帐号
                   </AnimatedButton>
                 </template>
               </div>
@@ -315,15 +315,15 @@
         </n-tabs>
       </div>
 
-      <!-- 返回首頁連結 -->
+      <!-- 返回首页连结 -->
       <div class="settings-footer">
         <router-link to="/" class="back-link"
-          ><Icon name="back" size="sm" decorative /> 返回首頁</router-link
+          ><Icon name="back" size="sm" decorative /> 返回首页</router-link
         >
       </div>
     </div>
 
-    <!-- 裝飾性背景元素 -->
+    <!-- 装饰性背景元素 -->
     <div class="bg-decoration">
       <div class="circle circle-1"></div>
       <div class="circle circle-2"></div>
@@ -344,7 +344,7 @@ import FloatingInput from '@/components/ui/FloatingInput.vue'
 import Icon from '@/components/ui/Icon.vue'
 import { useFormDirty } from '@/composables/useFormDirty'
 
-// Tab 狀態
+// Tab 状态
 const activeTab = ref('matching')
 
 const router = useRouter()
@@ -352,24 +352,24 @@ const userStore = useUserStore()
 const profileStore = useProfileStore()
 const dialog = useDialog()
 
-// 表單資料
+// 表单资料
 const formData = ref({
   currentPassword: '',
   newPassword: '',
   confirmPassword: ''
 })
 
-// 狀態管理
+// 状态管理
 const isLoading = ref(false)
 const changeSuccess = ref(false)
 const currentPasswordError = ref('')
 const generalError = ref('')
 
-// 倒計時
+// 倒计时
 const redirectCountdown = ref(5)
 let countdownTimer = null
 
-// 計算密碼強度
+// 计算密码强度
 const passwordStrength = computed(() => {
   const pwd = formData.value.newPassword
   if (!pwd) return { length: false, uppercase: false, lowercase: false, number: false }
@@ -382,16 +382,16 @@ const passwordStrength = computed(() => {
   }
 })
 
-// 密碼不一致錯誤
+// 密码不一致错误
 const passwordMismatchError = computed(() => {
   if (!formData.value.confirmPassword) return ''
   if (formData.value.newPassword !== formData.value.confirmPassword) {
-    return '兩次密碼輸入不一致'
+    return '两次密码输入不一致'
   }
   return ''
 })
 
-// 表單驗證
+// 表单验证
 const isFormValid = computed(() => {
   const strength = passwordStrength.value
   return (
@@ -404,7 +404,7 @@ const isFormValid = computed(() => {
   )
 })
 
-// 處理密碼修改
+// 处理密码修改
 const handleChangePassword = async () => {
   currentPasswordError.value = ''
   generalError.value = ''
@@ -422,22 +422,22 @@ const handleChangePassword = async () => {
   } catch (err) {
     const detail = err.response?.data?.detail || ''
 
-    // 區分錯誤類型
-    if (detail.includes('當前密碼錯誤')) {
-      currentPasswordError.value = '當前密碼錯誤'
-    } else if (detail.includes('不能與當前密碼相同')) {
-      generalError.value = '新密碼不能與當前密碼相同'
+    // 区分错误类型
+    if (detail.includes('当前密码错误')) {
+      currentPasswordError.value = '当前密码错误'
+    } else if (detail.includes('不能与当前密码相同')) {
+      generalError.value = '新密码不能与当前密码相同'
     } else {
-      generalError.value = detail || '修改失敗，請稍後再試'
+      generalError.value = detail || '修改失败，请稍后再试'
     }
 
-    console.error('修改密碼錯誤:', err)
+    console.error('修改密码错误:', err)
   } finally {
     isLoading.value = false
   }
 }
 
-// 開始倒計時並自動跳轉
+// 开始倒计时并自动跳转
 const startRedirectCountdown = () => {
   countdownTimer = setInterval(() => {
     redirectCountdown.value--
@@ -448,13 +448,13 @@ const startRedirectCountdown = () => {
   }, 1000)
 }
 
-// 導向登入頁
+// 导向登入页
 const goToLogin = () => {
   userStore.logout()
   router.push('/login')
 }
 
-// ==================== 刪除帳號 ====================
+// ==================== 删除帐号 ====================
 
 const showDeleteForm = ref(false)
 const deletePassword = ref('')
@@ -464,21 +464,21 @@ const deleteSuccess = ref(false)
 const deleteRedirectCountdown = ref(5)
 let deleteCountdownTimer = null
 
-// 取消刪除，收合表單
+// 取消删除，收合表单
 const cancelDelete = () => {
   showDeleteForm.value = false
   deletePassword.value = ''
   deletePasswordError.value = ''
 }
 
-// 處理刪除帳號（二次確認對話框）
+// 处理删除帐号（二次确认对话框）
 const handleDeleteAccount = () => {
   deletePasswordError.value = ''
 
   dialog.warning({
-    title: '刪除帳號',
-    content: '確定要刪除帳號嗎？帳號將於 30 天後永久刪除，期間重新登入即可復原。',
-    positiveText: '確定刪除',
+    title: '删除帐号',
+    content: '确定要删除帐号吗？帐号将于 30 天后永久删除，期间重新登入即可复原。',
+    positiveText: '确定删除',
     negativeText: '取消',
     onPositiveClick: async () => {
       deleteLoading.value = true
@@ -486,22 +486,22 @@ const handleDeleteAccount = () => {
       deleteLoading.value = false
 
       if (success) {
-        // Token 已清除（後端使所有 Token 失效），顯示成功狀態後跳轉
+        // Token 已清除（后端使所有 Token 失效），显示成功状态后跳转
         deleteSuccess.value = true
         startDeleteRedirectCountdown()
       } else {
         const detail = userStore.error || ''
-        if (detail.includes('密碼錯誤')) {
-          deletePasswordError.value = '密碼錯誤'
+        if (detail.includes('密码错误')) {
+          deletePasswordError.value = '密码错误'
         } else {
-          deletePasswordError.value = detail || '刪除失敗，請稍後再試'
+          deletePasswordError.value = detail || '删除失败，请稍后再试'
         }
       }
     }
   })
 }
 
-// 刪除成功後倒計時跳轉至登入頁
+// 删除成功后倒计时跳转至登入页
 const startDeleteRedirectCountdown = () => {
   deleteCountdownTimer = setInterval(() => {
     deleteRedirectCountdown.value--
@@ -512,9 +512,9 @@ const startDeleteRedirectCountdown = () => {
   }, 1000)
 }
 
-// ==================== 配對偏好設定 ====================
+// ==================== 配对偏好设定 ====================
 
-// 偏好設定狀態
+// 偏好设定状态
 const preferences = ref({
   minAge: 18,
   maxAge: 50,
@@ -522,7 +522,7 @@ const preferences = ref({
   genderPreference: 'all'
 })
 
-// 原始偏好設定（用於髒狀態檢測）
+// 原始偏好设定（用于脏状态检测）
 const originalPreferences = ref({
   minAge: 18,
   maxAge: 50,
@@ -530,12 +530,12 @@ const originalPreferences = ref({
   genderPreference: 'all'
 })
 
-// 表單髒狀態追蹤
+// 表单脏状态追踪
 const { isDirty: isPreferencesDirty, setClean: setPreferencesClean } = useFormDirty(
   preferences,
   originalPreferences,
   {
-    confirmMessage: '您的配對偏好有未儲存的變更，確定要離開嗎？'
+    confirmMessage: '您的配对偏好有未储存的变更，确定要离开吗？'
   }
 )
 
@@ -544,7 +544,7 @@ const preferenceSaving = ref(false)
 const preferenceError = ref('')
 const preferenceSaveSuccess = ref(false)
 
-// 性別選項
+// 性别选项
 const genderOptions = [
   { value: 'male', label: '男性', iconName: 'male' },
   { value: 'female', label: '女性', iconName: 'female' },
@@ -552,18 +552,18 @@ const genderOptions = [
   { value: 'all', label: '不限', iconName: 'heart' }
 ]
 
-// 年齡範圍驗證
+// 年龄范围验证
 const ageRangeError = computed(() => {
   if (preferences.value.minAge > preferences.value.maxAge) {
-    return '最小年齡不能大於最大年齡'
+    return '最小年龄不能大于最大年龄'
   }
   if (preferences.value.minAge < 18 || preferences.value.maxAge > 99) {
-    return '年齡範圍必須在 18-99 歲之間'
+    return '年龄范围必须在 18-99 岁之间'
   }
   return ''
 })
 
-// 偏好設定驗證
+// 偏好设定验证
 const isPreferenceValid = computed(() => {
   return (
     !ageRangeError.value &&
@@ -574,7 +574,7 @@ const isPreferenceValid = computed(() => {
   )
 })
 
-// 載入偏好設定
+// 载入偏好设定
 const loadPreferences = async () => {
   preferenceLoading.value = true
   try {
@@ -587,18 +587,18 @@ const loadPreferences = async () => {
         genderPreference: profileStore.profile.gender_preference || 'all'
       }
       preferences.value = { ...loadedPrefs }
-      // 儲存原始值用於髒狀態檢測
+      // 储存原始值用于脏状态检测
       originalPreferences.value = { ...loadedPrefs }
     }
   } catch (err) {
-    preferenceError.value = '載入偏好設定失敗'
-    console.error('載入偏好設定錯誤:', err)
+    preferenceError.value = '载入偏好设定失败'
+    console.error('载入偏好设定错误:', err)
   } finally {
     preferenceLoading.value = false
   }
 }
 
-// 儲存偏好設定
+// 储存偏好设定
 const handleSavePreferences = async () => {
   if (!isPreferenceValid.value) return
 
@@ -615,26 +615,26 @@ const handleSavePreferences = async () => {
     })
 
     preferenceSaveSuccess.value = true
-    // 標記表單為乾淨狀態
+    // 标记表单为干净状态
     setPreferencesClean()
-    // 3 秒後隱藏成功訊息
+    // 3 秒后隐藏成功讯息
     setTimeout(() => {
       preferenceSaveSuccess.value = false
     }, 3000)
   } catch (err) {
-    preferenceError.value = err.response?.data?.detail || '儲存失敗，請稍後再試'
-    console.error('儲存偏好設定錯誤:', err)
+    preferenceError.value = err.response?.data?.detail || '储存失败，请稍后再试'
+    console.error('储存偏好设定错误:', err)
   } finally {
     preferenceSaving.value = false
   }
 }
 
-// 頁面載入時取得偏好設定
+// 页面载入时取得偏好设定
 onMounted(() => {
   loadPreferences()
 })
 
-// 清理定時器
+// 清理定时器
 onUnmounted(() => {
   if (countdownTimer) {
     clearInterval(countdownTimer)
@@ -657,7 +657,7 @@ onUnmounted(() => {
   overflow: hidden;
 }
 
-/* 裝飾性背景動畫 */
+/* 装饰性背景动画 */
 .bg-decoration {
   position: absolute;
   top: 0;
@@ -777,7 +777,7 @@ onUnmounted(() => {
   font-size: 1rem;
 }
 
-/* Tab 樣式 */
+/* Tab 样式 */
 .settings-tabs {
   margin-top: 24px;
 }
@@ -809,7 +809,7 @@ onUnmounted(() => {
   padding: 24px 0;
 }
 
-/* 子區塊標題 */
+/* 子区块标题 */
 .subsection-title {
   display: flex;
   align-items: center;
@@ -822,7 +822,7 @@ onUnmounted(() => {
   border-bottom: 2px solid var(--color-border-light);
 }
 
-/* 區塊標題 */
+/* 区块标题 */
 .settings-section {
   margin-bottom: 24px;
 }
@@ -843,7 +843,7 @@ onUnmounted(() => {
   font-size: 1.4rem;
 }
 
-/* 成功狀態 */
+/* 成功状态 */
 .success-state {
   text-align: center;
   padding: 20px 0;
@@ -888,14 +888,14 @@ onUnmounted(() => {
   margin-top: 16px;
 }
 
-/* 表單 */
+/* 表单 */
 .password-form {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-/* 密碼強度指示器 */
+/* 密码强度指示器 */
 .password-strength {
   margin-top: 8px;
   margin-bottom: 8px;
@@ -939,7 +939,7 @@ onUnmounted(() => {
   margin-top: 8px;
 }
 
-/* 頁尾 */
+/* 页尾 */
 .settings-footer {
   margin-top: 32px;
   text-align: center;
@@ -958,7 +958,7 @@ onUnmounted(() => {
   color: var(--color-primary-700);
 }
 
-/* 配對偏好設定 */
+/* 配对偏好设定 */
 .preference-form {
   display: flex;
   flex-direction: column;
@@ -977,7 +977,7 @@ onUnmounted(() => {
   font-size: 0.95rem;
 }
 
-/* 年齡範圍 */
+/* 年龄范围 */
 .age-range {
   display: flex;
   align-items: center;
@@ -1027,7 +1027,7 @@ onUnmounted(() => {
   margin: 0;
 }
 
-/* 距離滑桿 */
+/* 距离滑杆 */
 .distance-input {
   display: flex;
   align-items: center;
@@ -1086,7 +1086,7 @@ onUnmounted(() => {
   padding: 0 4px;
 }
 
-/* 性別選項 */
+/* 性别选项 */
 .gender-options {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -1130,7 +1130,7 @@ onUnmounted(() => {
   color: var(--color-text-primary);
 }
 
-/* 成功訊息 */
+/* 成功讯息 */
 .success-message {
   color: var(--color-success-500);
   font-size: 0.9rem;
@@ -1141,7 +1141,7 @@ onUnmounted(() => {
   margin: 0;
 }
 
-/* 載入狀態 */
+/* 载入状态 */
 .loading-state {
   text-align: center;
   padding: 40px 20px;
@@ -1171,7 +1171,7 @@ onUnmounted(() => {
   font-size: 0.95rem;
 }
 
-/* 快捷連結 */
+/* 快捷连结 */
 .quick-links {
   margin-top: 24px;
 }
@@ -1225,14 +1225,14 @@ onUnmounted(() => {
   color: var(--color-primary-600);
 }
 
-/* Tab 標籤樣式 */
+/* Tab 标签样式 */
 .tab-label {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-/* 危險區域：刪除帳號 */
+/* 危险区域：删除帐号 */
 .danger-zone {
   margin-top: 24px;
   padding: 20px;
@@ -1265,7 +1265,7 @@ onUnmounted(() => {
   justify-content: flex-end;
 }
 
-/* 響應式設計 */
+/* 响应式设计 */
 @media (max-width: 480px) {
   .settings-container {
     padding: var(--space-3);

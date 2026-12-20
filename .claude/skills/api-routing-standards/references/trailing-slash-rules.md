@@ -1,46 +1,46 @@
-# 尾隨斜線規則詳細說明
+# 尾随斜线规则详细说明
 
-> 基本規則已在 [SKILL.md](../SKILL.md) 說明。本文件提供檢查工具和測試方法。
+> 基本规则已在 [SKILL.md](../SKILL.md) 说明。本文件提供检查工具和测试方法。
 
 ---
 
-## 檢查現有程式碼
+## 检查现有程式码
 
-### 後端：搜尋錯誤的路由定義
+### 后端：搜寻错误的路由定义
 
 ```bash
 cd backend
 
-# 搜尋 @router.get("/") 等錯誤模式
+# 搜寻 @router.get("/") 等错误模式
 grep -rn '@router\.get\("\/"\)' app/api/
 grep -rn '@router\.post\("\/"\)' app/api/
 grep -rn '@router\.put\("\/"\)' app/api/
 
-# 搜尋任何以 / 結尾的路由
+# 搜寻任何以 / 结尾的路由
 grep -rn '@router\.\w*\(".*\/"\)' app/api/
 ```
 
-### 前端：搜尋帶尾隨斜線的 API 呼叫
+### 前端：搜寻带尾随斜线的 API 呼叫
 
 ```bash
 cd frontend
 
-# 搜尋 axios 呼叫中的尾隨斜線
+# 搜寻 axios 呼叫中的尾随斜线
 grep -rn "axios\.\w*('/api/.*/')" src/
 grep -rn 'axios\.\w*("/api/.*/")' src/
 ```
 
 ---
 
-## 快速測試
+## 快速测试
 
 ```bash
-# 正確格式 - 應該返回 200
+# 正确格式 - 应该返回 200
 curl -w "\nHTTP: %{http_code}\n" -s -o /dev/null \
   http://localhost:8000/api/profile \
   -H "Authorization: Bearer $TOKEN"
 
-# 錯誤格式 - 應該返回 404
+# 错误格式 - 应该返回 404
 curl -w "\nHTTP: %{http_code}\n" -s -o /dev/null \
   http://localhost:8000/api/profile/ \
   -H "Authorization: Bearer $TOKEN"
@@ -48,7 +48,7 @@ curl -w "\nHTTP: %{http_code}\n" -s -o /dev/null \
 
 ---
 
-## 相關資源
+## 相关资源
 
-- [SKILL.md](../SKILL.md) - 核心規則與範例
-- [RESTful 原則](restful-principles.md)
+- [SKILL.md](../SKILL.md) - 核心规则与范例
+- [RESTful 原则](restful-principles.md)

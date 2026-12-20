@@ -1,36 +1,36 @@
-# Alembic 資料庫遷移
+# Alembic 资料库迁移
 
-這個目錄包含所有資料庫遷移腳本。
+这个目录包含所有资料库迁移脚本。
 
 ## 常用指令
 
-### 建立新的遷移
+### 建立新的迁移
 ```bash
-alembic revision --autogenerate -m "描述變更內容"
+alembic revision --autogenerate -m "描述变更内容"
 ```
 
-### 執行遷移（升級到最新版本）
+### 执行迁移（升级到最新版本）
 ```bash
 alembic upgrade head
 ```
 
-### 回滾一個版本
+### 回滚一个版本
 ```bash
 alembic downgrade -1
 ```
 
-### 查看當前版本
+### 查看当前版本
 ```bash
 alembic current
 ```
 
-### 查看遷移歷史
+### 查看迁移历史
 ```bash
 alembic history
 ```
 
-## 目錄結構
+## 目录结构
 
-- `env.py` - Alembic 環境配置
-- `script.py.mako` - 遷移腳本模板
-- `versions/` - 所有遷移腳本
+- `env.py` - Alembic 环境配置
+- `script.py.mako` - 迁移脚本模板
+- `versions/` - 所有迁移脚本

@@ -22,34 +22,34 @@ router = APIRouter()
 
 @router.get("", response_model=NotificationListResponse)
 async def get_notifications(
-    limit: int = Query(default=20, ge=1, le=100, description="每頁數量"),
+    limit: int = Query(default=20, ge=1, le=100, description="每页数量"),
     offset: int = Query(default=0, ge=0, description="偏移量"),
-    unread_only: bool = Query(default=False, description="只取未讀"),
+    unread_only: bool = Query(default=False, description="只取未读"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """取得通知列表（分頁）"""
-    # 基礎查詢
+    """取得通知列表（分页）"""
+    # 基础查询
     query = select(Notification).where(Notification.user_id == current_user.id)
 
-    # 只取未讀
+    # 只取未读
     if unread_only:
         query = query.where(Notification.is_read == False)  # noqa: E712
 
-    # 排序（最新優先）
+    # 排序（最新优先）
     query = query.order_by(Notification.created_at.desc())
 
-    # 取得總數
+    # 取得总数
     count_query = select(func.count()).select_from(query.subquery())
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
 
-    # 分頁
+    # 分页
     query = query.offset(offset).limit(limit)
     result = await db.execute(query)
     notifications = result.scalars().all()
 
-    # 取得未讀數量
+    # 取得未读数量
     unread_query = select(func.count()).where(
         Notification.user_id == current_user.id,
         Notification.is_read == False,  # noqa: E712
@@ -68,7 +68,7 @@ async def get_notifications(
 async def get_unread_count(
     current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
 ):
-    """取得未讀通知數量"""
+    """取得未读通知数量"""
     query = select(func.count()).where(
         Notification.user_id == current_user.id,
         Notification.is_read == False,  # noqa: E712
@@ -85,8 +85,8 @@ async def mark_as_read(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """標記單個通知為已讀"""
-    # 查詢通知
+    """标记单个通知为已读"""
+    # 查询通知
     result = await db.execute(
         select(Notification).where(
             Notification.id == notification_id, Notification.user_id == current_user.id
@@ -97,7 +97,7 @@ async def mark_as_read(
     if not notification:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="通知不存在")
 
-    # 標記為已讀
+    # 标记为已读
     notification.is_read = True
     await db.commit()
 
@@ -108,7 +108,7 @@ async def mark_as_read(
 async def mark_all_as_read(
     current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
 ):
-    """標記全部通知為已讀"""
+    """标记全部通知为已读"""
     await db.execute(
         update(Notification)
         .where(
@@ -128,7 +128,7 @@ async def mark_as_read_by_match(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """標記指定配對的所有訊息通知為已讀"""
+    """标记指定配对的所有讯息通知为已读"""
     await db.execute(
         update(Notification)
         .where(
@@ -150,8 +150,8 @@ async def delete_notification(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """刪除單個通知"""
-    # 查詢通知
+    """删除单个通知"""
+    # 查询通知
     result = await db.execute(
         select(Notification).where(
             Notification.id == notification_id, Notification.user_id == current_user.id
@@ -162,7 +162,7 @@ async def delete_notification(
     if not notification:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="通知不存在")
 
-    # 刪除
+    # 删除
     await db.delete(notification)
     await db.commit()
 

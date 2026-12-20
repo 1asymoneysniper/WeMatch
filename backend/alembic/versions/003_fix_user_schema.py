@@ -18,19 +18,19 @@ depends_on = None
 
 
 def upgrade() -> None:
-    # 添加缺少的 ban_reason 和 banned_until 欄位
+    # 添加缺少的 ban_reason 和 banned_until 栏位
     op.add_column("users", sa.Column("ban_reason", sa.Text(), nullable=True))
     op.add_column("users", sa.Column("banned_until", sa.DateTime(timezone=True), nullable=True))
 
-    # 如果 email_verification_token 欄位存在但 model 中沒有，則移除它
-    # （暫時註解掉，因為可能還在使用）
+    # 如果 email_verification_token 栏位存在但 model 中没有，则移除它
+    # （暂时注解掉，因为可能还在使用）
     # op.drop_column('users', 'email_verification_token')
 
 
 def downgrade() -> None:
-    # 移除添加的欄位
+    # 移除添加的栏位
     op.drop_column("users", "banned_until")
     op.drop_column("users", "ban_reason")
 
-    # 如果需要，恢復 email_verification_token 欄位
+    # 如果需要，恢复 email_verification_token 栏位
     # op.add_column('users', sa.Column('email_verification_token', sa.String(length=255), nullable=True))

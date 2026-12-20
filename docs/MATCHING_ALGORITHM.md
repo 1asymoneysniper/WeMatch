@@ -1,58 +1,58 @@
-# MergeMeet 配對演算法文檔
+# WeMatch 配对演算法文档
 
-**實現位置**: `backend/app/services/matching_service.py`
+**实现位置**: `backend/app/services/matching_service.py`
 
 ---
 
 ## 📊 演算法概述
 
-MergeMeet 使用**多因素評分系統**計算配對分數（0-100 分），綜合考慮興趣匹配、地理距離、用戶活躍度、檔案完整度和信任分數，為用戶推薦最合適且安全的配對對象。
+WeMatch 使用**多因素评分系统**计算配对分数（0-100 分），综合考虑兴趣匹配、地理距离、用户活跃度、档案完整度和信任分数，为用户推荐最合适且安全的配对对象。
 
-**設計理念**: 簡單但有效，採用業界常見的多因素評分模式，同時整合信任分數保障平台安全。
+**设计理念**: 简单但有效，采用业界常见的多因素评分模式，同时整合信任分数保障平台安全。
 
 ---
 
-## 🎯 評分系統（總分 100 分）
+## 🎯 评分系统（总分 100 分）
 
-### 評分因素權重（v2.0）
+### 评分因素权重（v2.0）
 
-| 因素 | 權重 | 最高分 | 說明 |
+| 因素 | 权重 | 最高分 | 说明 |
 |------|------|--------|------|
-| **興趣匹配** | 50% | 50 分 | 共同興趣數量 |
-| **地理距離** | 20% | 20 分 | 物理距離遠近 |
-| **活躍度** | 20% | 20 分 | 最後上線時間 |
-| **檔案完整度** | 5% | 5 分 | 照片數量和 Bio（v1.0 為 10 分） |
-| **信任分數** | 5% | 5 分 | 用戶信譽評分（v2.0 新增） |
+| **兴趣匹配** | 50% | 50 分 | 共同兴趣数量 |
+| **地理距离** | 20% | 20 分 | 物理距离远近 |
+| **活跃度** | 20% | 20 分 | 最后上线时间 |
+| **档案完整度** | 5% | 5 分 | 照片数量和 Bio（v1.0 为 10 分） |
+| **信任分数** | 5% | 5 分 | 用户信誉评分（v2.0 新增） |
 
 ---
 
-## 📐 詳細評分規則
+## 📐 详细评分规则
 
-### 1. 興趣匹配（50 分）
+### 1. 兴趣匹配（50 分）
 
-**計算方式**: 每個共同興趣 10 分，最多 5 個共同興趣
+**计算方式**: 每个共同兴趣 10 分，最多 5 个共同兴趣
 
 ```python
-user_interests = {"旅遊", "攝影", "美食"}
-candidate_interests = {"旅遊", "攝影", "健身"}
-common_interests = {"旅遊", "攝影"}  # 2 個
+user_interests = {"旅游", "摄影", "美食"}
+candidate_interests = {"旅游", "摄影", "健身"}
+common_interests = {"旅游", "摄影"}  # 2 个
 
 score = min(2 * 10, 50) = 20 分
 ```
 
-**評分表**:
+**评分表**:
 ```
-0 個共同興趣 → 0 分（不太適合）
-1 個共同興趣 → 10 分
-2 個共同興趣 → 20 分
-3 個共同興趣 → 30 分（良好）
-4 個共同興趣 → 40 分（很好）
-5+ 個共同興趣 → 50 分（完美）
+0 个共同兴趣 → 0 分（不太适合）
+1 个共同兴趣 → 10 分
+2 个共同兴趣 → 20 分
+3 个共同兴趣 → 30 分（良好）
+4 个共同兴趣 → 40 分（很好）
+5+ 个共同兴趣 → 50 分（完美）
 ```
 
-**實現代碼**:
+**实现代码**:
 ```python
-# backend/app/services/matching_service.py（calculate_match_score：興趣匹配）
+# backend/app/services/matching_service.py（calculate_match_score：兴趣匹配）
 user_interests = set(user_profile.get("interests", []))
 candidate_interests = set(candidate.get("interests", []))
 common_interests = user_interests & candidate_interests
@@ -61,32 +61,32 @@ score += min(len(common_interests) * 10, 50)
 
 ---
 
-### 2. 地理距離（20 分）
+### 2. 地理距离（20 分）
 
-**計算方式**: 使用 PostGIS 計算球面距離（公里）
+**计算方式**: 使用 PostGIS 计算球面距离（公里）
 
 ```python
-distance_km = 3.5  # PostGIS 自動計算
+distance_km = 3.5  # PostGIS 自动计算
 
 if distance_km < 5:     score = 20 分  # 非常近
 elif distance_km < 10:  score = 15 分  # 近
 elif distance_km < 25:  score = 10 分  # 中等
-elif distance_km < 50:  score = 5 分   # 遠
-else:                   score = 0 分   # 太遠（不會出現）
+elif distance_km < 50:  score = 5 分   # 远
+else:                   score = 0 分   # 太远（不会出现）
 ```
 
-**評分表**:
+**评分表**:
 ```
-0-5 km    → 20 分（同區域，約會方便）
-5-10 km   → 15 分（鄰近區域）
+0-5 km    → 20 分（同区域，约会方便）
+5-10 km   → 15 分（邻近区域）
 10-25 km  → 10 分（同城市）
-25-50 km  → 5 分（不同區域）
-> 50 km   → 0 分（根據偏好設定，不會顯示）
+25-50 km  → 5 分（不同区域）
+> 50 km   → 0 分（根据偏好设定，不会显示）
 ```
 
-**實現代碼**:
+**实现代码**:
 ```python
-# backend/app/services/matching_service.py（_calculate_distance_score 函數）
+# backend/app/services/matching_service.py（_calculate_distance_score 函数）
 def _calculate_distance_score(distance_km: float) -> float:
     if distance_km < 5:
         return 20
@@ -99,49 +99,49 @@ def _calculate_distance_score(distance_km: float) -> float:
     return 0
 ```
 
-**PostGIS 計算**（在查詢時完成）:
+**PostGIS 计算**（在查询时完成）:
 ```python
-# backend/app/services/matching_service.py（browse_candidates：PostGIS 距離計算）
+# backend/app/services/matching_service.py（browse_candidates：PostGIS 距离计算）
 distance_label = (
     func.ST_Distance(
         Profile.location,
         my_profile.location,
-        True  # use_spheroid=True（球面計算）
-    ) / 1000  # 轉換為公里
+        True  # use_spheroid=True（球面计算）
+    ) / 1000  # 转换为公里
 ).label('distance_km')
 ```
 
 ---
 
-### 3. 活躍度（20 分）
+### 3. 活跃度（20 分）
 
-**計算方式**: 根據最後上線時間（last_active）
+**计算方式**: 根据最后上线时间（last_active）
 
-> **實作狀態**: `last_active` 由 `LastActiveMiddleware`（純 ASGI middleware）自動更新，使用 Redis 節流機制，同一用戶每 5 分鐘最多更新一次 DB。
+> **实作状态**: `last_active` 由 `LastActiveMiddleware`（纯 ASGI middleware）自动更新，使用 Redis 节流机制，同一用户每 5 分钟最多更新一次 DB。
 
 ```python
-last_active = datetime.now(UTC) - timedelta(hours=5)  # 5 小時前上線
+last_active = datetime.now(UTC) - timedelta(hours=5)  # 5 小时前上线
 hours_ago = 5
 
-if hours_ago < 1:       score = 20 分  # 剛上線
-elif hours_ago < 24:    score = 15 分  # 今天活躍
-elif hours_ago < 72:    score = 10 分  # 3 天內活躍
-elif hours_ago < 168:   score = 5 分   # 7 天內活躍
-else:                   score = 0 分   # 不活躍
+if hours_ago < 1:       score = 20 分  # 刚上线
+elif hours_ago < 24:    score = 15 分  # 今天活跃
+elif hours_ago < 72:    score = 10 分  # 3 天内活跃
+elif hours_ago < 168:   score = 5 分   # 7 天内活跃
+else:                   score = 0 分   # 不活跃
 ```
 
-**評分表**:
+**评分表**:
 ```
-< 1 小時   → 20 分（線上中，極可能回應）
-< 24 小時  → 15 分（今日活躍，很可能回應）
-< 3 天     → 10 分（本週活躍，可能回應）
-< 7 天     → 5 分（上週活躍，較慢回應）
-> 7 天     → 0 分（不活躍，可能不回應）
+< 1 小时   → 20 分（线上中，极可能回应）
+< 24 小时  → 15 分（今日活跃，很可能回应）
+< 3 天     → 10 分（本周活跃，可能回应）
+< 7 天     → 5 分（上周活跃，较慢回应）
+> 7 天     → 0 分（不活跃，可能不回应）
 ```
 
-**實現代碼**:
+**实现代码**:
 ```python
-# backend/app/services/matching_service.py（_calculate_activity_score 函數）
+# backend/app/services/matching_service.py（_calculate_activity_score 函数）
 def _calculate_activity_score(last_active) -> float:
     if not last_active:
         return 0
@@ -160,32 +160,32 @@ def _calculate_activity_score(last_active) -> float:
 
 ---
 
-### 4. 檔案完整度（5 分）- v2.0 更新
+### 4. 档案完整度（5 分）- v2.0 更新
 
-**計算方式**: 照片數量 + Bio（權重調整）
+**计算方式**: 照片数量 + Bio（权重调整）
 
 ```python
 photo_count = 4
 has_bio = True
 
-照片分數 = min(4 * 0.5, 3) = 2 分  # 每張照片 0.5 分，最多 3 分
-Bio 分數 = 2 分（有）或 0 分（無）
+照片分数 = min(4 * 0.5, 3) = 2 分  # 每张照片 0.5 分，最多 3 分
+Bio 分数 = 2 分（有）或 0 分（无）
 
-總分 = 2 + 2 = 4 分
+总分 = 2 + 2 = 4 分
 ```
 
-**評分表**:
+**评分表**:
 ```
-0 張照片 + 無 Bio  → 0 分（檔案空）
-1-2 張照片 + 無 Bio → 0.5-1 分（檔案不完整）
-3-4 張照片 + 無 Bio → 1.5-2 分（還行）
+0 张照片 + 无 Bio  → 0 分（档案空）
+1-2 张照片 + 无 Bio → 0.5-1 分（档案不完整）
+3-4 张照片 + 无 Bio → 1.5-2 分（还行）
 任意照片 + 有 Bio  → +2 分
-6 張照片 + 有 Bio  → 5 分（完美檔案）
+6 张照片 + 有 Bio  → 5 分（完美档案）
 ```
 
-**實現代碼**:
+**实现代码**:
 ```python
-# backend/app/services/matching_service.py（calculate_match_score：檔案完整度）
+# backend/app/services/matching_service.py（calculate_match_score：档案完整度）
 photo_count = candidate.get("photo_count", 0)
 score += min(photo_count * 0.5, 3)  # 照片：最多 3 分
 if candidate.get("bio"):
@@ -194,155 +194,155 @@ if candidate.get("bio"):
 
 ---
 
-### 5. 信任分數（5 分）- v2.0 新增
+### 5. 信任分数（5 分）- v2.0 新增
 
-**計算方式**: 根據用戶信任分數映射到權重
+**计算方式**: 根据用户信任分数映射到权重
 
 ```python
-trust_score = 65  # 用戶當前信任分數（0-100）
+trust_score = 65  # 用户当前信任分数（0-100）
 
 if trust_score >= 70:    weight = 5.0 分  # 高度信任
 elif trust_score >= 50:  weight = 4.0 分  # 正常
-elif trust_score >= 30:  weight = 2.5 分  # 需關注
+elif trust_score >= 30:  weight = 2.5 分  # 需关注
 elif trust_score >= 20:  weight = 1.0 分  # 受限
 else:                    weight = 0.0 分  # 高度可疑
 ```
 
-**評分表**:
+**评分表**:
 ```
-trust_score = 75  → 5.0 分（優先推薦）
-trust_score = 55  → 4.0 分（正常推薦）
-trust_score = 35  → 2.5 分（降低推薦）
-trust_score = 22  → 1.0 分（極少推薦）
-trust_score = 10  → 0.0 分（幾乎不推薦）
+trust_score = 75  → 5.0 分（优先推荐）
+trust_score = 55  → 4.0 分（正常推荐）
+trust_score = 35  → 2.5 分（降低推荐）
+trust_score = 22  → 1.0 分（极少推荐）
+trust_score = 10  → 0.0 分（几乎不推荐）
 ```
 
 **目的**:
-- 優先推薦高信任度用戶（減少詐騙、騷擾）
-- 降低低信任用戶曝光（保護平台安全）
-- 配合訊息限制（< 20 分用戶每日 20 則上限）
+- 优先推荐高信任度用户（减少诈骗、骚扰）
+- 降低低信任用户曝光（保护平台安全）
+- 配合讯息限制（< 20 分用户每日 20 则上限）
 
-**實現代碼**:
+**实现代码**:
 ```python
-# backend/app/services/matching_service.py（calculate_match_score：信任分數）
-trust_score = candidate.get("trust_score", 50)  # 預設 50 分
+# backend/app/services/matching_service.py（calculate_match_score：信任分数）
+trust_score = candidate.get("trust_score", 50)  # 预设 50 分
 score += _calculate_trust_score_weight(trust_score)
 ```
 
-**函數定義**: `_calculate_trust_score_weight()`（位於 matching_service.py）
+**函数定义**: `_calculate_trust_score_weight()`（位于 matching_service.py）
 
-**信任分數如何變化**: 參見 [TRUST_SCORE_SYSTEM.md](TRUST_SCORE_SYSTEM.md)
+**信任分数如何变化**: 参见 [TRUST_SCORE_SYSTEM.md](TRUST_SCORE_SYSTEM.md)
 
 ---
 
-## 🔍 篩選條件（browse API）
+## 🔍 筛选条件（browse API）
 
-在計算分數前，候選人必須通過以下篩選：
+在计算分数前，候选人必须通过以下筛选：
 
-### 基本篩選
+### 基本筛选
 
 ```python
-# backend/app/services/matching_service.py（browse_candidates：基本篩選）
+# backend/app/services/matching_service.py（browse_candidates：基本筛选）
 1. ✅ 排除自己
-2. ✅ 檔案可見且完整
-3. ✅ 帳號啟用中
-4. ✅ 符合年齡偏好（用戶設定的 min_age ~ max_age）
-5. ✅ 符合距離偏好（PostGIS 範圍查詢）
-6. ✅ 符合性別偏好（male/female/both/all）
+2. ✅ 档案可见且完整
+3. ✅ 帐号启用中
+4. ✅ 符合年龄偏好（用户设定的 min_age ~ max_age）
+5. ✅ 符合距离偏好（PostGIS 范围查询）
+6. ✅ 符合性别偏好（male/female/both/all）
 ```
 
-### 排除已互動用戶
+### 排除已互动用户
 
 ```python
-# backend/app/services/matching_service.py（browse_candidates：排除已互動用戶）
-7. ✅ 排除已喜歡的用戶（likes 表）
-8. ✅ 排除已配對的用戶（matches 表）
-9. ✅ 排除已封鎖的用戶（blocked_users 表）
-10. ✅ 排除封鎖我的用戶（blocked_users 表）
-11. ✅ 排除 24 小時內跳過的用戶（passes 表）
+# backend/app/services/matching_service.py（browse_candidates：排除已互动用户）
+7. ✅ 排除已喜欢的用户（likes 表）
+8. ✅ 排除已配对的用户（matches 表）
+9. ✅ 排除已封锁的用户（blocked_users 表）
+10. ✅ 排除封锁我的用户（blocked_users 表）
+11. ✅ 排除 24 小时内跳过的用户（passes 表）
 ```
 
-### 配對分數門檻
+### 配对分数门槛
 
 ```python
-# backend/app/services/matching_service.py（模組層級常數）
-MIN_MATCH_SCORE = 15.0  # 最低配對分數門檻
+# backend/app/services/matching_service.py（模组层级常数）
+MIN_MATCH_SCORE = 15.0  # 最低配对分数门槛
 
-# 計算分數後過濾（browse_candidates 中）
-12. ✅ 配對分數 >= 15% 才會顯示（兩個例外見下）
+# 计算分数后过滤（browse_candidates 中）
+12. ✅ 配对分数 >= 15% 才会显示（两个例外见下）
 ```
 
-**設計理由**:
-- 低於 15% 的配對幾乎沒有共同點，顯示無意義
-- 提升推薦品質，避免用戶滑過一堆不相關的人
+**设计理由**:
+- 低于 15% 的配对几乎没有共同点，显示无意义
+- 提升推荐品质，避免用户滑过一堆不相关的人
 
-**門檻的兩個例外**:
-- **已喜歡我的人豁免**：配對必成，不該被門檻擋掉（見下方「優先曝光」）
-- **合格池耗盡時自動放寬**：掃描過程中低於門檻者另存，若合格者為零則改回傳這批低分候選人，
-  避免用戶撞上「沒有更多候選人」死路。門檻是內部實作細節，用戶無感，API 回傳格式不變。
-  只要還有任何合格候選人就不會混入低分者。
+**门槛的两个例外**:
+- **已喜欢我的人豁免**：配对必成，不该被门槛挡掉（见下方「优先曝光」）
+- **合格池耗尽时自动放宽**：扫描过程中低于门槛者另存，若合格者为零则改回传这批低分候选人，
+  避免用户撞上「没有更多候选人」死路。门槛是内部实作细节，用户无感，API 回传格式不变。
+  只要还有任何合格候选人就不会混入低分者。
 
 ---
 
-## 💘 已喜歡我的人優先曝光
+## 💘 已喜欢我的人优先曝光
 
-`likes` 表中「對方已喜歡我、我尚未回應」的候選人，原本就在候選池內（排除條件只看我發出的 like），
-但可能被門檻擋掉或排在很後面。為了把註定會成的配對推到眼前：
+`likes` 表中「对方已喜欢我、我尚未回应」的候选人，原本就在候选池内（排除条件只看我发出的 like），
+但可能被门槛挡掉或排在很后面。为了把注定会成的配对推到眼前：
 
 ```python
-# backend/app/services/matching_service.py（模組層級常數）
-LIKED_ME_SORT_BONUS = 15.0  # 只影響排序，不寫進回傳的 match_score
+# backend/app/services/matching_service.py（模组层级常数）
+LIKED_ME_SORT_BONUS = 15.0  # 只影响排序，不写进回传的 match_score
 ```
 
-1. **DB 掃描順序排前**：`ORDER BY CASE(EXISTS likes) , user_id`——browse 是分批掃描、湊滿 limit 就停，
-   若不在 SQL 層排前，排在後面批次的人永遠撈不到
+1. **DB 扫描顺序排前**：`ORDER BY CASE(EXISTS likes) , user_id`——browse 是分批扫描、凑满 limit 就停，
+   若不在 SQL 层排前，排在后面批次的人永远捞不到
 2. **豁免 `MIN_MATCH_SCORE`**
-3. **排序加 +15**：保守加分而非強制置頂，避免低品質暗戀者洗版整個卡堆
+3. **排序加 +15**：保守加分而非强制置顶，避免低品质暗恋者洗版整个卡堆
 
-**紅線**：此訊號只用於排序。卡片上的 `match_score` 維持真實分數，browse 回傳的 `ProfileCard`
-**不帶任何欄位**透露「他喜歡你」。名單要看是在 `/likes-you`（見下節）——那是使用者主動點進去、
-心裡有底的情境；卡堆若也標記出來，用戶會只滑那些人，等於讓演算法失去意義。
-`test_browse_does_not_expose_liked_me_signal` 鎖住此約束。
+**红线**：此讯号只用于排序。卡片上的 `match_score` 维持真实分数，browse 回传的 `ProfileCard`
+**不带任何栏位**透露「他喜欢你」。名单要看是在 `/likes-you`（见下节）——那是使用者主动点进去、
+心里有底的情境；卡堆若也标记出来，用户会只滑那些人，等于让演算法失去意义。
+`test_browse_does_not_expose_liked_me_signal` 锁住此约束。
 
 ---
 
-## 💌 誰喜歡我（likes-you）
+## 💌 谁喜欢我（likes-you）
 
-「已喜歡我的人」在卡堆裡是**暗的**（上一節），要看名單得走獨立端點。免費開放、不做模糊化 teaser。
+「已喜欢我的人」在卡堆里是**暗的**（上一节），要看名单得走独立端点。免费开放、不做模糊化 teaser。
 
 ```
 GET /api/discovery/likes-you?limit=50
-→ list[ProfileCard]   # 依對方喜歡我的時間排序（新到舊）
+→ list[ProfileCard]   # 依对方喜欢我的时间排序（新到旧）
 ```
 
-- 語意是「喜歡我**但我尚未回應**」，從這頁按喜歡**必定觸發配對**（對方已喜歡我）
-- 排除條件刻意與 `_candidate_query()` 對齊：我已喜歡的（互相喜歡必成配對，涵蓋已配對與曾配對）、
-  已配對的（防禦性排除）、雙向封鎖、**24 小時內我跳過的**
-- 與 browse 不同，**不需完成個人檔案即可查看**；瀏覽者未設位置時 `distance_km` 回 `None`
-- 不套 `MIN_MATCH_SCORE`、不算 `match_score`——對方已經表態，分數在這裡沒有意義
-- 「有人喜歡你」通知的文案是「快去看看是誰吧」，點擊直接導向這一頁
+- 语意是「喜欢我**但我尚未回应**」，从这页按喜欢**必定触发配对**（对方已喜欢我）
+- 排除条件刻意与 `_candidate_query()` 对齐：我已喜欢的（互相喜欢必成配对，涵盖已配对与曾配对）、
+  已配对的（防御性排除）、双向封锁、**24 小时内我跳过的**
+- 与 browse 不同，**不需完成个人档案即可查看**；浏览者未设位置时 `distance_km` 回 `None`
+- 不套 `MIN_MATCH_SCORE`、不算 `match_score`——对方已经表态，分数在这里没有意义
+- 「有人喜欢你」通知的文案是「快去看看是谁吧」，点击直接导向这一页
 
 ---
 
-## ↩️ 撤銷跳過（Rewind）
+## ↩️ 撤销跳过（Rewind）
 
-滑錯是真實痛點，尤其鍵盤快捷鍵誤觸。
+滑错是真实痛点，尤其键盘快捷键误触。
 
 ```
 DELETE /api/discovery/pass/{user_id}
-→ { "rewound": true, "message": "已撤銷跳過" }   # 無記錄時 404
+→ { "rewound": true, "message": "已撤销跳过" }   # 无记录时 404
 ```
 
-- 刪掉 `passes` 那筆記錄，對方立即重新回到候選池（24h 排除條件不再命中）
-- **只支援撤銷 Pass**：Like 可能已觸發配對與通知，對方甚至已發訊息，撤銷會傷及對方體驗
-- 前端只記「本 session 從卡堆跳過的最後一位」，撤銷後把卡片放回堆頂；
-  後端回 404（背景 `pass_cleanup.py` 已清掉記錄）視同成功——對方本來就不再被排除
+- 删掉 `passes` 那笔记录，对方立即重新回到候选池（24h 排除条件不再命中）
+- **只支援撤销 Pass**：Like 可能已触发配对与通知，对方甚至已发讯息，撤销会伤及对方体验
+- 前端只记「本 session 从卡堆跳过的最后一位」，撤销后把卡片放回堆顶；
+  后端回 404（背景 `pass_cleanup.py` 已清掉记录）视同成功——对方本来就不再被排除
 
 ---
 
-## 🧭 空池放寬建議（expand-suggestions）
+## 🧭 空池放宽建议（expand-suggestions）
 
-距離、年齡是用戶自訂的偏好，後端**不會**暗中覆寫。候選池為空時，前端另呼叫：
+距离、年龄是用户自订的偏好，后端**不会**暗中覆写。候选池为空时，前端另呼叫：
 
 ```
 GET /api/discovery/expand-suggestions
@@ -352,146 +352,146 @@ GET /api/discovery/expand-suggestions
   ] }
 ```
 
-- 距離 ×2（上限 500 km）、年齡 ±5（18–99），各自試算「放寬後可多看到幾位」，**只回傳有增加的建議**
-- 計數使用與 browse 完全相同的篩選與排除條件（共用 `_candidate_query()`），不套 `MIN_MATCH_SCORE`
-- 前端顯示「距離放寬到 100 公里（+12 位）」一鍵按鈕，點擊後 `PATCH /api/profile` 真的更新偏好再重新載入
-- 已是上限（距離 500 / 年齡 18–99）時不建議；放寬後仍無人則不回任何建議
-- **不會**放回 24 小時內跳過的人——用戶剛明確拒絕的人不該馬上回來，24h 後自然重現
+- 距离 ×2（上限 500 km）、年龄 ±5（18–99），各自试算「放宽后可多看到几位」，**只回传有增加的建议**
+- 计数使用与 browse 完全相同的筛选与排除条件（共用 `_candidate_query()`），不套 `MIN_MATCH_SCORE`
+- 前端显示「距离放宽到 100 公里（+12 位）」一键按钮，点击后 `PATCH /api/profile` 真的更新偏好再重新载入
+- 已是上限（距离 500 / 年龄 18–99）时不建议；放宽后仍无人则不回任何建议
+- **不会**放回 24 小时内跳过的人——用户刚明确拒绝的人不该马上回来，24h 后自然重现
 
 ---
 
-## 📈 實際範例
+## 📈 实际范例
 
-### 範例 1：高分配對（v2.0）
+### 范例 1：高分配对（v2.0）
 
-**用戶 A**:
-- 興趣：旅遊、攝影、美食、健身
-- 位置：台北市中正區
-- 偏好：25-35 歲，50km 內
+**用户 A**:
+- 兴趣：旅游、摄影、美食、健身
+- 位置：台北市中正区
+- 偏好：25-35 岁，50km 内
 
-**候選人 B**:
-- 興趣：旅遊、攝影、美食（3 個共同）
-- 位置：台北市大安區（距離 3km）
-- 活躍度：2 小時前上線
-- 檔案：5 張照片 + Bio
-- 信任分數：75（高度信任）
+**候选人 B**:
+- 兴趣：旅游、摄影、美食（3 个共同）
+- 位置：台北市大安区（距离 3km）
+- 活跃度：2 小时前上线
+- 档案：5 张照片 + Bio
+- 信任分数：75（高度信任）
 
-**評分計算**:
+**评分计算**:
 ```
-興趣匹配：3 × 10 = 30 分
-地理距離：3km < 5km = 20 分
-活躍度：2h < 24h = 15 分
-檔案完整度：2.5 + 2 = 4.5 分
-信任分數：75 ≥ 70 = 5 分
+兴趣匹配：3 × 10 = 30 分
+地理距离：3km < 5km = 20 分
+活跃度：2h < 24h = 15 分
+档案完整度：2.5 + 2 = 4.5 分
+信任分数：75 ≥ 70 = 5 分
 ───────────────────────────
-總分：74.5 分（高配對度）
+总分：74.5 分（高配对度）
 ```
 
 ---
 
-### 範例 2：中等配對（v2.0）
+### 范例 2：中等配对（v2.0）
 
-**用戶 A**:
-- 興趣：閱讀、音樂、電影
+**用户 A**:
+- 兴趣：阅读、音乐、电影
 - 位置：台北市
 
-**候選人 C**:
-- 興趣：音樂、健身（1 個共同）
-- 位置：新北市（距離 15km）
-- 活躍度：5 天前上線
-- 檔案：2 張照片，無 Bio
-- 信任分數：55（正常）
+**候选人 C**:
+- 兴趣：音乐、健身（1 个共同）
+- 位置：新北市（距离 15km）
+- 活跃度：5 天前上线
+- 档案：2 张照片，无 Bio
+- 信任分数：55（正常）
 
-**評分計算**:
+**评分计算**:
 ```
-興趣匹配：1 × 10 = 10 分
-地理距離：15km → 10 分
-活躍度：5 天 → 5 分
-檔案完整度：1 + 0 = 1 分
-信任分數：55 ≥ 50 = 4 分
+兴趣匹配：1 × 10 = 10 分
+地理距离：15km → 10 分
+活跃度：5 天 → 5 分
+档案完整度：1 + 0 = 1 分
+信任分数：55 ≥ 50 = 4 分
 ───────────────────────────
-總分：30 分（中低配對度）
+总分：30 分（中低配对度）
 ```
 
 ---
 
-### 範例 3：低分配對（v2.0）
+### 范例 3：低分配对（v2.0）
 
-**候選人 D**:
-- 興趣：運動、遊戲（0 個共同）
-- 位置：40km 遠
-- 活躍度：10 天前上線
-- 檔案：1 張照片，無 Bio
-- 信任分數：15（受限用戶）
+**候选人 D**:
+- 兴趣：运动、游戏（0 个共同）
+- 位置：40km 远
+- 活跃度：10 天前上线
+- 档案：1 张照片，无 Bio
+- 信任分数：15（受限用户）
 
-**評分計算**:
+**评分计算**:
 ```
-興趣匹配：0 分
-地理距離：40km → 5 分
-活躍度：10 天 → 0 分
-檔案完整度：0.5 + 0 = 0.5 分
-信任分數：15 < 20 = 0 分
+兴趣匹配：0 分
+地理距离：40km → 5 分
+活跃度：10 天 → 0 分
+档案完整度：0.5 + 0 = 0.5 分
+信任分数：15 < 20 = 0 分
 ───────────────────────────
-總分：5.5 分（極低配對度，幾乎不推薦）
+总分：5.5 分（极低配对度，几乎不推荐）
 ```
 
 ---
 
 ## 🚀 API 使用流程
 
-### 瀏覽候選人流程
+### 浏览候选人流程
 
 ```
-1. 用戶請求: GET /api/discovery/browse?limit=20
+1. 用户请求: GET /api/discovery/browse?limit=20
 
-2. 後端處理:
-   a. 取得用戶檔案和偏好設定
-   b. PostGIS 地理查詢（距離篩選）
-   c. 排除已互動用戶（喜歡、配對、封鎖、跳過）
-   d. 取 limit × 3 個候選人，已喜歡我的人排在掃描順序最前
-      （候選人不足時會分批續撈，每批 limit×3，最多 10 批）
-   e. 計算每個候選人的配對分數與共同興趣（common_interests）
-   f. 門檻過濾（已喜歡我的豁免；低分者另存，合格池空時作為放寬結果）
-   g. 依排序分數（match_score + 已喜歡我 +15）排序
-   h. 返回 top limit 個
+2. 后端处理:
+   a. 取得用户档案和偏好设定
+   b. PostGIS 地理查询（距离筛选）
+   c. 排除已互动用户（喜欢、配对、封锁、跳过）
+   d. 取 limit × 3 个候选人，已喜欢我的人排在扫描顺序最前
+      （候选人不足时会分批续捞，每批 limit×3，最多 10 批）
+   e. 计算每个候选人的配对分数与共同兴趣（common_interests）
+   f. 门槛过滤（已喜欢我的豁免；低分者另存，合格池空时作为放宽结果）
+   g. 依排序分数（match_score + 已喜欢我 +15）排序
+   h. 返回 top limit 个
 
-3. 前端顯示:
-   - 卡片堆疊（顯示前 3 張）
-   - 顯示配對分數百分比、共同興趣排前並高亮（詳情彈窗另有「你們都喜歡」區塊）
-   - 用戶可透過按鈕或鍵盤快捷鍵喜歡或跳過
-   - 跳過後可按「↩ 上一個」撤銷（DELETE /api/discovery/pass/{user_id}）
-   - 候選池為空 → 呼叫 expand-suggestions，顯示一鍵放寬距離／年齡按鈕
+3. 前端显示:
+   - 卡片堆叠（显示前 3 张）
+   - 显示配对分数百分比、共同兴趣排前并高亮（详情弹窗另有「你们都喜欢」区块）
+   - 用户可透过按钮或键盘快捷键喜欢或跳过
+   - 跳过后可按「↩ 上一个」撤销（DELETE /api/discovery/pass/{user_id}）
+   - 候选池为空 → 呼叫 expand-suggestions，显示一键放宽距离／年龄按钮
 ```
 
-### 配對列表流程
+### 配对列表流程
 
-`GET /api/discovery/matches` 除了配對本身，也回傳與探索卡片同一套衍生資訊，讓列表能呈現「為什麼配上」：
+`GET /api/discovery/matches` 除了配对本身，也回传与探索卡片同一套衍生资讯，让列表能呈现「为什么配上」：
 
-- `distance_km`：與瀏覽者的距離，用 PostGIS `ST_Distance` 在同一次批次查詢裡算出（不額外發查詢）；
-  瀏覽者未設定位置時為 `None`。注意 **0 公里是合法值**，前端判斷有無資料要用 `!= null` 而非 falsy
-- `common_interests`：共用 `compute_common_interests()`，與卡片的配對理由同一份邏輯
-- `last_active`：供前端顯示在線狀態
+- `distance_km`：与浏览者的距离，用 PostGIS `ST_Distance` 在同一次批次查询里算出（不额外发查询）；
+  浏览者未设定位置时为 `None`。注意 **0 公里是合法值**，前端判断有无资料要用 `!= null` 而非 falsy
+- `common_interests`：共用 `compute_common_interests()`，与卡片的配对理由同一份逻辑
+- `last_active`：供前端显示在线状态
 
-瀏覽者未建檔不阻擋配對列表（視為無興趣、無位置），畢竟配對早已成立。
+浏览者未建档不阻挡配对列表（视为无兴趣、无位置），毕竟配对早已成立。
 
-### 分數計算流程
+### 分数计算流程
 
 ```
-用戶檔案 + 候選人檔案
+用户档案 + 候选人档案
     ↓
 MatchingService.calculate_match_score()
     ↓
-計算 5 個因素分數（興趣、距離、活躍度、完整度、信任）
+计算 5 个因素分数（兴趣、距离、活跃度、完整度、信任）
     ↓
-加總（最高 100 分）
+加总（最高 100 分）
     ↓
-返回配對分數
+返回配对分数
 ```
 
 ---
 
-## 📖 相關文檔
+## 📖 相关文档
 
-- [技術架構](./ARCHITECTURE.md) - 系統整體架構
-- [開發路線圖](./ROADMAP.md) - 未來規劃（含配對演算法優化）
-- [API 文檔](http://localhost:8000/docs) - FastAPI Swagger UI
+- [技术架构](./ARCHITECTURE.md) - 系统整体架构
+- [开发路线图](./ROADMAP.md) - 未来规划（含配对演算法优化）
+- [API 文档](http://localhost:8000/docs) - FastAPI Swagger UI

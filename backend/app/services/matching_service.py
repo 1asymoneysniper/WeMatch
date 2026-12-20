@@ -1,4 +1,4 @@
-"""配對推薦服務"""
+"""配对推荐服务"""
 
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -14,17 +14,17 @@ from app.models.profile import Profile
 from app.models.user import User
 from app.schemas.discovery import ExpandSuggestion, ProfileCard
 
-# 配對分數最低門檻（低於此分數的用戶不會出現在探索列表）
+# 配对分数最低门槛（低于此分数的用户不会出现在探索列表）
 MIN_MATCH_SCORE = 15.0
 
-# browse_candidates 分批撈取的批次上限（避免極端情況下掃描整個候選池）
+# browse_candidates 分批捞取的批次上限（避免极端情况下扫描整个候选池）
 MAX_BROWSE_BATCHES = 10
 
-# 「已喜歡我」的候選人排序加權（只影響排序，不寫進回傳的 match_score）
-# 把註定會成的配對推前，但採保守加分而非強制置頂，避免低品質暗戀者洗版整個卡堆
+# 「已喜欢我」的候选人排序加权（只影响排序，不写进回传的 match_score）
+# 把注定会成的配对推前，但采保守加分而非强制置顶，避免低品质暗恋者洗版整个卡堆
 LIKED_ME_SORT_BONUS = 15.0
 
-# 空池放寬建議的邊界（與 schemas/profile.py 的偏好驗證範圍一致）
+# 空池放宽建议的边界（与 schemas/profile.py 的偏好验证范围一致）
 MAX_DISTANCE_KM = 500
 MIN_AGE = 18
 MAX_AGE = 99
@@ -34,12 +34,12 @@ AGE_EXPAND_STEP = 5
 def compute_common_interests(
     viewer_interests: list[str], candidate_interests: list[str]
 ) -> list[str]:
-    """取出雙方共同興趣，依候選人興趣順序輸出（去重）
+    """取出双方共同兴趣，依候选人兴趣顺序输出（去重）
 
-    與 calculate_match_score 內的交集邏輯一致，但獨立成純函式
-    以免更動既有評分函式簽名；回傳 list 而非 set 是為了輸出順序穩定。
+    与 calculate_match_score 内的交集逻辑一致，但独立成纯函式
+    以免更动既有评分函式签名；回传 list 而非 set 是为了输出顺序稳定。
 
-    探索候選人（browse_candidates）與配對列表（get_matches）共用，故為公開函式。
+    探索候选人（browse_candidates）与配对列表（get_matches）共用，故为公开函式。
     """
     viewer_set = set(viewer_interests)
     seen: set[str] = set()
@@ -52,13 +52,13 @@ def compute_common_interests(
 
 
 def _calculate_distance_score(distance_km: float) -> float:
-    """計算距離分數（最高 20 分）
+    """计算距离分数（最高 20 分）
 
     Args:
-        distance_km: 距離（公里）
+        distance_km: 距离（公里）
 
     Returns:
-        距離分數
+        距离分数
     """
     if distance_km < 5:
         return 20
@@ -72,19 +72,19 @@ def _calculate_distance_score(distance_km: float) -> float:
 
 
 def _calculate_activity_score(last_active) -> float:
-    """計算活躍度分數（最高 20 分）
+    """计算活跃度分数（最高 20 分）
 
     Args:
-        last_active: 最後活躍時間
+        last_active: 最后活跃时间
 
     Returns:
-        活躍度分數
+        活跃度分数
     """
     if not last_active:
         return 0
 
     if isinstance(last_active, str):
-        last_active = datetime.fromisoformat(last_active)  # Python 3.11+ 已支援 "Z" 結尾
+        last_active = datetime.fromisoformat(last_active)  # Python 3.11+ 已支援 "Z" 结尾
 
     hours_ago = (datetime.now(UTC) - last_active).total_seconds() / 3600
 
@@ -100,41 +100,41 @@ def _calculate_activity_score(last_active) -> float:
 
 
 def _calculate_completeness_score(candidate: dict) -> float:
-    """計算檔案完整度分數（最高 5 分）
+    """计算档案完整度分数（最高 5 分）
 
-    權重調整：原 10 分改為 5 分，騰出 5 分給信任分數
+    权重调整：原 10 分改为 5 分，腾出 5 分给信任分数
 
     Args:
-        candidate: 候選人資料
+        candidate: 候选人资料
 
     Returns:
-        完整度分數
+        完整度分数
     """
     score = 0.0
-    # 照片：每張 0.5 分，最多 3 分
+    # 照片：每张 0.5 分，最多 3 分
     photo_count = candidate.get("photo_count", 0)
     score += min(photo_count * 0.5, 3)
-    # 自我介紹：2 分
+    # 自我介绍：2 分
     if candidate.get("bio"):
         score += 2
     return score
 
 
 def _calculate_trust_score_weight(trust_score: int) -> float:
-    """計算信任分數權重（最高 5 分）
+    """计算信任分数权重（最高 5 分）
 
-    信任分數映射：
+    信任分数映射：
     - trust_score >= 70: 5 分（高度信任）
     - trust_score >= 50: 4 分（正常）
-    - trust_score >= 30: 2.5 分（需關注）
+    - trust_score >= 30: 2.5 分（需关注）
     - trust_score >= 20: 1 分（受限）
     - trust_score < 20: 0 分（高度可疑）
 
     Args:
-        trust_score: 用戶信任分數 (0-100)
+        trust_score: 用户信任分数 (0-100)
 
     Returns:
-        信任權重分數
+        信任权重分数
     """
     if trust_score >= 70:
         return 5.0
@@ -148,45 +148,45 @@ def _calculate_trust_score_weight(trust_score: int) -> float:
 
 
 class MatchingService:
-    """配對推薦服務"""
+    """配对推荐服务"""
 
     def calculate_match_score(self, user_profile: dict, candidate: dict) -> float:
         """
-        計算配對分數
+        计算配对分数
 
-        評分因素（總分 100 分）:
-        - 興趣匹配: 50 分 (每個共同興趣 10 分)
-        - 距離: 20 分
-        - 活躍度: 20 分
-        - 檔案完整度: 5 分（原 10 分）
-        - 信任分數: 5 分（新增）
+        评分因素（总分 100 分）:
+        - 兴趣匹配: 50 分 (每个共同兴趣 10 分)
+        - 距离: 20 分
+        - 活跃度: 20 分
+        - 档案完整度: 5 分（原 10 分）
+        - 信任分数: 5 分（新增）
 
         Args:
-            user_profile: 當前用戶的檔案資料
-            candidate: 候選人的檔案資料
+            user_profile: 当前用户的档案资料
+            candidate: 候选人的档案资料
 
         Returns:
-            配對分數 (0-100)
+            配对分数 (0-100)
         """
         score = 0.0
 
-        # 1. 興趣匹配（最高 50 分）
+        # 1. 兴趣匹配（最高 50 分）
         user_interests = set(user_profile.get("interests", []))
         candidate_interests = set(candidate.get("interests", []))
         common_interests = user_interests & candidate_interests
         score += min(len(common_interests) * 10, 50)
 
-        # 2. 距離因素（最高 20 分）
+        # 2. 距离因素（最高 20 分）
         score += _calculate_distance_score(candidate.get("distance_km", 999))
 
-        # 3. 活躍度（最高 20 分）
+        # 3. 活跃度（最高 20 分）
         score += _calculate_activity_score(candidate.get("last_active"))
 
-        # 4. 檔案完整度（最高 5 分）
+        # 4. 档案完整度（最高 5 分）
         score += _calculate_completeness_score(candidate)
 
-        # 5. 信任分數（最高 5 分）
-        trust_score = candidate.get("trust_score", 50)  # 預設 50 分
+        # 5. 信任分数（最高 5 分）
+        trust_score = candidate.get("trust_score", 50)  # 预设 50 分
         score += _calculate_trust_score_weight(trust_score)
 
         return min(score, 100)
@@ -200,12 +200,12 @@ class MatchingService:
         max_age: int,
         max_distance_km: int,
     ) -> Select:
-        """建立候選人篩選查詢（browse 與空池放寬建議共用，確保條件不漂移）
+        """建立候选人筛选查询（browse 与空池放宽建议共用，确保条件不漂移）
 
-        條件：可見、完整、啟用、年齡區間、距離內、性別偏好，
-        並排除已喜歡、已配對、已封鎖（雙向）、24h 內跳過的用戶。
+        条件：可见、完整、启用、年龄区间、距离内、性别偏好，
+        并排除已喜欢、已配对、已封锁（双向）、24h 内跳过的用户。
 
-        回傳 ``select(Profile)``，呼叫端可再 ``add_columns`` / ``options`` / ``order_by``，
+        回传 ``select(Profile)``，呼叫端可再 ``add_columns`` / ``options`` / ``order_by``，
         或包成 subquery 做 count。
         """
         today = datetime.today().date()
@@ -221,21 +221,21 @@ class MatchingService:
                     Profile.is_visible.is_(True),
                     Profile.is_complete.is_(True),
                     User.is_active.is_(True),
-                    # 年齡篩選：生日恰為 min_birth_date 者今天滿 max_age + 1 歲，須排除
+                    # 年龄筛选：生日恰为 min_birth_date 者今天满 max_age + 1 岁，须排除
                     User.date_of_birth > min_birth_date,
                     User.date_of_birth <= max_birth_date,
-                    # 距離篩選 (PostGIS)
+                    # 距离筛选 (PostGIS)
                     ST_DWithin(
                         Profile.location,
                         my_profile.location,
-                        max_distance_km * 1000,  # 轉換為公尺
-                        True,  # use_spheroid=True，使用球面計算
+                        max_distance_km * 1000,  # 转换为公尺
+                        True,  # use_spheroid=True，使用球面计算
                     ),
                 )
             )
         )
 
-        # 性別篩選
+        # 性别筛选
         gender_preference = my_profile.gender_preference
         if gender_preference and gender_preference != "all":
             if gender_preference == "both":
@@ -243,13 +243,13 @@ class MatchingService:
             else:
                 query = query.where(Profile.gender == gender_preference)
 
-        # 排除用戶：已喜歡、已配對、已封鎖（雙向）、24h 內跳過
-        # 合併成一個 UNION 子查詢，只做一次 anti-join
+        # 排除用户：已喜欢、已配对、已封锁（双向）、24h 内跳过
+        # 合并成一个 UNION 子查询，只做一次 anti-join
         pass_cutoff = datetime.now(UTC) - timedelta(hours=24)
         excluded_users = union_all(
-            # 已喜歡的用戶
+            # 已喜欢的用户
             select(Like.to_user_id.label("user_id")).where(Like.from_user_id == viewer_id),
-            # 已配對的用戶
+            # 已配对的用户
             select(
                 case((Match.user1_id == viewer_id, Match.user2_id), else_=Match.user1_id).label(
                     "user_id"
@@ -258,15 +258,15 @@ class MatchingService:
                 or_(Match.user1_id == viewer_id, Match.user2_id == viewer_id),
                 Match.status == "ACTIVE",
             ),
-            # 我封鎖的用戶
+            # 我封锁的用户
             select(BlockedUser.blocked_id.label("user_id")).where(
                 BlockedUser.blocker_id == viewer_id
             ),
-            # 封鎖我的用戶
+            # 封锁我的用户
             select(BlockedUser.blocker_id.label("user_id")).where(
                 BlockedUser.blocked_id == viewer_id
             ),
-            # 24h 內跳過的用戶
+            # 24h 内跳过的用户
             select(Pass.to_user_id.label("user_id")).where(
                 Pass.from_user_id == viewer_id,
                 Pass.passed_at > pass_cutoff,
@@ -281,47 +281,47 @@ class MatchingService:
         my_profile: Profile,
         limit: int,
     ) -> list[ProfileCard]:
-        """瀏覽可配對候選人
+        """浏览可配对候选人
 
-        依偏好設定（年齡、距離、性別）過濾，排除已喜歡、已配對、已封鎖（雙向）、
-        24h 內跳過的用戶，計算配對分數後過濾低分者並依分數排序。
+        依偏好设定（年龄、距离、性别）过滤，排除已喜欢、已配对、已封锁（双向）、
+        24h 内跳过的用户，计算配对分数后过滤低分者并依分数排序。
 
-        「已喜歡我」的候選人優先曝光：DB 掃描順序排前（確保會被撈到）、
-        豁免 MIN_MATCH_SCORE 門檻、排序加 LIKED_ME_SORT_BONUS。
-        此訊號只用於排序，**不可**透過 ProfileCard 洩漏給前端。
+        「已喜欢我」的候选人优先曝光：DB 扫描顺序排前（确保会被捞到）、
+        豁免 MIN_MATCH_SCORE 门槛、排序加 LIKED_ME_SORT_BONUS。
+        此讯号只用于排序，**不可**透过 ProfileCard 泄漏给前端。
 
-        空池放寬：合格池（>= MIN_MATCH_SCORE）耗盡時，改回傳掃描到的低分候選人，
-        避免用戶撞上「沒有更多候選人」死路。門檻是內部實作細節，用戶無感，
-        故不回報放寬狀態；距離／年齡等用戶自訂偏好則由 expand_suggestions 另行建議。
+        空池放宽：合格池（>= MIN_MATCH_SCORE）耗尽时，改回传扫描到的低分候选人，
+        避免用户撞上「没有更多候选人」死路。门槛是内部实作细节，用户无感，
+        故不回报放宽状态；距离／年龄等用户自订偏好则由 expand_suggestions 另行建议。
 
-        分批撈取：每批 limit*3 筆，過濾低分者後不足 limit 筆就再撈下一批，
-        直到湊滿、掃完候選池或達 MAX_BROWSE_BATCHES 上限。
+        分批捞取：每批 limit*3 笔，过滤低分者后不足 limit 笔就再捞下一批，
+        直到凑满、扫完候选池或达 MAX_BROWSE_BATCHES 上限。
 
         Args:
-            db: 資料庫 session
-            viewer_id: 瀏覽者的 user_id
-            my_profile: 瀏覽者的 Profile（需預先加載 interests）
-            limit: 返回數量上限
+            db: 资料库 session
+            viewer_id: 浏览者的 user_id
+            my_profile: 浏览者的 Profile（需预先加载 interests）
+            limit: 返回数量上限
 
         Returns:
-            依配對分數排序（高到低）的 ProfileCard 列表
+            依配对分数排序（高到低）的 ProfileCard 列表
         """
         min_age = my_profile.min_age_preference or 18
         max_age = my_profile.max_age_preference or 99
         max_distance_km = my_profile.max_distance_km or 50
         today = datetime.today().date()
 
-        # 計算距離作為標籤，避免 N+1 查詢
+        # 计算距离作为标签，避免 N+1 查询
         distance_label = (
             func.ST_Distance(
                 Profile.location,
                 my_profile.location,
                 True,  # use_spheroid=True
             )
-            / 1000  # 轉換為公里
+            / 1000  # 转换为公里
         ).label("distance_km")
 
-        # 已喜歡我的候選人先掃（否則湊滿 limit 就停，排在後面批次的永遠撈不到）
+        # 已喜欢我的候选人先扫（否则凑满 limit 就停，排在后面批次的永远捞不到）
         liked_me = exists(
             select(Like.id).where(
                 Like.from_user_id == Profile.user_id, Like.to_user_id == viewer_id
@@ -341,11 +341,11 @@ class MatchingService:
                 selectinload(Profile.photos),
                 selectinload(Profile.interests),
             )
-            # 固定排序（喜歡我的優先，其餘依 user_id），確保 offset 分頁不重複、不遺漏
+            # 固定排序（喜欢我的优先，其余依 user_id），确保 offset 分页不重复、不遗漏
             .order_by(case((liked_me, 0), else_=1), Profile.user_id)
         )
 
-        # 瀏覽者資料（每批共用；評分只用到興趣，偏好條件已在查詢中過濾）
+        # 浏览者资料（每批共用；评分只用到兴趣，偏好条件已在查询中过滤）
         user_data = {"interests": [interest.name for interest in my_profile.interests]}
 
         liked_me_ids: set[uuid.UUID] = set(
@@ -355,9 +355,9 @@ class MatchingService:
         )
 
         batch_size = limit * 3
-        # (排序分數, 卡片)：排序分數含 liked_me 加權，卡片的 match_score 維持真實分數
+        # (排序分数, 卡片)：排序分数含 liked_me 加权，卡片的 match_score 维持真实分数
         scored_cards: list[tuple[float, ProfileCard]] = []
-        # 低於門檻者另存，只在合格池為空時作為放寬結果回傳
+        # 低于门槛者另存，只在合格池为空时作为放宽结果回传
         below_threshold: list[tuple[float, ProfileCard]] = []
 
         for batch_index in range(MAX_BROWSE_BATCHES):
@@ -365,14 +365,14 @@ class MatchingService:
             rows = result.all()
 
             for profile, distance_km in rows:
-                # 計算年齡
+                # 计算年龄
                 age = relativedelta(today, profile.user.date_of_birth).years
 
-                # 取得興趣標籤與照片（僅公開可見照片，排除審核駁回）
+                # 取得兴趣标签与照片（仅公开可见照片，排除审核驳回）
                 interests = [interest.name for interest in profile.interests]
                 photos = [photo.url for photo in profile.public_photos]
 
-                # 計算配對分數
+                # 计算配对分数
                 match_score = self.calculate_match_score(
                     user_data,
                     {
@@ -401,21 +401,21 @@ class MatchingService:
                     match_score=round(match_score, 1),
                 )
 
-                # 低於門檻者先擱置（已喜歡我的豁免：配對必成，不該被門檻擋掉）
+                # 低于门槛者先搁置（已喜欢我的豁免：配对必成，不该被门槛挡掉）
                 if match_score < MIN_MATCH_SCORE and not is_liked_me:
                     below_threshold.append((sort_score, card))
                 else:
                     scored_cards.append((sort_score, card))
 
-            # 已湊滿或候選池已掃完
+            # 已凑满或候选池已扫完
             if len(scored_cards) >= limit or len(rows) < batch_size:
                 break
 
-        # 合格池耗盡 → 放寬門檻，回傳低分候選人
+        # 合格池耗尽 → 放宽门槛，回传低分候选人
         if not scored_cards:
             scored_cards = below_threshold
 
-        # 依排序分數（含 liked_me 加權）高到低排序並限制返回數量
+        # 依排序分数（含 liked_me 加权）高到低排序并限制返回数量
         scored_cards.sort(key=lambda item: item[0], reverse=True)
         return [card for _, card in scored_cards[:limit]]
 
@@ -425,13 +425,13 @@ class MatchingService:
         viewer_id: uuid.UUID,
         my_profile: Profile,
     ) -> list[ExpandSuggestion]:
-        """空池時的偏好放寬建議
+        """空池时的偏好放宽建议
 
-        分別試算「距離 ×2（上限 MAX_DISTANCE_KM）」與「年齡 ±AGE_EXPAND_STEP（18–99）」
-        能多看到幾位候選人，只回傳有增加的建議。不自動修改偏好——
-        放寬是用戶的決定，由前端一鍵套用。
+        分别试算「距离 ×2（上限 MAX_DISTANCE_KM）」与「年龄 ±AGE_EXPAND_STEP（18–99）」
+        能多看到几位候选人，只回传有增加的建议。不自动修改偏好——
+        放宽是用户的决定，由前端一键套用。
 
-        計數不套用 MIN_MATCH_SCORE（browse 已會在合格池空時放寬門檻）。
+        计数不套用 MIN_MATCH_SCORE（browse 已会在合格池空时放宽门槛）。
         """
         min_age = my_profile.min_age_preference or 18
         max_age = my_profile.max_age_preference or 99
@@ -486,5 +486,5 @@ class MatchingService:
         return suggestions
 
 
-# 單例模式
+# 单例模式
 matching_service = MatchingService()

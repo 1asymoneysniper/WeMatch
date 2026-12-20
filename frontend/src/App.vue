@@ -4,10 +4,10 @@
       <n-dialog-provider>
         <n-notification-provider>
           <div id="app">
-            <!-- 全域導航欄（已登入時顯示） -->
+            <!-- 全域导航栏（已登入时显示） -->
             <NavBar />
 
-            <!-- 主要內容區域 -->
+            <!-- 主要内容区域 -->
             <main :class="{ 'with-navbar': userStore.isAuthenticated }">
               <RouterView />
             </main>
@@ -35,42 +35,42 @@ const notificationStore = useNotificationStore()
 const chatStore = useChatStore()
 const profileStore = useProfileStore()
 
-// 初始化：從 token 恢復用戶資料
+// 初始化：从 token 恢复用户资料
 onMounted(() => {
   userStore.initializeFromToken()
 
-  // 初始化通知監聽器（註冊三種通知類型的處理器）
+  // 初始化通知监听器（注册三种通知类型的处理器）
   notificationStore.initNotificationListeners()
 
-  // 初始化聊天訊息處理器
+  // 初始化聊天讯息处理器
   chatStore.initChatHandlers()
 
-  // 啟動全域 WebSocket 自動連接監聽
+  // 启动全域 WebSocket 自动连接监听
   wsStore.initAutoConnect()
 })
 
-// 統一處理登入/登出狀態變化（包含頁面刷新時的初始載入）
+// 统一处理登入/登出状态变化（包含页面刷新时的初始载入）
 watch(
   () => userStore.isAuthenticated,
   async (isAuth) => {
     if (isAuth) {
-      // 用戶登入時，並行載入 profile 和通知
+      // 用户登入时，并行载入 profile 和通知
       await Promise.all([
         profileStore.fetchProfile().catch(() => {
-          // Profile 不存在是正常情況（新用戶）
+          // Profile 不存在是正常情况（新用户）
         }),
         notificationStore.fetchNotifications().catch((err) => {
           console.error('Failed to fetch notifications:', err)
         })
       ])
     } else {
-      // 用戶登出時，重置狀態
+      // 用户登出时，重置状态
       profileStore.$reset()
       notificationStore.$reset()
       chatStore.$reset()
     }
   },
-  { immediate: true } // 頁面載入時立即執行，處理刷新情況
+  { immediate: true } // 页面载入时立即执行，处理刷新情况
 )
 </script>
 
@@ -90,16 +90,16 @@ body {
   min-height: 100vh;
 }
 
-/* 有導航欄時，主要內容區域需要留出頂部空間 */
+/* 有导航栏时，主要内容区域需要留出顶部空间 */
 main.with-navbar {
   padding-top: 56px; /* NavBar 高度 */
 }
 
-/* Naive UI n-avatar 的 object-fit prop 無預設值（undefined → fill），
- * 非正方形照片會被拉伸變形，全域強制 cover 防漏（含 fallback-src 的 img） */
+/* Naive UI n-avatar 的 object-fit prop 无预设值（undefined → fill），
+ * 非正方形照片会被拉伸变形，全域强制 cover 防漏（含 fallback-src 的 img） */
 .n-avatar img {
   object-fit: cover;
 }
 
-/* prefers-reduced-motion 由 tokens.css 全域處理，此處不重複 */
+/* prefers-reduced-motion 由 tokens.css 全域处理，此处不重复 */
 </style>

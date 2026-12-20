@@ -1,6 +1,6 @@
 <template>
   <div :class="['message-bubble', isOwn ? 'message-own' : 'message-other']">
-    <!-- 對方頭像 (只在對方訊息顯示) -->
+    <!-- 对方头像 (只在对方讯息显示) -->
     <div v-if="!isOwn && showAvatar" class="message-avatar">
       <n-avatar
         :src="otherUserAvatar"
@@ -11,9 +11,9 @@
       />
     </div>
 
-    <!-- 訊息內容 -->
+    <!-- 讯息内容 -->
     <div class="message-content-wrapper">
-      <!-- 文字訊息（自己的訊息可以右鍵刪除） -->
+      <!-- 文字讯息（自己的讯息可以右键删除） -->
       <template v-if="isTextMessage">
         <n-dropdown
           v-if="isOwn"
@@ -34,7 +34,7 @@
           </div>
         </n-dropdown>
 
-        <!-- 對方的訊息（不可刪除） -->
+        <!-- 对方的讯息（不可删除） -->
         <div
           v-else
           :class="[
@@ -46,7 +46,7 @@
         </div>
       </template>
 
-      <!-- 圖片/GIF 訊息 -->
+      <!-- 图片/GIF 讯息 -->
       <template v-else-if="isImageMessage">
         <n-dropdown
           v-if="isOwn"
@@ -61,27 +61,27 @@
             @click="handleImageClick"
             @contextmenu.prevent="handleContextMenu"
           >
-            <img :src="imageContent.thumbnail_url" :alt="isGif ? 'GIF' : '圖片'" loading="lazy" />
+            <img :src="imageContent.thumbnail_url" :alt="isGif ? 'GIF' : '图片'" loading="lazy" />
             <div v-if="isGif" class="gif-badge">GIF</div>
           </div>
         </n-dropdown>
 
-        <!-- 對方的圖片（不可刪除） -->
+        <!-- 对方的图片（不可删除） -->
         <div v-else class="message-image" @click="handleImageClick">
-          <img :src="imageContent.thumbnail_url" :alt="isGif ? 'GIF' : '圖片'" loading="lazy" />
+          <img :src="imageContent.thumbnail_url" :alt="isGif ? 'GIF' : '图片'" loading="lazy" />
           <div v-if="isGif" class="gif-badge">GIF</div>
         </div>
       </template>
 
-      <!-- 訊息資訊 (時間、已讀狀態) -->
+      <!-- 讯息资讯 (时间、已读状态) -->
       <div class="message-info">
         <span class="message-time">{{ formattedTime }}</span>
-        <span v-if="isOwn && message.is_read" class="message-status"> ✓✓ 已讀 </span>
-        <span v-else-if="isOwn" class="message-status"> ✓ 已送達 </span>
+        <span v-if="isOwn && message.is_read" class="message-status"> ✓✓ 已读 </span>
+        <span v-else-if="isOwn" class="message-status"> ✓ 已送达 </span>
       </div>
     </div>
 
-    <!-- 空白佔位 (避免頭像影響排版) -->
+    <!-- 空白占位 (避免头像影响排版) -->
     <div v-if="isOwn" class="message-spacer"></div>
   </div>
 </template>
@@ -115,7 +115,7 @@ const emit = defineEmits(['delete', 'preview-image'])
 const defaultAvatar = '/default-avatar.svg'
 const showDropdown = ref(false)
 
-// 判斷訊息類型
+// 判断讯息类型
 const isTextMessage = computed(() => {
   return !props.message.message_type || props.message.message_type === 'TEXT'
 })
@@ -128,13 +128,13 @@ const isGif = computed(() => {
   return props.message.message_type === 'GIF'
 })
 
-// 解析圖片內容
+// 解析图片内容
 const imageContent = computed(() => {
   if (!isImageMessage.value) return null
   try {
     return JSON.parse(props.message.content)
   } catch {
-    // 如果解析失敗，假設 content 本身就是 URL
+    // 如果解析失败，假设 content 本身就是 URL
     return {
       image_url: props.message.content,
       thumbnail_url: props.message.content
@@ -142,22 +142,22 @@ const imageContent = computed(() => {
   }
 })
 
-// 右鍵選單選項
+// 右键选单选项
 const dropdownOptions = [
   {
-    label: '刪除訊息',
+    label: '删除讯息',
     key: 'delete',
     icon: () => h(NIcon, null, { default: () => h(TrashOutline) })
   }
 ]
 
-// 處理右鍵點擊
+// 处理右键点击
 const handleContextMenu = (e) => {
   e.preventDefault()
   showDropdown.value = true
 }
 
-// 處理選單選擇
+// 处理选单选择
 const handleDropdownSelect = (key) => {
   if (key === 'delete') {
     emit('delete', props.message.id)
@@ -165,14 +165,14 @@ const handleDropdownSelect = (key) => {
   showDropdown.value = false
 }
 
-// 處理圖片點擊（放大查看）
+// 处理图片点击（放大查看）
 const handleImageClick = () => {
   if (imageContent.value) {
     emit('preview-image', imageContent.value.image_url)
   }
 }
 
-// 格式化時間
+// 格式化时间
 const formattedTime = computed(() => {
   if (!props.message.sent_at) return ''
 
@@ -183,9 +183,9 @@ const formattedTime = computed(() => {
   const diffHours = Math.floor(diffMs / 3600000)
   const diffDays = Math.floor(diffMs / 86400000)
 
-  if (diffMins < 1) return '剛剛'
-  if (diffMins < 60) return `${diffMins} 分鐘前`
-  if (diffHours < 24) return `${diffHours} 小時前`
+  if (diffMins < 1) return '刚刚'
+  if (diffMins < 60) return `${diffMins} 分钟前`
+  if (diffHours < 24) return `${diffHours} 小时前`
   if (diffDays < 7) return `${diffDays} 天前`
 
   return date.toLocaleDateString('zh-TW', {
@@ -255,7 +255,7 @@ const formattedTime = computed(() => {
   border-bottom-left-radius: 4px;
 }
 
-/* 圖片訊息樣式 */
+/* 图片讯息样式 */
 .message-image {
   position: relative;
   max-width: 250px;

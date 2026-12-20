@@ -1,4 +1,4 @@
-"""內容審核管理 API - 敏感詞管理和申訴處理"""
+"""内容审核管理 API - 敏感词管理和申诉处理"""
 
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -33,7 +33,7 @@ from app.services.trust_score import TrustScoreService
 router = APIRouter()
 
 
-# ============ 敏感詞管理 API（管理員專用）============
+# ============ 敏感词管理 API（管理员专用）============
 
 
 @router.get("/sensitive-words", response_model=SensitiveWordListResponse)
@@ -46,28 +46,28 @@ async def get_sensitive_words(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    取得敏感詞列表（管理員）
+    取得敏感词列表（管理员）
 
-    Query 參數：
-    - category: 篩選分類（可選）
-    - is_active: 篩選啟用狀態（可選）
-    - page: 頁碼
-    - page_size: 每頁數量
+    Query 参数：
+    - category: 筛选分类（可选）
+    - is_active: 筛选启用状态（可选）
+    - page: 页码
+    - page_size: 每页数量
     """
     query = select(SensitiveWord)
 
-    # 篩選條件
+    # 筛选条件
     if category:
         query = query.where(SensitiveWord.category == category)
     if is_active is not None:
         query = query.where(SensitiveWord.is_active == is_active)
 
-    # 計算總數
+    # 计算总数
     count_query = select(func.count()).select_from(query.subquery())
     total_result = await db.execute(count_query)
     total = total_result.scalar()
 
-    # 分頁查詢
+    # 分页查询
     query = query.order_by(desc(SensitiveWord.created_at))
     query = query.offset((page - 1) * page_size).limit(page_size)
 
@@ -88,22 +88,22 @@ async def create_sensitive_word(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    新增敏感詞（管理員）
+    新增敏感词（管理员）
     """
-    # 純文字統一小寫（比對時內容也轉小寫）；正則以 IGNORECASE 比對，不可轉小寫，
-    # 否則 \S、\D、\W 會變成語意相反的 \s、\d、\w
+    # 纯文字统一小写（比对时内容也转小写）；正则以 IGNORECASE 比对，不可转小写，
+    # 否则 \S、\D、\W 会变成语意相反的 \s、\d、\w
     word = word_data.word if word_data.is_regex else word_data.word.lower()
 
-    # 檢查是否已存在
+    # 检查是否已存在
     result = await db.execute(select(SensitiveWord).where(SensitiveWord.word == word))
     existing_word = result.scalar_one_or_none()
 
     if existing_word:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail=f"敏感詞 '{word_data.word}' 已存在"
+            status_code=status.HTTP_400_BAD_REQUEST, detail=f"敏感词 '{word_data.word}' 已存在"
         )
 
-    # 創建新敏感詞
+    # 创建新敏感词
     new_word = SensitiveWord(
         word=word,
         category=word_data.category,
@@ -131,13 +131,13 @@ async def get_sensitive_word(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    取得單一敏感詞詳情（管理員）
+    取得单一敏感词详情（管理员）
     """
     result = await db.execute(select(SensitiveWord).where(SensitiveWord.id == word_id))
     word = result.scalar_one_or_none()
 
     if not word:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="敏感詞不存在")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="敏感词不存在")
 
     return SensitiveWordResponse.model_validate(word)
 
@@ -150,15 +150,15 @@ async def update_sensitive_word(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    更新敏感詞（管理員）
+    更新敏感词（管理员）
     """
     result = await db.execute(select(SensitiveWord).where(SensitiveWord.id == word_id))
     word = result.scalar_one_or_none()
 
     if not word:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="敏感詞不存在")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="敏感词不存在")
 
-    # 更新欄位
+    # 更新栏位
     update_data = word_data.model_dump(exclude_unset=True)
     for field, value in update_data.items():
         setattr(word, field, value)
@@ -181,17 +181,17 @@ async def delete_sensitive_word(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    刪除敏感詞（管理員）
+    删除敏感词（管理员）
 
-    注意：這是軟刪除，實際上是將 is_active 設為 False
+    注意：这是软删除，实际上是将 is_active 设为 False
     """
     result = await db.execute(select(SensitiveWord).where(SensitiveWord.id == word_id))
     word = result.scalar_one_or_none()
 
     if not word:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="敏感詞不存在")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="敏感词不存在")
 
-    # 軟刪除
+    # 软删除
     word.is_active = False
     word.updated_at = func.now()
 
@@ -201,7 +201,7 @@ async def delete_sensitive_word(
     await ContentModerationService.clear_cache()
 
 
-# ============ 內容申訴 API ============
+# ============ 内容申诉 API ============
 
 
 @router.post("/appeals", response_model=ContentAppealResponse, status_code=status.HTTP_201_CREATED)
@@ -211,12 +211,12 @@ async def create_appeal(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    提交內容申訴（一般用戶）
+    提交内容申诉（一般用户）
 
-    - 同一內容不可重複申訴（含已審結的，防止重複退分刷分）
-    - 照片類申訴僅接受本人且目前為駁回狀態的照片
+    - 同一内容不可重复申诉（含已审结的，防止重复退分刷分）
+    - 照片类申诉仅接受本人且目前为驳回状态的照片
     """
-    # 防重複：同一用戶對同一內容只能申訴一次
+    # 防重复：同一用户对同一内容只能申诉一次
     existing_result = await db.execute(
         select(func.count(ContentAppeal.id)).where(
             ContentAppeal.user_id == current_user.id,
@@ -225,10 +225,10 @@ async def create_appeal(
     )
     if existing_result.scalar():
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="此內容已提出過申訴，請至申訴紀錄查看"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="此内容已提出过申诉，请至申诉纪录查看"
         )
 
-    # 照片申訴：驗證照片存在、屬於本人且目前為駁回狀態（還原後不可再申訴）
+    # 照片申诉：验证照片存在、属于本人且目前为驳回状态（还原后不可再申诉）
     if appeal_data.appeal_type == "PHOTO":
         photo_result = await db.execute(
             select(Photo)
@@ -241,10 +241,10 @@ async def create_appeal(
         )
         if photo_result.scalar_one_or_none() is None:
             raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST, detail="只能申訴自己被駁回的照片"
+                status_code=status.HTTP_400_BAD_REQUEST, detail="只能申诉自己被驳回的照片"
             )
 
-    # 創建申訴
+    # 创建申诉
     appeal = ContentAppeal(
         user_id=current_user.id,
         appeal_type=appeal_data.appeal_type,
@@ -268,15 +268,15 @@ async def get_my_appeals(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    取得我的申訴列表（一般用戶）
+    取得我的申诉列表（一般用户）
     """
-    # 計算總數
+    # 计算总数
     count_result = await db.execute(
         select(func.count(ContentAppeal.id)).where(ContentAppeal.user_id == current_user.id)
     )
     total = count_result.scalar()
 
-    # 分頁查詢
+    # 分页查询
     query = (
         select(ContentAppeal)
         .where(ContentAppeal.user_id == current_user.id)
@@ -302,20 +302,20 @@ async def get_all_appeals(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    取得所有申訴列表（管理員）
+    取得所有申诉列表（管理员）
     """
     query = select(ContentAppeal)
 
-    # 篩選狀態
+    # 筛选状态
     if status_filter:
         query = query.where(ContentAppeal.status == status_filter)
 
-    # 計算總數
+    # 计算总数
     count_query = select(func.count()).select_from(query.subquery())
     total_result = await db.execute(count_query)
     total = total_result.scalar()
 
-    # 分頁查詢
+    # 分页查询
     query = query.order_by(desc(ContentAppeal.created_at))
     query = query.offset((page - 1) * page_size).limit(page_size)
 
@@ -335,31 +335,31 @@ async def review_appeal(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    審核申訴（管理員）
+    审核申诉（管理员）
     """
     result = await db.execute(select(ContentAppeal).where(ContentAppeal.id == appeal_id))
     appeal = result.scalar_one_or_none()
 
     if not appeal:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="申訴不存在")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="申诉不存在")
 
     if appeal.status != "PENDING":
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="此申訴已被處理")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="此申诉已被处理")
 
-    # 更新申訴狀態
+    # 更新申诉状态
     appeal.status = review_data.status
     appeal.admin_response = review_data.admin_response
     appeal.reviewed_by = current_admin.id
     appeal.reviewed_at = func.now()
     appeal.updated_at = func.now()
 
-    # 誤判救濟：申訴通過退還駁回時扣除的信任分（content_violation 的鏡像）
+    # 误判救济：申诉通过退还驳回时扣除的信任分（content_violation 的镜像）
     if review_data.status == "APPROVED":
         await TrustScoreService.adjust_score(
-            db, appeal.user_id, "appeal_approved", reason=f"申訴通過: {appeal.id}"
+            db, appeal.user_id, "appeal_approved", reason=f"申诉通过: {appeal.id}"
         )
 
-    # 照片申訴通過：還原照片重新上架（狀態改 APPROVED、檔案搬回、補主頭像、重算完整度）
+    # 照片申诉通过：还原照片重新上架（状态改 APPROVED、档案搬回、补主头像、重算完整度）
     restore_result = None
     if appeal.appeal_type == "PHOTO" and review_data.status == "APPROVED":
         restore_result = await PhotoModerationService.restore_photo_from_appeal(
@@ -369,8 +369,8 @@ async def review_appeal(
     await db.commit()
     await db.refresh(appeal)
 
-    # 隔離檔案處置：申訴駁回即審結可清；照片記錄已被用戶刪除時為孤兒檔也清。
-    # 還原成功時檔案已搬回；歸屬不符時不可動他人的隔離檔。
+    # 隔离档案处置：申诉驳回即审结可清；照片记录已被用户删除时为孤儿档也清。
+    # 还原成功时档案已搬回；归属不符时不可动他人的隔离档。
     if appeal.appeal_type == "PHOTO" and (
         review_data.status == "REJECTED"
         or restore_result == PhotoModerationService.RESTORE_NOT_FOUND
@@ -380,7 +380,7 @@ async def review_appeal(
     return ContentAppealResponse.model_validate(appeal)
 
 
-# ============ 審核日誌 API（管理員）============
+# ============ 审核日志 API（管理员）============
 
 
 @router.get("/logs", response_model=ModerationLogListResponse)
@@ -396,11 +396,11 @@ async def get_moderation_logs(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    取得審核日誌（管理員）
+    取得审核日志（管理员）
     """
     query = select(ModerationLog)
 
-    # 篩選條件
+    # 筛选条件
     if user_id:
         query = query.where(ModerationLog.user_id == user_id)
     if content_type:
@@ -412,12 +412,12 @@ async def get_moderation_logs(
     if end_date:
         query = query.where(ModerationLog.created_at <= end_date)
 
-    # 計算總數
+    # 计算总数
     count_query = select(func.count()).select_from(query.subquery())
     total_result = await db.execute(count_query)
     total = total_result.scalar()
 
-    # 分頁查詢
+    # 分页查询
     query = query.order_by(desc(ModerationLog.created_at))
     query = query.offset((page - 1) * page_size).limit(page_size)
 
@@ -429,7 +429,7 @@ async def get_moderation_logs(
     )
 
 
-# ============ 審核統計 API（管理員）============
+# ============ 审核统计 API（管理员）============
 
 
 @router.get("/stats", response_model=ModerationStatsResponse)
@@ -437,9 +437,9 @@ async def get_moderation_stats(
     current_admin: User = Depends(get_current_admin_user), db: AsyncSession = Depends(get_db)
 ):
     """
-    取得審核統計數據（管理員）
+    取得审核统计数据（管理员）
     """
-    # 敏感詞統計（1 次查詢取代 2 次）
+    # 敏感词统计（1 次查询取代 2 次）
     words_result = await db.execute(
         select(
             func.count(SensitiveWord.id).label("total"),
@@ -448,7 +448,7 @@ async def get_moderation_stats(
     )
     words_row = words_result.one()
 
-    # 申訴統計（1 次查詢取代 4 次）
+    # 申诉统计（1 次查询取代 4 次）
     appeals_result = await db.execute(
         select(
             func.count(ContentAppeal.id).label("total"),
@@ -463,7 +463,7 @@ async def get_moderation_stats(
     )
     appeals_row = appeals_result.one()
 
-    # 違規統計（1 次查詢取代 3 次）
+    # 违规统计（1 次查询取代 3 次）
     now = datetime.now(UTC)
     today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
     week_start = now - timedelta(days=7)
@@ -490,8 +490,8 @@ async def get_moderation_stats(
     )
     violations_row = violations_result.one()
 
-    # 最常觸發的敏感詞（簡化版，返回空列表）
-    # 實際應該分析 triggered_word_ids 欄位
+    # 最常触发的敏感词（简化版，返回空列表）
+    # 实际应该分析 triggered_word_ids 栏位
     most_triggered_words = []
 
     return ModerationStatsResponse(

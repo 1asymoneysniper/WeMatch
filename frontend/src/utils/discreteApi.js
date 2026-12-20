@@ -1,6 +1,6 @@
 /**
  * Naive UI Discrete API
- * 用於在 Vue 組件外（如 axios 攔截器）顯示 UI 提示
+ * 用于在 Vue 组件外（如 axios 拦截器）显示 UI 提示
  */
 import { createDiscreteApi } from 'naive-ui'
 
@@ -13,12 +13,12 @@ const { message } = createDiscreteApi(['message'], {
 })
 
 /**
- * 顯示 Session 過期提示
- * @returns {Promise<void>} 訊息顯示完成後 resolve
+ * 显示 Session 过期提示
+ * @returns {Promise<void>} 讯息显示完成后 resolve
  */
 export const showSessionExpiredMessage = () => {
   return new Promise((resolve) => {
-    message.warning('登入已過期，請重新登入', {
+    message.warning('登入已过期，请重新登入', {
       duration: 2000,
       closable: true
     })
@@ -26,22 +26,22 @@ export const showSessionExpiredMessage = () => {
   })
 }
 
-// 速率限制提示節流：避免並發請求同時觸發 429 時洗版
+// 速率限制提示节流：避免并发请求同时触发 429 时洗版
 let lastRateLimitShownAt = 0
 
 /**
- * 顯示速率限制提示（後端回傳 429 時）
+ * 显示速率限制提示（后端回传 429 时）
  * @param {string|number} [retryAfterSeconds] - Retry-After header 值（秒）
  */
 export const showRateLimitMessage = (retryAfterSeconds) => {
-  // 3 秒內僅顯示一次
+  // 3 秒内仅显示一次
   const now = Date.now()
   if (now - lastRateLimitShownAt < 3000) return
   lastRateLimitShownAt = now
 
   const seconds = Number(retryAfterSeconds)
-  const suffix = seconds > 0 ? `，請 ${seconds} 秒後再試` : '，請稍後再試'
-  message.warning(`請求過於頻繁${suffix}`, {
+  const suffix = seconds > 0 ? `，请 ${seconds} 秒后再试` : '，请稍后再试'
+  message.warning(`请求过于频繁${suffix}`, {
     duration: 3000,
     closable: true
   })

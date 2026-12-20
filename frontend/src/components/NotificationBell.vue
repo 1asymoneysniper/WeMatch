@@ -1,11 +1,11 @@
 <!--
   NotificationBell.vue
-  通知鈴鐺組件 - 下拉式通知列表
+  通知铃铛组件 - 下拉式通知列表
 
-  ========== 實作三種通知類型 ==========
-  1. notification_message - 新訊息通知（顯示訊息圖示）
-  2. notification_match - 新配對通知（顯示愛心圖示）
-  3. notification_liked - 有人喜歡你通知（顯示人物圖示）
+  ========== 实作三种通知类型 ==========
+  1. notification_message - 新讯息通知（显示讯息图示）
+  2. notification_match - 新配对通知（显示爱心图示）
+  3. notification_liked - 有人喜欢你通知（显示人物图示）
   ========================================
 -->
 <template>
@@ -31,7 +31,7 @@
     </template>
 
     <div class="notification-dropdown">
-      <!-- 標題列 -->
+      <!-- 标题列 -->
       <div class="notification-header">
         <span class="header-title">通知</span>
         <n-button
@@ -41,19 +41,19 @@
           class="mark-all-btn"
           @click="markAllRead"
         >
-          全部已讀
+          全部已读
         </n-button>
       </div>
 
       <!-- 通知列表 -->
       <div class="notification-list">
-        <!-- 空狀態 -->
+        <!-- 空状态 -->
         <div v-if="notificationStore.recentNotifications.length === 0" class="empty-state">
           <n-icon size="48" :depth="3"><NotificationsOff /></n-icon>
-          <span>暫無通知</span>
+          <span>暂无通知</span>
         </div>
 
-        <!-- 通知項目 -->
+        <!-- 通知项目 -->
         <div
           v-for="notification in notificationStore.recentNotifications"
           :key="notification.id"
@@ -61,26 +61,26 @@
           :class="{ unread: !notification.read }"
           @click="handleNotificationClick(notification)"
         >
-          <!-- 通知圖示 -->
+          <!-- 通知图示 -->
           <div class="notification-icon" :class="getIconClass(notification.type)">
             <n-icon size="20">
               <component :is="getNotificationIconComponent(notification.type)" />
             </n-icon>
           </div>
 
-          <!-- 通知內容 -->
+          <!-- 通知内容 -->
           <div class="notification-content">
             <div class="notification-title">{{ notification.title }}</div>
             <div class="notification-preview">{{ notification.content }}</div>
             <div class="notification-time">{{ formatTime(notification.createdAt) }}</div>
           </div>
 
-          <!-- 未讀指示點 -->
+          <!-- 未读指示点 -->
           <div v-if="!notification.read" class="unread-dot"></div>
         </div>
       </div>
 
-      <!-- 查看全部連結 -->
+      <!-- 查看全部连结 -->
       <div class="view-all">
         <router-link to="/notifications" class="view-all-link" @click="showDropdown = false">
           查看全部通知
@@ -110,20 +110,20 @@ const notificationStore = useNotificationStore()
 const showDropdown = ref(false)
 
 /**
- * 取得通知圖示組件
- * @param {string} type - 通知類型
- * @returns {Component} Vue 組件
+ * 取得通知图示组件
+ * @param {string} type - 通知类型
+ * @returns {Component} Vue 组件
  */
 const getNotificationIconComponent = (type) => {
   switch (type) {
     case NotificationType.NEW_MESSAGE:
-      // 【通知類型 1】新訊息 - 聊天氣泡圖示
+      // 【通知类型 1】新讯息 - 聊天气泡图示
       return ChatbubbleEllipses
     case NotificationType.NEW_MATCH:
-      // 【通知類型 2】新配對 - 愛心圖示
+      // 【通知类型 2】新配对 - 爱心图示
       return Heart
     case NotificationType.SOMEONE_LIKED_YOU:
-      // 【通知類型 3】有人喜歡你 - 人物圖示
+      // 【通知类型 3】有人喜欢你 - 人物图示
       return PersonAdd
     default:
       return Notifications
@@ -131,9 +131,9 @@ const getNotificationIconComponent = (type) => {
 }
 
 /**
- * 取得圖示樣式類別
- * @param {string} type - 通知類型
- * @returns {string} CSS 類別
+ * 取得图示样式类别
+ * @param {string} type - 通知类型
+ * @returns {string} CSS 类别
  */
 const getIconClass = (type) => {
   switch (type) {
@@ -149,11 +149,11 @@ const getIconClass = (type) => {
 }
 
 /**
- * 處理通知點擊
+ * 处理通知点击
  * @param {object} notification - 通知物件
  */
 const handleNotificationClick = async (notification) => {
-  // 標記為已讀（API 通知使用 API 方法，即時通知使用本地方法）
+  // 标记为已读（API 通知使用 API 方法，即时通知使用本地方法）
   if (notification.fromAPI) {
     try {
       await notificationStore.markAsReadAPI(notification.id)
@@ -164,16 +164,16 @@ const handleNotificationClick = async (notification) => {
     notificationStore.markAsRead(notification.id)
   }
 
-  // 關閉下拉選單
+  // 关闭下拉选单
   showDropdown.value = false
 
-  // 根據通知類型導航到對應頁面
-  // 注意：API 通知的 data 結構使用 snake_case (match_id)，WebSocket 通知使用 camelCase (matchId)
+  // 根据通知类型导航到对应页面
+  // 注意：API 通知的 data 结构使用 snake_case (match_id)，WebSocket 通知使用 camelCase (matchId)
   const matchId = notification.data?.matchId || notification.data?.match_id
 
   switch (notification.type) {
     case NotificationType.NEW_MESSAGE:
-      // 【通知類型 1】新訊息 → 導航到聊天頁面
+      // 【通知类型 1】新讯息 → 导航到聊天页面
       if (matchId) {
         router.push(`/messages/${matchId}`)
       } else {
@@ -182,7 +182,7 @@ const handleNotificationClick = async (notification) => {
       break
 
     case NotificationType.NEW_MATCH:
-      // 【通知類型 2】新配對 → 導航到聊天頁面（開始對話）
+      // 【通知类型 2】新配对 → 导航到聊天页面（开始对话）
       if (matchId) {
         router.push(`/messages/${matchId}`)
       } else {
@@ -191,7 +191,7 @@ const handleNotificationClick = async (notification) => {
       break
 
     case NotificationType.SOMEONE_LIKED_YOU:
-      // 【通知類型 3】有人喜歡你 → 導航到誰喜歡我頁面
+      // 【通知类型 3】有人喜欢你 → 导航到谁喜欢我页面
       router.push('/likes-you')
       break
 
@@ -201,22 +201,22 @@ const handleNotificationClick = async (notification) => {
 }
 
 /**
- * 標記全部已讀（呼叫 API）
+ * 标记全部已读（呼叫 API）
  */
 const markAllRead = async () => {
   try {
     await notificationStore.markAllAsReadAPI()
   } catch (error) {
     console.error('Failed to mark all notifications as read:', error)
-    // 降級：使用本地方法
+    // 降级：使用本地方法
     notificationStore.markAllAsRead()
   }
 }
 
 /**
- * 格式化時間（相對時間）
- * @param {Date|string} timestamp - 時間戳
- * @returns {string} 格式化後的時間字串
+ * 格式化时间（相对时间）
+ * @param {Date|string} timestamp - 时间戳
+ * @returns {string} 格式化后的时间字串
  */
 const formatTime = (timestamp) => {
   if (!timestamp) return ''
@@ -229,11 +229,11 @@ const formatTime = (timestamp) => {
   const diffDays = Math.floor(diffMs / 86400000)
 
   if (diffMins < 1) {
-    return '剛剛'
+    return '刚刚'
   } else if (diffMins < 60) {
-    return `${diffMins} 分鐘前`
+    return `${diffMins} 分钟前`
   } else if (diffHours < 24) {
-    return `${diffHours} 小時前`
+    return `${diffHours} 小时前`
   } else if (diffDays < 7) {
     return `${diffDays} 天前`
   } else {
@@ -326,19 +326,19 @@ const formatTime = (timestamp) => {
   flex-shrink: 0;
 }
 
-/* 【通知類型 1】新訊息 - 藍色背景 */
+/* 【通知类型 1】新讯息 - 蓝色背景 */
 .icon-message {
   background-color: #e3f2fd;
   color: #1976d2;
 }
 
-/* 【通知類型 2】新配對 - 粉色背景 */
+/* 【通知类型 2】新配对 - 粉色背景 */
 .icon-match {
   background-color: #fce4ec;
   color: #e91e63;
 }
 
-/* 【通知類型 3】有人喜歡你 - 紫色背景 */
+/* 【通知类型 3】有人喜欢你 - 紫色背景 */
 .icon-liked {
   background-color: #f3e5f5;
   color: #9c27b0;
@@ -386,7 +386,7 @@ const formatTime = (timestamp) => {
   margin-top: 4px;
 }
 
-/* 查看全部連結 */
+/* 查看全部连结 */
 .view-all {
   padding: 12px 16px;
   border-top: 1px solid var(--color-border-light);

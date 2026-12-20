@@ -1,9 +1,9 @@
 <!--
   Icon.vue
-  統一圖標包裝器 - 提供一致的大小和無障礙屬性
+  统一图标包装器 - 提供一致的大小和无障碍属性
 
   使用方式:
-  <Icon name="home" label="返回主選單" />
+  <Icon name="home" label="返回主选单" />
   <Icon name="heart" size="lg" />
   <Icon name="close" decorative />
 -->
@@ -84,7 +84,7 @@ import {
 
 const props = defineProps({
   /**
-   * 圖標名稱
+   * 图标名称
    * @type {'home' | 'heart' | 'heart-outline' | 'heart-half' | 'heart-dislike' | 'close' | 'close-outline' | 'close-circle' | 'alert' | 'alert-outline' | 'location' | 'search' | 'chat' | 'chatbubbles' | 'person' | 'people' | 'settings' | 'logout' | 'shield' | 'shield-check' | 'back' | 'undo' | 'refresh' | 'trash' | 'check' | 'check-circle' | 'checkmark-done' | 'warning' | 'info' | 'star' | 'star-outline' | 'camera' | 'time' | 'hourglass' | 'clipboard' | 'lock' | 'flash' | 'rocket' | 'edit' | 'eye' | 'eye-off' | 'male' | 'female' | 'male-female' | 'save' | 'sync' | 'hand' | 'stats' | 'image' | 'flag' | 'ban' | 'document-text' | 'chevron-forward' | 'send' | 'ellipsis-vertical'}
    */
   name: {
@@ -92,14 +92,14 @@ const props = defineProps({
     required: true
   },
   /**
-   * 無障礙標籤 - 除非是裝飾性圖標，否則應提供
+   * 无障碍标签 - 除非是装饰性图标，否则应提供
    */
   label: {
     type: String,
     default: ''
   },
   /**
-   * 圖標大小
+   * 图标大小
    * @type {'xs' | 'sm' | 'md' | 'lg' | 'xl'}
    */
   size: {
@@ -108,7 +108,7 @@ const props = defineProps({
     validator: (value) => ['xs', 'sm', 'md', 'lg', 'xl'].includes(value)
   },
   /**
-   * 是否為裝飾性圖標（純視覺，螢幕閱讀器會忽略）
+   * 是否为装饰性图标（纯视觉，荧幕阅读器会忽略）
    */
   decorative: {
     type: Boolean,
@@ -116,7 +116,7 @@ const props = defineProps({
   }
 })
 
-// 圖標映射
+// 图标映射
 const iconMap = {
   home: HomeOutline,
   heart: Heart,
@@ -206,7 +206,7 @@ const sizeClass = computed(() => {
   line-height: 1;
 }
 
-/* 確保點擊區域符合 WCAG 觸控目標要求 */
+/* 确保点击区域符合 WCAG 触控目标要求 */
 .icon-lg,
 .icon-xl {
   min-width: var(--touch-target-min);

@@ -1,5 +1,5 @@
 /**
- * MessageBubble 組件單元測試
+ * MessageBubble 组件单元测试
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
@@ -19,8 +19,8 @@ describe('MessageBubble', () => {
     vi.clearAllMocks()
   })
 
-  describe('渲染測試', () => {
-    it('應該正確渲染訊息內容', () => {
+  describe('渲染测试', () => {
+    it('应该正确渲染讯息内容', () => {
       const wrapper = mount(MessageBubble, {
         props: {
           message: mockMessage,
@@ -34,7 +34,7 @@ describe('MessageBubble', () => {
       expect(wrapper.text()).toContain('Hello World!')
     })
 
-    it('應該為自己的訊息添加正確的 CSS 類別', () => {
+    it('应该为自己的讯息添加正确的 CSS 类别', () => {
       const wrapper = mount(MessageBubble, {
         props: {
           message: mockMessage,
@@ -49,7 +49,7 @@ describe('MessageBubble', () => {
       expect(bubble.classes()).toContain('message-own')
     })
 
-    it('應該為對方的訊息添加正確的 CSS 類別', () => {
+    it('应该为对方的讯息添加正确的 CSS 类别', () => {
       const wrapper = mount(MessageBubble, {
         props: {
           message: mockMessage,
@@ -64,7 +64,7 @@ describe('MessageBubble', () => {
       expect(bubble.classes()).toContain('message-other')
     })
 
-    it('應該為自己的訊息使用藍色背景', () => {
+    it('应该为自己的讯息使用蓝色背景', () => {
       const wrapper = mount(MessageBubble, {
         props: {
           message: mockMessage,
@@ -80,7 +80,7 @@ describe('MessageBubble', () => {
       expect(content.classes()).toContain('text-white')
     })
 
-    it('應該為對方的訊息使用灰色背景', () => {
+    it('应该为对方的讯息使用灰色背景', () => {
       const wrapper = mount(MessageBubble, {
         props: {
           message: mockMessage,
@@ -97,8 +97,8 @@ describe('MessageBubble', () => {
     })
   })
 
-  describe('頭像顯示', () => {
-    it('應該在對方訊息顯示頭像', () => {
+  describe('头像显示', () => {
+    it('应该在对方讯息显示头像', () => {
       const wrapper = mount(MessageBubble, {
         props: {
           message: mockMessage,
@@ -114,7 +114,7 @@ describe('MessageBubble', () => {
       expect(wrapper.find('.message-avatar').exists()).toBe(true)
     })
 
-    it('應該在自己的訊息不顯示頭像', () => {
+    it('应该在自己的讯息不显示头像', () => {
       const wrapper = mount(MessageBubble, {
         props: {
           message: mockMessage,
@@ -128,7 +128,7 @@ describe('MessageBubble', () => {
       expect(wrapper.find('.message-avatar').exists()).toBe(false)
     })
 
-    it('應該在 showAvatar 為 false 時不顯示頭像', () => {
+    it('应该在 showAvatar 为 false 时不显示头像', () => {
       const wrapper = mount(MessageBubble, {
         props: {
           message: mockMessage,
@@ -144,8 +144,8 @@ describe('MessageBubble', () => {
     })
   })
 
-  describe('已讀狀態', () => {
-    it('應該在已讀時顯示「✓✓ 已讀」', () => {
+  describe('已读状态', () => {
+    it('应该在已读时显示「✓✓ 已读」', () => {
       const wrapper = mount(MessageBubble, {
         props: {
           message: { ...mockMessage, is_read: true },
@@ -156,10 +156,10 @@ describe('MessageBubble', () => {
         }
       })
 
-      expect(wrapper.text()).toContain('✓✓ 已讀')
+      expect(wrapper.text()).toContain('✓✓ 已读')
     })
 
-    it('應該在未讀時顯示「✓ 已送達」', () => {
+    it('应该在未读时显示「✓ 已送达」', () => {
       const wrapper = mount(MessageBubble, {
         props: {
           message: { ...mockMessage, is_read: false },
@@ -170,10 +170,10 @@ describe('MessageBubble', () => {
         }
       })
 
-      expect(wrapper.text()).toContain('✓ 已送達')
+      expect(wrapper.text()).toContain('✓ 已送达')
     })
 
-    it('應該在對方訊息不顯示已讀狀態', () => {
+    it('应该在对方讯息不显示已读状态', () => {
       const wrapper = mount(MessageBubble, {
         props: {
           message: { ...mockMessage, is_read: true },
@@ -185,12 +185,12 @@ describe('MessageBubble', () => {
       })
 
       expect(wrapper.text()).not.toContain('✓✓')
-      expect(wrapper.text()).not.toContain('已讀')
+      expect(wrapper.text()).not.toContain('已读')
     })
   })
 
-  describe('時間格式化', () => {
-    it('應該顯示「剛剛」對於 1 分鐘內的訊息', () => {
+  describe('时间格式化', () => {
+    it('应该显示「刚刚」对于 1 分钟内的讯息', () => {
       const now = new Date()
       const wrapper = mount(MessageBubble, {
         props: {
@@ -205,16 +205,16 @@ describe('MessageBubble', () => {
         }
       })
 
-      expect(wrapper.text()).toContain('剛剛')
+      expect(wrapper.text()).toContain('刚刚')
     })
 
-    it('應該顯示「X 分鐘前」對於 1 小時內的訊息', () => {
+    it('应该显示「X 分钟前」对于 1 小时内的讯息', () => {
       const now = new Date()
       const wrapper = mount(MessageBubble, {
         props: {
           message: {
             ...mockMessage,
-            sent_at: new Date(now.getTime() - 30 * 60 * 1000).toISOString() // 30 分鐘前
+            sent_at: new Date(now.getTime() - 30 * 60 * 1000).toISOString() // 30 分钟前
           },
           isOwn: false
         },
@@ -223,16 +223,16 @@ describe('MessageBubble', () => {
         }
       })
 
-      expect(wrapper.text()).toMatch(/\d+ 分鐘前/)
+      expect(wrapper.text()).toMatch(/\d+ 分钟前/)
     })
 
-    it('應該顯示「X 小時前」對於 24 小時內的訊息', () => {
+    it('应该显示「X 小时前」对于 24 小时内的讯息', () => {
       const now = new Date()
       const wrapper = mount(MessageBubble, {
         props: {
           message: {
             ...mockMessage,
-            sent_at: new Date(now.getTime() - 5 * 60 * 60 * 1000).toISOString() // 5 小時前
+            sent_at: new Date(now.getTime() - 5 * 60 * 60 * 1000).toISOString() // 5 小时前
           },
           isOwn: false
         },
@@ -241,10 +241,10 @@ describe('MessageBubble', () => {
         }
       })
 
-      expect(wrapper.text()).toMatch(/\d+ 小時前/)
+      expect(wrapper.text()).toMatch(/\d+ 小时前/)
     })
 
-    it('應該顯示「X 天前」對於 7 天內的訊息', () => {
+    it('应该显示「X 天前」对于 7 天内的讯息', () => {
       const now = new Date()
       const wrapper = mount(MessageBubble, {
         props: {
@@ -262,7 +262,7 @@ describe('MessageBubble', () => {
       expect(wrapper.text()).toMatch(/\d+ 天前/)
     })
 
-    it('應該為超過 7 天的訊息顯示日期', () => {
+    it('应该为超过 7 天的讯息显示日期', () => {
       const wrapper = mount(MessageBubble, {
         props: {
           message: {
@@ -276,12 +276,12 @@ describe('MessageBubble', () => {
         }
       })
 
-      // 應該包含月份或日期
+      // 应该包含月份或日期
       const text = wrapper.text()
       expect(text).toMatch(/\d+/)
     })
 
-    it('應該處理缺少 sent_at 的情況', () => {
+    it('应该处理缺少 sent_at 的情况', () => {
       const wrapper = mount(MessageBubble, {
         props: {
           message: {
@@ -300,8 +300,8 @@ describe('MessageBubble', () => {
     })
   })
 
-  describe('刪除訊息功能', () => {
-    it('應該在右鍵點擊自己的訊息時顯示下拉選單', async () => {
+  describe('删除讯息功能', () => {
+    it('应该在右键点击自己的讯息时显示下拉选单', async () => {
       const wrapper = mount(MessageBubble, {
         props: {
           message: mockMessage,
@@ -314,14 +314,14 @@ describe('MessageBubble', () => {
 
       const content = wrapper.find('.message-content')
 
-      // 觸發右鍵點擊
+      // 触发右键点击
       await content.trigger('contextmenu')
 
-      // 檢查下拉選單是否顯示（透過 showDropdown ref）
+      // 检查下拉选单是否显示（透过 showDropdown ref）
       expect(wrapper.vm.showDropdown).toBe(true)
     })
 
-    it('應該發射 delete 事件當選擇刪除選項', async () => {
+    it('应该发射 delete 事件当选择删除选项', async () => {
       const wrapper = mount(MessageBubble, {
         props: {
           message: mockMessage,
@@ -332,15 +332,15 @@ describe('MessageBubble', () => {
         }
       })
 
-      // 調用 handleDropdownSelect 方法
+      // 调用 handleDropdownSelect 方法
       wrapper.vm.handleDropdownSelect('delete')
 
-      // 檢查是否發射 delete 事件
+      // 检查是否发射 delete 事件
       expect(wrapper.emitted('delete')).toBeTruthy()
       expect(wrapper.emitted('delete')[0]).toEqual(['msg123'])
     })
 
-    it('應該在選擇後關閉下拉選單', async () => {
+    it('应该在选择后关闭下拉选单', async () => {
       const wrapper = mount(MessageBubble, {
         props: {
           message: mockMessage,
@@ -351,16 +351,16 @@ describe('MessageBubble', () => {
         }
       })
 
-      // 打開選單
+      // 打开选单
       wrapper.vm.showDropdown = true
 
-      // 選擇刪除
+      // 选择删除
       wrapper.vm.handleDropdownSelect('delete')
 
       expect(wrapper.vm.showDropdown).toBe(false)
     })
 
-    it('應該防止右鍵點擊的預設行為', async () => {
+    it('应该防止右键点击的预设行为', async () => {
       const wrapper = mount(MessageBubble, {
         props: {
           message: mockMessage,
@@ -375,13 +375,13 @@ describe('MessageBubble', () => {
       const event = new Event('contextmenu')
       const preventDefaultSpy = vi.spyOn(event, 'preventDefault')
 
-      // 調用 handleContextMenu
+      // 调用 handleContextMenu
       wrapper.vm.handleContextMenu(event)
 
       expect(preventDefaultSpy).toHaveBeenCalled()
     })
 
-    it('應該在對方訊息不顯示右鍵選單', () => {
+    it('应该在对方讯息不显示右键选单', () => {
       const wrapper = mount(MessageBubble, {
         props: {
           message: mockMessage,
@@ -392,13 +392,13 @@ describe('MessageBubble', () => {
         }
       })
 
-      // 對方訊息應該沒有 NDropdown 組件
+      // 对方讯息应该没有 NDropdown 组件
       expect(wrapper.findComponent(NDropdown).exists()).toBe(false)
     })
   })
 
-  describe('Props 驗證', () => {
-    it('應該正確接收 message prop', () => {
+  describe('Props 验证', () => {
+    it('应该正确接收 message prop', () => {
       const wrapper = mount(MessageBubble, {
         props: {
           message: mockMessage,
@@ -412,7 +412,7 @@ describe('MessageBubble', () => {
       expect(wrapper.props('message')).toEqual(mockMessage)
     })
 
-    it('應該正確接收 isOwn prop', () => {
+    it('应该正确接收 isOwn prop', () => {
       const wrapper = mount(MessageBubble, {
         props: {
           message: mockMessage,
@@ -426,7 +426,7 @@ describe('MessageBubble', () => {
       expect(wrapper.props('isOwn')).toBe(true)
     })
 
-    it('應該有 isOwn 的預設值 false', () => {
+    it('应该有 isOwn 的预设值 false', () => {
       const wrapper = mount(MessageBubble, {
         props: {
           message: mockMessage
@@ -439,7 +439,7 @@ describe('MessageBubble', () => {
       expect(wrapper.props('isOwn')).toBe(false)
     })
 
-    it('應該正確接收 showAvatar prop', () => {
+    it('应该正确接收 showAvatar prop', () => {
       const wrapper = mount(MessageBubble, {
         props: {
           message: mockMessage,
@@ -454,7 +454,7 @@ describe('MessageBubble', () => {
       expect(wrapper.props('showAvatar')).toBe(false)
     })
 
-    it('應該有 showAvatar 的預設值 true', () => {
+    it('应该有 showAvatar 的预设值 true', () => {
       const wrapper = mount(MessageBubble, {
         props: {
           message: mockMessage,
@@ -468,7 +468,7 @@ describe('MessageBubble', () => {
       expect(wrapper.props('showAvatar')).toBe(true)
     })
 
-    it('應該正確接收 otherUserAvatar prop', () => {
+    it('应该正确接收 otherUserAvatar prop', () => {
       const avatarUrl = 'https://example.com/avatar.jpg'
       const wrapper = mount(MessageBubble, {
         props: {
@@ -485,8 +485,8 @@ describe('MessageBubble', () => {
     })
   })
 
-  describe('Dropdown 選項', () => {
-    it('應該有正確的 dropdown 選項', () => {
+  describe('Dropdown 选项', () => {
+    it('应该有正确的 dropdown 选项', () => {
       const wrapper = mount(MessageBubble, {
         props: {
           message: mockMessage,
@@ -499,7 +499,7 @@ describe('MessageBubble', () => {
 
       const options = wrapper.vm.dropdownOptions
       expect(options).toHaveLength(1)
-      expect(options[0].label).toBe('刪除訊息')
+      expect(options[0].label).toBe('删除讯息')
       expect(options[0].key).toBe('delete')
     })
   })

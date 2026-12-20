@@ -1,4 +1,4 @@
-"""用戶相關資料模型"""
+"""用户相关资料模型"""
 
 import uuid
 
@@ -11,45 +11,45 @@ from app.core.database import Base
 
 
 class User(Base):
-    """用戶模型"""
+    """用户模型"""
 
     __tablename__ = "users"
 
-    # 主鍵
+    # 主键
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
 
-    # 認證資訊
+    # 认证资讯
     email = Column(String(255), unique=True, nullable=False, index=True)
     password_hash = Column(String(255), nullable=False)
     email_verified = Column(Boolean, default=False)
     date_of_birth = Column(Date, nullable=False)
 
-    # 密碼重置
+    # 密码重置
     password_reset_token = Column(String(255), nullable=True, index=True)
     password_reset_expires = Column(DateTime(timezone=True), nullable=True)
 
-    # 信任機制（已實現：TrustScoreService）
+    # 信任机制（已实现：TrustScoreService）
     # 功能：
-    # - 提高分數：Email 驗證 +5、被喜歡 +1、配對成功 +2
-    # - 降低分數：舉報確認 -10、違規內容 -3、被封鎖 -2
-    # - 影響：低分用戶在探索中排序靠後（配對算法 5 分權重）
-    # - 限制：< 20 分用戶每日訊息上限 20 則
+    # - 提高分数：Email 验证 +5、被喜欢 +1、配对成功 +2
+    # - 降低分数：举报确认 -10、违规内容 -3、被封锁 -2
+    # - 影响：低分用户在探索中排序靠后（配对算法 5 分权重）
+    # - 限制：< 20 分用户每日讯息上限 20 则
     trust_score = Column(Integer, default=50, server_default="50", nullable=False)
     warning_count = Column(Integer, default=0)
 
-    # 帳號狀態
+    # 帐号状态
     is_active = Column(Boolean, default=True)
     is_admin = Column(Boolean, default=False)
     ban_reason = Column(Text, nullable=True)
     banned_until = Column(DateTime(timezone=True), nullable=True)
-    # 軟刪除：用戶請求刪除帳號的時間，30 天寬限期內重新登入可復原
+    # 软删除：用户请求删除帐号的时间，30 天宽限期内重新登入可复原
     deleted_at = Column(DateTime(timezone=True), nullable=True, index=True)
 
-    # 時間戳記
+    # 时间戳记
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
-    # 關聯
+    # 关联
     profile = relationship(
         "Profile", back_populates="user", uselist=False, cascade="all, delete-orphan"
     )

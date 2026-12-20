@@ -1,5 +1,5 @@
 /**
- * Router Guard 測試：過期 access token 的靜默續期
+ * Router Guard 测试：过期 access token 的静默续期
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
@@ -7,7 +7,7 @@ import { refreshAuthToken } from '@/api/client'
 
 vi.mock('vue-router', async (importOriginal) => {
   const actual = await importOriginal()
-  // jsdom 下 tests/setup.js 把 window.location 換成純物件，改用 memory history
+  // jsdom 下 tests/setup.js 把 window.location 换成纯物件，改用 memory history
   return { ...actual, createWebHistory: () => actual.createMemoryHistory() }
 })
 
@@ -42,7 +42,7 @@ function makeToken(expOffsetSeconds) {
 const EXPIRED_TOKEN = makeToken(-12 * 3600)
 const FRESH_TOKEN = makeToken(1800)
 
-/** 模擬 refreshAuthToken 成功時 client.js 的行為：廣播 token-refreshed */
+/** 模拟 refreshAuthToken 成功时 client.js 的行为：广播 token-refreshed */
 function refreshSucceeds() {
   refreshAuthToken.mockImplementation(async () => {
     window.dispatchEvent(
@@ -52,7 +52,7 @@ function refreshSucceeds() {
   })
 }
 
-describe('Router Guard：靜默續期', () => {
+describe('Router Guard：静默续期', () => {
   let router
   let userStore
 
@@ -69,7 +69,7 @@ describe('Router Guard：靜默續期', () => {
     userStore = (await import('@/stores/user')).useUserStore()
   })
 
-  it('公開頁（首頁）重整時 token 已過期 → 仍會靜默續期並恢復登入狀態', async () => {
+  it('公开页（首页）重整时 token 已过期 → 仍会静默续期并恢复登入状态', async () => {
     refreshSucceeds()
 
     await router.push('/')
@@ -79,7 +79,7 @@ describe('Router Guard：靜默續期', () => {
     expect(router.currentRoute.value.path).toBe('/')
   })
 
-  it('受保護頁續期成功 → 放行', async () => {
+  it('受保护页续期成功 → 放行', async () => {
     refreshSucceeds()
 
     await router.push('/settings')
@@ -88,7 +88,7 @@ describe('Router Guard：靜默續期', () => {
     expect(router.currentRoute.value.path).toBe('/settings')
   })
 
-  it('續期回 401 → 清除殘留 token 並導向登入頁', async () => {
+  it('续期回 401 → 清除残留 token 并导向登入页', async () => {
     refreshAuthToken.mockRejectedValue({ response: { status: 401 } })
 
     await router.push('/settings')
@@ -97,7 +97,7 @@ describe('Router Guard：靜默續期', () => {
     expect(router.currentRoute.value.path).toBe('/login')
   })
 
-  it('續期遇網路錯誤（無 response）→ 保留 token 供下次重試，但本次導向登入頁', async () => {
+  it('续期遇网路错误（无 response）→ 保留 token 供下次重试，但本次导向登入页', async () => {
     refreshAuthToken.mockRejectedValue(new Error('Network Error'))
 
     await router.push('/settings')
@@ -107,7 +107,7 @@ describe('Router Guard：靜默續期', () => {
     expect(router.currentRoute.value.path).toBe('/login')
   })
 
-  it('續期回 5xx → 保留 token', async () => {
+  it('续期回 5xx → 保留 token', async () => {
     refreshAuthToken.mockRejectedValue({ response: { status: 503 } })
 
     await router.push('/settings')
@@ -116,7 +116,7 @@ describe('Router Guard：靜默續期', () => {
     expect(router.currentRoute.value.path).toBe('/login')
   })
 
-  it('localStorage 沒有 token → 不嘗試續期，受保護頁直接導向登入頁', async () => {
+  it('localStorage 没有 token → 不尝试续期，受保护页直接导向登入页', async () => {
     localStorage.getItem.mockReturnValue(null)
     setActivePinia(createPinia())
     router = (await import('@/router')).default

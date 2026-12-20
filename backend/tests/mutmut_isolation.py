@@ -1,21 +1,21 @@
-"""mutmut 平行變異測試的資源隔離（pytest plugin）
+"""mutmut 平行变异测试的资源隔离（pytest plugin）
 
-mutmut 會 fork 多個 worker 同時跑測試，但本專案測試共用同一個 PostgreSQL 測試庫
-（每個測試 create_all / drop_all，session fixture 還會 pg_terminate_backend 其他連線）
-與同一個 Redis，平行執行會互相干擾。
+mutmut 会 fork 多个 worker 同时跑测试，但本专案测试共用同一个 PostgreSQL 测试库
+（每个测试 create_all / drop_all，session fixture 还会 pg_terminate_backend 其他连线）
+与同一个 Redis，平行执行会互相干扰。
 
-此 plugin 讓每個 pytest session 以 flock 取得一個獨佔 slot：
-- PostgreSQL：改用 ``<測試庫>_mm<slot>``（不存在時自動建立）
-- Redis：改用 db ``<slot + 1>``（db 0 保留給一般開發）
+此 plugin 让每个 pytest session 以 flock 取得一个独占 slot：
+- PostgreSQL：改用 ``<测试库>_mm<slot>``（不存在时自动建立）
+- Redis：改用 db ``<slot + 1>``（db 0 保留给一般开发）
 
-worker 結束（含逾時被 kill）時 fd 關閉，flock 自動釋放。
+worker 结束（含逾时被 kill）时 fd 关闭，flock 自动释放。
 
-另需搭配 ``process_isolation = "forkserver"``：預設的 fork 模式會在同一個行程裡
-連續跑多次 pytest session，ContentModerationService 等單例持有的 Redis 連線
-會綁在上一個 session 已關閉的 event loop 上（Event loop is closed）。
+另需搭配 ``process_isolation = "forkserver"``：预设的 fork 模式会在同一个行程里
+连续跑多次 pytest session，ContentModerationService 等单例持有的 Redis 连线
+会绑在上一个 session 已关闭的 event loop 上（Event loop is closed）。
 
-僅供 mutmut 使用（pyproject.toml 的 ``[tool.mutmut]`` 以 ``-p tests.mutmut_isolation`` 載入），
-一般 ``pytest`` 不會載入此模組。
+仅供 mutmut 使用（pyproject.toml 的 ``[tool.mutmut]`` 以 ``-p tests.mutmut_isolation`` 载入），
+一般 ``pytest`` 不会载入此模组。
 """
 
 import fcntl
@@ -27,8 +27,8 @@ from urllib.parse import urlsplit, urlunsplit
 
 from sqlalchemy import create_engine, text
 
-MAX_SLOTS = 15  # Redis 預設 16 個 db，db 0 保留
-LOCK_DIR = Path(tempfile.gettempdir()) / "mergemeet-mutmut-slots"
+MAX_SLOTS = 15  # Redis 预设 16 个 db，db 0 保留
+LOCK_DIR = Path(tempfile.gettempdir()) / "wematch-mutmut-slots"
 
 _lock_fd: int | None = None
 
@@ -45,7 +45,7 @@ def _acquire_slot() -> int:
             continue
         _lock_fd = fd
         return slot
-    raise RuntimeError(f"mutmut 隔離 slot 已滿（{MAX_SLOTS}），請降低 --max-children")
+    raise RuntimeError(f"mutmut 隔离 slot 已满（{MAX_SLOTS}），请降低 --max-children")
 
 
 def _with_path(url: str, path: str) -> str:
@@ -53,8 +53,8 @@ def _with_path(url: str, path: str) -> str:
 
 
 def _ensure_database(base_sync_url: str, db_name: str) -> None:
-    # 連到 postgres 維護庫：若連到測試庫，同時執行的一般 pytest 會
-    # pg_terminate_backend 掉這條連線
+    # 连到 postgres 维护库：若连到测试库，同时执行的一般 pytest 会
+    # pg_terminate_backend 掉这条连线
     engine = create_engine(_with_path(base_sync_url, "/postgres"), isolation_level="AUTOCOMMIT")
     with engine.connect() as conn:
         exists = conn.execute(
@@ -66,7 +66,7 @@ def _ensure_database(base_sync_url: str, db_name: str) -> None:
 
 
 def _drop_leftover_tables(sync_url: str) -> None:
-    """清掉逾時被 kill 的 worker 可能殘留的資料表"""
+    """清掉逾时被 kill 的 worker 可能残留的资料表"""
     from app.core.database import Base
 
     engine = create_engine(sync_url)
@@ -82,17 +82,17 @@ def _drop_leftover_tables(sync_url: str) -> None:
 
 
 def pytest_sessionstart(session):
-    # forkserver 暖機只做 --collect-only，不連 DB，不需要 slot
+    # forkserver 暖机只做 --collect-only，不连 DB，不需要 slot
     if session.config.option.collectonly:
         return
 
     conftest = sys.modules.get("tests.conftest")
     if conftest is None:
-        raise RuntimeError("tests.conftest 尚未載入，無法套用 mutmut 隔離")
+        raise RuntimeError("tests.conftest 尚未载入，无法套用 mutmut 隔离")
 
     slot = _acquire_slot()
 
-    # fork 出來的 worker 會繼承父行程已改寫的 URL，因此以第一次看到的原值為準
+    # fork 出来的 worker 会继承父行程已改写的 URL，因此以第一次看到的原值为准
     if not hasattr(conftest, "_mutmut_original_urls"):
         conftest._mutmut_original_urls = (
             conftest.TEST_DATABASE_URL,
@@ -111,7 +111,7 @@ def pytest_sessionstart(session):
     from app.services.redis_client import redis_client
 
     settings.REDIS_URL = _with_path(settings.REDIS_URL, f"/{slot + 1}")
-    # fork 出來的 worker 會繼承父行程的連線池（綁定已關閉的 event loop），強制重建
+    # fork 出来的 worker 会继承父行程的连线池（绑定已关闭的 event loop），强制重建
     redis_client._pool = None
 
 

@@ -1,4 +1,4 @@
-"""聊天圖片上傳功能測試"""
+"""聊天图片上传功能测试"""
 
 import io
 import json
@@ -15,7 +15,7 @@ from app.models.user import User
 
 
 def create_test_image(width: int = 100, height: int = 100, format: str = "JPEG") -> bytes:
-    """創建測試圖片"""
+    """创建测试图片"""
     img = Image.new("RGB", (width, height), color="red")
     buffer = io.BytesIO()
     img.save(buffer, format=format)
@@ -24,7 +24,7 @@ def create_test_image(width: int = 100, height: int = 100, format: str = "JPEG")
 
 
 def create_test_gif() -> bytes:
-    """創建測試 GIF"""
+    """创建测试 GIF"""
     frames = []
     for color in ["red", "green", "blue"]:
         img = Image.new("RGB", (100, 100), color=color)
@@ -40,35 +40,35 @@ def create_test_gif() -> bytes:
 
 @pytest.fixture
 async def matched_users_for_image(client: AsyncClient, auth_user_pair: dict, test_db: AsyncSession):
-    """創建已配對的測試用戶（用於圖片測試）"""
+    """创建已配对的测试用户（用于图片测试）"""
     alice_token = auth_user_pair["alice"]["token"]
     bob_token = auth_user_pair["bob"]["token"]
 
-    # 創建 Alice 的檔案（注意：URL 無尾隨斜線）
+    # 创建 Alice 的档案（注意：URL 无尾随斜线）
     await client.post(
         "/api/profile",
         headers={"Authorization": f"Bearer {alice_token}"},
         json={
             "display_name": "Alice",
             "gender": "female",
-            "bio": "測試用戶",
+            "bio": "测试用户",
             "location": {"latitude": 25.0330, "longitude": 121.5654, "location_name": "台北市"},
         },
     )
 
-    # 創建 Bob 的檔案（注意：URL 無尾隨斜線）
+    # 创建 Bob 的档案（注意：URL 无尾随斜线）
     await client.post(
         "/api/profile",
         headers={"Authorization": f"Bearer {bob_token}"},
         json={
             "display_name": "Bob",
             "gender": "male",
-            "bio": "測試用戶",
+            "bio": "测试用户",
             "location": {"latitude": 25.0500, "longitude": 121.5500, "location_name": "台北市"},
         },
     )
 
-    # 獲取用戶 ID（使用 auth_user_pair 的 email）
+    # 获取用户 ID（使用 auth_user_pair 的 email）
     result = await test_db.execute(
         select(User).where(User.email == auth_user_pair["alice"]["email"])
     )
@@ -77,7 +77,7 @@ async def matched_users_for_image(client: AsyncClient, auth_user_pair: dict, tes
     result = await test_db.execute(select(User).where(User.email == auth_user_pair["bob"]["email"]))
     bob = result.scalar_one()
 
-    # 直接創建配對
+    # 直接创建配对
     user1_id, user2_id = (alice.id, bob.id) if alice.id < bob.id else (bob.id, alice.id)
     match = Match(user1_id=user1_id, user2_id=user2_id, status="ACTIVE")
     test_db.add(match)
@@ -93,11 +93,11 @@ async def matched_users_for_image(client: AsyncClient, auth_user_pair: dict, tes
 
 @pytest.mark.asyncio
 async def test_upload_image_success(client: AsyncClient, matched_users_for_image: dict):
-    """測試成功上傳圖片"""
+    """测试成功上传图片"""
     match_id = matched_users_for_image["match_id"]
     alice_token = matched_users_for_image["alice"]["token"]
 
-    # 創建測試圖片
+    # 创建测试图片
     image_content = create_test_image(800, 600)
 
     response = await client.post(
@@ -120,11 +120,11 @@ async def test_upload_image_success(client: AsyncClient, matched_users_for_image
 
 @pytest.mark.asyncio
 async def test_upload_gif_success(client: AsyncClient, matched_users_for_image: dict):
-    """測試成功上傳 GIF"""
+    """测试成功上传 GIF"""
     match_id = matched_users_for_image["match_id"]
     alice_token = matched_users_for_image["alice"]["token"]
 
-    # 創建測試 GIF
+    # 创建测试 GIF
     gif_content = create_test_gif()
 
     response = await client.post(
@@ -137,15 +137,15 @@ async def test_upload_gif_success(client: AsyncClient, matched_users_for_image: 
     data = response.json()
     assert data["is_gif"] is True
     assert data["image_url"].endswith(".gif")
-    assert data["thumbnail_url"].endswith(".jpg")  # 縮圖仍是 JPG
+    assert data["thumbnail_url"].endswith(".jpg")  # 缩图仍是 JPG
 
 
 @pytest.mark.asyncio
 async def test_upload_image_unauthorized(client: AsyncClient, matched_users_for_image: dict):
-    """測試非配對成員無法上傳"""
+    """测试非配对成员无法上传"""
     match_id = matched_users_for_image["match_id"]
 
-    # 註冊新用戶 Charlie（不在配對中）
+    # 注册新用户 Charlie（不在配对中）
     response_c = await client.post(
         "/api/auth/register",
         json={
@@ -156,22 +156,22 @@ async def test_upload_image_unauthorized(client: AsyncClient, matched_users_for_
     )
     assert response_c.status_code == 201
     charlie_token = response_c.json()["access_token"]
-    # 清除 cookies，讓測試使用純 Bearer Token 認證
+    # 清除 cookies，让测试使用纯 Bearer Token 认证
     client.cookies.clear()
 
-    # 創建 Charlie 的檔案（注意：URL 無尾隨斜線）
+    # 创建 Charlie 的档案（注意：URL 无尾随斜线）
     await client.post(
         "/api/profile",
         headers={"Authorization": f"Bearer {charlie_token}"},
         json={
             "display_name": "Charlie",
             "gender": "male",
-            "bio": "測試用戶",
+            "bio": "测试用户",
             "location": {"latitude": 25.0, "longitude": 121.5, "location_name": "台北市"},
         },
     )
 
-    # 嘗試上傳到別人的配對
+    # 尝试上传到别人的配对
     image_content = create_test_image()
     response = await client.post(
         f"/api/messages/matches/{match_id}/upload-image",
@@ -180,16 +180,16 @@ async def test_upload_image_unauthorized(client: AsyncClient, matched_users_for_
     )
 
     assert response.status_code == 404
-    assert response.json()["detail"] == "配對不存在或您無權上傳"
+    assert response.json()["detail"] == "配对不存在或您无权上传"
 
 
 @pytest.mark.asyncio
 async def test_upload_image_invalid_format(client: AsyncClient, matched_users_for_image: dict):
-    """測試上傳非圖片格式"""
+    """测试上传非图片格式"""
     match_id = matched_users_for_image["match_id"]
     alice_token = matched_users_for_image["alice"]["token"]
 
-    # 上傳文字檔
+    # 上传文字档
     text_content = b"This is not an image"
     response = await client.post(
         f"/api/messages/matches/{match_id}/upload-image",
@@ -198,12 +198,12 @@ async def test_upload_image_invalid_format(client: AsyncClient, matched_users_fo
     )
 
     assert response.status_code == 400
-    assert response.json()["detail"] == "不支援的圖片格式，僅支援 JPEG, PNG, GIF, WebP"
+    assert response.json()["detail"] == "不支援的图片格式，仅支援 JPEG, PNG, GIF, WebP"
 
 
 @pytest.mark.asyncio
 async def test_upload_image_empty_file(client: AsyncClient, matched_users_for_image: dict):
-    """測試上傳空檔案"""
+    """测试上传空档案"""
     match_id = matched_users_for_image["match_id"]
     alice_token = matched_users_for_image["alice"]["token"]
 
@@ -214,24 +214,24 @@ async def test_upload_image_empty_file(client: AsyncClient, matched_users_for_im
     )
 
     assert response.status_code == 400
-    assert response.json()["detail"] == "檔案不能為空"
+    assert response.json()["detail"] == "档案不能为空"
 
 
 @pytest.mark.asyncio
 async def test_upload_image_to_inactive_match(
     client: AsyncClient, matched_users_for_image: dict, test_db: AsyncSession
 ):
-    """測試上傳到已解除配對"""
+    """测试上传到已解除配对"""
     match_id = matched_users_for_image["match_id"]
     alice_token = matched_users_for_image["alice"]["token"]
 
-    # 將配對設為 UNMATCHED
+    # 将配对设为 UNMATCHED
     result = await test_db.execute(select(Match).where(Match.id == match_id))
     match = result.scalar_one()
     match.status = "UNMATCHED"
     await test_db.commit()
 
-    # 嘗試上傳
+    # 尝试上传
     image_content = create_test_image()
     response = await client.post(
         f"/api/messages/matches/{match_id}/upload-image",
@@ -240,14 +240,14 @@ async def test_upload_image_to_inactive_match(
     )
 
     assert response.status_code == 404
-    assert response.json()["detail"] == "配對不存在或您無權上傳"
+    assert response.json()["detail"] == "配对不存在或您无权上传"
 
 
 @pytest.mark.asyncio
 async def test_upload_image_to_nonexistent_match(
     client: AsyncClient, matched_users_for_image: dict
 ):
-    """測試上傳到不存在的配對"""
+    """测试上传到不存在的配对"""
     alice_token = matched_users_for_image["alice"]["token"]
     fake_match_id = str(uuid.uuid4())
 
@@ -265,12 +265,12 @@ async def test_upload_image_to_nonexistent_match(
 async def test_image_message_in_chat_history(
     client: AsyncClient, matched_users_for_image: dict, test_db: AsyncSession
 ):
-    """測試圖片訊息出現在聊天記錄"""
+    """测试图片讯息出现在聊天记录"""
     match_id = matched_users_for_image["match_id"]
     alice_token = matched_users_for_image["alice"]["token"]
     alice_user_id = matched_users_for_image["alice"]["user_id"]
 
-    # 上傳圖片
+    # 上传图片
     image_content = create_test_image()
     upload_response = await client.post(
         f"/api/messages/matches/{match_id}/upload-image",
@@ -280,7 +280,7 @@ async def test_image_message_in_chat_history(
     assert upload_response.status_code == 200
     upload_data = upload_response.json()
 
-    # 直接在資料庫中創建圖片訊息（模擬 WebSocket 發送）
+    # 直接在资料库中创建图片讯息（模拟 WebSocket 发送）
     image_message_content = json.dumps(
         {
             "image_url": upload_data["image_url"],
@@ -299,7 +299,7 @@ async def test_image_message_in_chat_history(
     test_db.add(message)
     await test_db.commit()
 
-    # 查詢聊天記錄
+    # 查询聊天记录
     history_response = await client.get(
         f"/api/messages/matches/{match_id}/messages",
         headers={"Authorization": f"Bearer {alice_token}"},
@@ -310,7 +310,7 @@ async def test_image_message_in_chat_history(
     assert len(history_data["messages"]) == 1
     assert history_data["messages"][0]["message_type"] == "IMAGE"
 
-    # 驗證 content 是有效的 JSON
+    # 验证 content 是有效的 JSON
     msg_content = json.loads(history_data["messages"][0]["content"])
     assert "image_url" in msg_content
     assert "thumbnail_url" in msg_content
@@ -318,11 +318,11 @@ async def test_image_message_in_chat_history(
 
 @pytest.mark.asyncio
 async def test_upload_png_success(client: AsyncClient, matched_users_for_image: dict):
-    """測試成功上傳 PNG 圖片"""
+    """测试成功上传 PNG 图片"""
     match_id = matched_users_for_image["match_id"]
     alice_token = matched_users_for_image["alice"]["token"]
 
-    # 創建 PNG 測試圖片
+    # 创建 PNG 测试图片
     image_content = create_test_image(400, 300, "PNG")
 
     response = await client.post(

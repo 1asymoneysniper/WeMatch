@@ -5,26 +5,26 @@
         <div class="logo-animation">
           <Icon name="lock" size="xl" decorative />
         </div>
-        <h1>忘記密碼</h1>
-        <p>輸入您的 Email，我們將發送重置連結</p>
+        <h1>忘记密码</h1>
+        <p>输入您的 Email，我们将发送重置连结</p>
       </div>
 
-      <!-- 成功狀態 -->
+      <!-- 成功状态 -->
       <div v-if="emailSent" class="success-message">
         <div class="success-icon"><Icon name="check-circle" size="xl" decorative /></div>
-        <h2>郵件已發送！</h2>
-        <p class="success-text">我們已發送密碼重置郵件到</p>
+        <h2>邮件已发送！</h2>
+        <p class="success-text">我们已发送密码重置邮件到</p>
         <p class="email-display">{{ formData.email }}</p>
         <p class="hint-text">
-          請查看您的收件匣（包括垃圾郵件）。<br />
-          重置鏈接將在 <strong>30 分鐘</strong>後失效。
+          请查看您的收件匣（包括垃圾邮件）。<br />
+          重置链接将在 <strong>30 分钟</strong>后失效。
         </p>
         <AnimatedButton variant="primary" class="return-btn" @click="goToLogin">
           返回登入
         </AnimatedButton>
       </div>
 
-      <!-- 表單 -->
+      <!-- 表单 -->
       <form v-else class="auth-form" @submit.prevent="handleSubmit">
         <FloatingInput
           id="email"
@@ -42,27 +42,27 @@
           {{ rateLimitMessage }}
         </p>
 
-        <!-- 送出按鈕 -->
+        <!-- 送出按钮 -->
         <AnimatedButton
           type="submit"
           variant="primary"
           :disabled="!isFormValid || isLoading"
           :loading="isLoading"
         >
-          <span v-if="!isLoading"><Icon name="chat" size="sm" decorative /> 發送重置郵件</span>
+          <span v-if="!isLoading"><Icon name="chat" size="sm" decorative /> 发送重置邮件</span>
         </AnimatedButton>
       </form>
 
       <!-- 返回登入 -->
       <div class="auth-footer">
         <p>
-          記起密碼了？
+          记起密码了？
           <router-link to="/login" class="login-link">返回登入 →</router-link>
         </p>
       </div>
     </div>
 
-    <!-- 裝飾性背景元素 -->
+    <!-- 装饰性背景元素 -->
     <div class="bg-decoration">
       <div class="circle circle-1"></div>
       <div class="circle circle-2"></div>
@@ -81,18 +81,18 @@ import Icon from '@/components/ui/Icon.vue'
 
 const router = useRouter()
 
-// 表單資料
+// 表单资料
 const formData = ref({
   email: ''
 })
 
-// 狀態管理
+// 状态管理
 const isLoading = ref(false)
 const error = ref('')
 const emailSent = ref(false)
 const rateLimitMessage = ref('')
 
-// 計算屬性
+// 计算属性
 const isFormValid = computed(() => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
   return formData.value.email && emailRegex.test(formData.value.email)
@@ -105,21 +105,21 @@ const handleSubmit = async () => {
   isLoading.value = true
 
   try {
-    // API 呼叫 - 無尾隨斜線
+    // API 呼叫 - 无尾随斜线
     await apiClient.post('/auth/forgot-password', {
       email: formData.value.email
     })
 
-    // 顯示成功狀態
+    // 显示成功状态
     emailSent.value = true
   } catch (err) {
     if (err.response?.status === 429) {
       // 速率限制
       rateLimitMessage.value = err.response.data.detail
     } else {
-      error.value = '發送失敗，請稍後再試'
+      error.value = '发送失败，请稍后再试'
     }
-    console.error('忘記密碼錯誤:', err)
+    console.error('忘记密码错误:', err)
   } finally {
     isLoading.value = false
   }
@@ -142,7 +142,7 @@ const goToLogin = () => {
   overflow: hidden;
 }
 
-/* 裝飾性背景動畫 */
+/* 装饰性背景动画 */
 .bg-decoration {
   position: absolute;
   top: 0;
@@ -362,7 +362,7 @@ const goToLogin = () => {
   gap: 8px;
 }
 
-/* 響應式設計 */
+/* 响应式设计 */
 @media (max-width: 480px) {
   .auth-card {
     padding: 32px 24px;

@@ -1,4 +1,4 @@
-"""依賴注入函數"""
+"""依赖注入函数"""
 
 from fastapi import Cookie, Depends, Header, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -11,14 +11,14 @@ from app.models.user import User
 from app.services.token_blacklist import token_blacklist
 from app.services.token_invalidator import TokenInvalidator
 
-# 可選的 Bearer Token（用於支援雙模式認證）
+# 可选的 Bearer Token（用于支援双模式认证）
 security = HTTPBearer(auto_error=False)
 
 
 def _extract_token_from_cookie(
     access_token_cookie: str | None, csrf_token_header: str | None, csrf_token_cookie: str | None
 ) -> str:
-    """從 Cookie 提取並驗證 Token
+    """从 Cookie 提取并验证 Token
 
     Args:
         access_token_cookie: Cookie 中的 Access Token
@@ -26,45 +26,45 @@ def _extract_token_from_cookie(
         csrf_token_cookie: Cookie 中的 CSRF Token
 
     Returns:
-        str: 驗證後的 Token
+        str: 验证后的 Token
 
     Raises:
-        HTTPException: CSRF 驗證失敗
+        HTTPException: CSRF 验证失败
     """
     if not csrf_token_header or not csrf_token_cookie:
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="CSRF 驗證失敗：缺少 CSRF Token"
+            status_code=status.HTTP_403_FORBIDDEN, detail="CSRF 验证失败：缺少 CSRF Token"
         )
     if csrf_token_header != csrf_token_cookie:
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="CSRF 驗證失敗：Token 不匹配"
+            status_code=status.HTTP_403_FORBIDDEN, detail="CSRF 验证失败：Token 不匹配"
         )
     return access_token_cookie
 
 
 def _validate_token_payload(payload: dict | None) -> str:
-    """驗證 Token payload 並返回 user_id
+    """验证 Token payload 并返回 user_id
 
     Args:
-        payload: 解碼後的 Token payload
+        payload: 解码后的 Token payload
 
     Returns:
-        str: 用戶 ID
+        str: 用户 ID
 
     Raises:
-        HTTPException: Token 無效
+        HTTPException: Token 无效
     """
     if not payload:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="無效的認證憑證",
+            detail="无效的认证凭证",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
     if payload.get("type") != "access":
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="無效的 Token 類型",
+            detail="无效的 Token 类型",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
@@ -72,7 +72,7 @@ def _validate_token_payload(payload: dict | None) -> str:
     if not user_id:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="無效的 Token",
+            detail="无效的 Token",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
@@ -87,23 +87,23 @@ async def get_current_user(
     db: AsyncSession = Depends(get_db),
 ) -> User:
     """
-    取得當前登入用戶（支援雙模式認證）
+    取得当前登入用户（支援双模式认证）
 
-    認證方式：
-    1. Cookie + CSRF Token（優先）- Web 前端使用，防止 XSS
-    2. Bearer Token（回退）- API 客戶端 / 移動端使用
+    认证方式：
+    1. Cookie + CSRF Token（优先）- Web 前端使用，防止 XSS
+    2. Bearer Token（回退）- API 客户端 / 移动端使用
 
     Args:
-        credentials: Bearer Token 認證憑證（可選）
-        access_token_cookie: Cookie 中的 Access Token（可選）
+        credentials: Bearer Token 认证凭证（可选）
+        access_token_cookie: Cookie 中的 Access Token（可选）
         csrf_token_header: Header 中的 CSRF Token
         csrf_token_cookie: Cookie 中的 CSRF Token
-        db: 資料庫 Session
+        db: 资料库 Session
 
     Raises:
-        HTTPException: 如果認證失敗
+        HTTPException: 如果认证失败
     """
-    # 優先使用 Cookie 認證，回退到 Bearer Token
+    # 优先使用 Cookie 认证，回退到 Bearer Token
     if access_token_cookie:
         token = _extract_token_from_cookie(
             access_token_cookie, csrf_token_header, csrf_token_cookie
@@ -113,67 +113,67 @@ async def get_current_user(
     else:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="未提供認證憑證",
+            detail="未提供认证凭证",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    # 檢查 Token 是否在黑名單中（已登出）
+    # 检查 Token 是否在黑名单中（已登出）
     if await token_blacklist.is_blacklisted(token):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Token 已失效，請重新登入",
+            detail="Token 已失效，请重新登入",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    # 解碼並驗證 Token
+    # 解码并验证 Token
     payload = decode_token(token)
     user_id = _validate_token_payload(payload)
 
-    # 檢查 Token 是否被全局失效（密碼重置後）
+    # 检查 Token 是否被全局失效（密码重置后）
     token_iat = payload.get("iat", 0)
     if not await TokenInvalidator.is_token_valid(user_id, token_iat):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Token 已失效（密碼已變更），請重新登入",
+            detail="Token 已失效（密码已变更），请重新登入",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    # 從資料庫查詢用戶
+    # 从资料库查询用户
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()
 
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="用戶不存在",
+            detail="用户不存在",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
     if not user.is_active:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="帳號已被停用")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="帐号已被停用")
 
     return user
 
 
 async def get_current_active_user(current_user: User = Depends(get_current_user)) -> User:
     """
-    取得當前啟用的用戶
+    取得当前启用的用户
 
-    這是 get_current_user 的別名，用於明確表示需要啟用的用戶
+    这是 get_current_user 的别名，用于明确表示需要启用的用户
     """
     return current_user
 
 
 async def get_current_admin_user(current_user: User = Depends(get_current_user)) -> User:
     """
-    取得當前管理員用戶
+    取得当前管理员用户
 
-    檢查用戶是否具有管理員權限
+    检查用户是否具有管理员权限
 
     Raises:
-        HTTPException: 如果用戶不是管理員
+        HTTPException: 如果用户不是管理员
     """
     if not current_user.is_admin:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="需要管理員權限")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="需要管理员权限")
 
     return current_user

@@ -5,23 +5,23 @@
         <div class="logo-animation">
           <Icon name="lock" size="xl" decorative />
         </div>
-        <h1>重置密碼</h1>
-        <p v-if="!verifying && tokenValid">設定您的新密碼</p>
+        <h1>重置密码</h1>
+        <p v-if="!verifying && tokenValid">设定您的新密码</p>
       </div>
 
-      <!-- 載入中 - 驗證 Token -->
+      <!-- 载入中 - 验证 Token -->
       <div v-if="verifying" class="loading-state">
         <div class="spinner"></div>
-        <p>驗證重置鏈接中...</p>
+        <p>验证重置链接中...</p>
       </div>
 
-      <!-- Token 無效 -->
+      <!-- Token 无效 -->
       <div v-else-if="!tokenValid" class="error-state">
         <div class="error-icon"><Icon name="close" size="xl" decorative /></div>
-        <h2>鏈接無效</h2>
+        <h2>链接无效</h2>
         <p class="error-text">{{ tokenError }}</p>
         <AnimatedButton variant="primary" class="action-btn" @click="goToForgotPassword">
-          重新申請
+          重新申请
         </AnimatedButton>
         <div class="auth-footer">
           <p>
@@ -30,54 +30,54 @@
         </div>
       </div>
 
-      <!-- 成功狀態 -->
+      <!-- 成功状态 -->
       <div v-else-if="resetSuccess" class="success-state">
         <div class="success-icon"><Icon name="check-circle" size="xl" decorative /></div>
-        <h2>密碼重置成功！</h2>
-        <p class="success-text">您的密碼已更新，請使用新密碼登入。</p>
+        <h2>密码重置成功！</h2>
+        <p class="success-text">您的密码已更新，请使用新密码登入。</p>
         <AnimatedButton variant="primary" class="action-btn" @click="goToLogin">
           前往登入
         </AnimatedButton>
       </div>
 
-      <!-- 重置表單 -->
+      <!-- 重置表单 -->
       <form v-else class="auth-form" @submit.prevent="handleSubmit">
         <p v-if="userEmail" class="user-info">
-          正在為 <strong>{{ userEmail }}</strong> 重置密碼
+          正在为 <strong>{{ userEmail }}</strong> 重置密码
         </p>
 
-        <!-- 新密碼 -->
+        <!-- 新密码 -->
         <FloatingInput
           id="new-password"
           v-model="formData.newPassword"
-          label="新密碼"
+          label="新密码"
           type="password"
           autocomplete="new-password"
           :disabled="isLoading"
           :required="true"
         />
 
-        <!-- 密碼強度提示 -->
+        <!-- 密码强度提示 -->
         <div v-if="formData.newPassword" class="password-strength">
           <span :class="{ valid: passwordStrength.length }">
-            {{ passwordStrength.length ? '✓' : '✗' }} 至少 8 個字元
+            {{ passwordStrength.length ? '✓' : '✗' }} 至少 8 个字元
           </span>
           <span :class="{ valid: passwordStrength.uppercase }">
-            {{ passwordStrength.uppercase ? '✓' : '✗' }} 包含大寫字母
+            {{ passwordStrength.uppercase ? '✓' : '✗' }} 包含大写字母
           </span>
           <span :class="{ valid: passwordStrength.lowercase }">
-            {{ passwordStrength.lowercase ? '✓' : '✗' }} 包含小寫字母
+            {{ passwordStrength.lowercase ? '✓' : '✗' }} 包含小写字母
           </span>
           <span :class="{ valid: passwordStrength.number }">
-            {{ passwordStrength.number ? '✓' : '✗' }} 包含數字
+            {{ passwordStrength.number ? '✓' : '✗' }} 包含数字
           </span>
         </div>
 
-        <!-- 確認密碼 -->
+        <!-- 确认密码 -->
         <FloatingInput
           id="confirm-password"
           v-model="formData.confirmPassword"
-          label="確認新密碼"
+          label="确认新密码"
           type="password"
           autocomplete="new-password"
           :disabled="isLoading"
@@ -85,22 +85,22 @@
           :error="passwordMismatchError"
         />
 
-        <!-- 錯誤訊息 -->
+        <!-- 错误讯息 -->
         <p v-if="error" class="error-message">{{ error }}</p>
 
-        <!-- 送出按鈕 -->
+        <!-- 送出按钮 -->
         <AnimatedButton
           type="submit"
           variant="primary"
           :disabled="!isFormValid || isLoading"
           :loading="isLoading"
         >
-          <span v-if="!isLoading"><Icon name="lock" size="sm" decorative /> 重置密碼</span>
+          <span v-if="!isLoading"><Icon name="lock" size="sm" decorative /> 重置密码</span>
         </AnimatedButton>
       </form>
     </div>
 
-    <!-- 裝飾性背景元素 -->
+    <!-- 装饰性背景元素 -->
     <div class="bg-decoration">
       <div class="circle circle-1"></div>
       <div class="circle circle-2"></div>
@@ -120,13 +120,13 @@ import Icon from '@/components/ui/Icon.vue'
 const route = useRoute()
 const router = useRouter()
 
-// 表單資料
+// 表单资料
 const formData = ref({
   newPassword: '',
   confirmPassword: ''
 })
 
-// 狀態管理
+// 状态管理
 const isLoading = ref(false)
 const error = ref('')
 const verifying = ref(true)
@@ -135,10 +135,10 @@ const tokenError = ref('')
 const resetSuccess = ref(false)
 const userEmail = ref('')
 
-// Token 從 URL 獲取
+// Token 从 URL 获取
 const token = computed(() => route.query.token)
 
-// 計算密碼強度
+// 计算密码强度
 const passwordStrength = computed(() => {
   const pwd = formData.value.newPassword
   if (!pwd) return { length: false, uppercase: false, lowercase: false, number: false }
@@ -151,16 +151,16 @@ const passwordStrength = computed(() => {
   }
 })
 
-// 密碼不一致錯誤
+// 密码不一致错误
 const passwordMismatchError = computed(() => {
   if (!formData.value.confirmPassword) return ''
   if (formData.value.newPassword !== formData.value.confirmPassword) {
-    return '兩次密碼輸入不一致'
+    return '两次密码输入不一致'
   }
   return ''
 })
 
-// 表單驗證
+// 表单验证
 const isFormValid = computed(() => {
   const strength = passwordStrength.value
   return (
@@ -172,17 +172,17 @@ const isFormValid = computed(() => {
   )
 })
 
-// 驗證 Token
+// 验证 Token
 const verifyToken = async () => {
   if (!token.value) {
     verifying.value = false
     tokenValid.value = false
-    tokenError.value = '無效的重置鏈接，請重新申請'
+    tokenError.value = '无效的重置链接，请重新申请'
     return
   }
 
   try {
-    // API 呼叫 - 無尾隨斜線
+    // API 呼叫 - 无尾随斜线
     const response = await apiClient.get('/auth/verify-reset-token', {
       params: { token: token.value }
     })
@@ -192,24 +192,24 @@ const verifyToken = async () => {
       userEmail.value = response.data.email
     } else {
       tokenValid.value = false
-      tokenError.value = '重置鏈接無效或已過期'
+      tokenError.value = '重置链接无效或已过期'
     }
   } catch (err) {
     tokenValid.value = false
-    tokenError.value = err.response?.data?.detail || '重置鏈接無效或已過期'
-    console.error('Token 驗證錯誤:', err)
+    tokenError.value = err.response?.data?.detail || '重置链接无效或已过期'
+    console.error('Token 验证错误:', err)
   } finally {
     verifying.value = false
   }
 }
 
-// 提交重置密碼
+// 提交重置密码
 const handleSubmit = async () => {
   error.value = ''
   isLoading.value = true
 
   try {
-    // API 呼叫 - 無尾隨斜線
+    // API 呼叫 - 无尾随斜线
     await apiClient.post('/auth/reset-password', {
       token: token.value,
       new_password: formData.value.newPassword
@@ -218,8 +218,8 @@ const handleSubmit = async () => {
     // 重置成功
     resetSuccess.value = true
   } catch (err) {
-    error.value = err.response?.data?.detail || '重置失敗，請稍後再試'
-    console.error('重置密碼錯誤:', err)
+    error.value = err.response?.data?.detail || '重置失败，请稍后再试'
+    console.error('重置密码错误:', err)
   } finally {
     isLoading.value = false
   }
@@ -233,7 +233,7 @@ const goToForgotPassword = () => {
   router.push('/forgot-password')
 }
 
-// 頁面載入時驗證 Token
+// 页面载入时验证 Token
 onMounted(() => {
   verifyToken()
 })
@@ -251,7 +251,7 @@ onMounted(() => {
   overflow: hidden;
 }
 
-/* 裝飾性背景動畫 */
+/* 装饰性背景动画 */
 .bg-decoration {
   position: absolute;
   top: 0;
@@ -373,7 +373,7 @@ onMounted(() => {
   font-size: 1rem;
 }
 
-/* 載入狀態 */
+/* 载入状态 */
 .loading-state {
   text-align: center;
   padding: 40px 0;
@@ -400,7 +400,7 @@ onMounted(() => {
   font-size: 1rem;
 }
 
-/* 錯誤狀態 */
+/* 错误状态 */
 .error-state {
   text-align: center;
   padding: 20px 0;
@@ -438,7 +438,7 @@ onMounted(() => {
   line-height: 1.6;
 }
 
-/* 成功狀態 */
+/* 成功状态 */
 .success-state {
   text-align: center;
   padding: 20px 0;
@@ -477,7 +477,7 @@ onMounted(() => {
   margin-top: 16px;
 }
 
-/* 表單 */
+/* 表单 */
 .auth-form {
   display: flex;
   flex-direction: column;
@@ -495,7 +495,7 @@ onMounted(() => {
   color: var(--color-primary-500);
 }
 
-/* 密碼強度指示器 */
+/* 密码强度指示器 */
 .password-strength {
   margin-top: 8px;
   margin-bottom: 8px;
@@ -562,7 +562,7 @@ onMounted(() => {
   color: var(--color-primary-700);
 }
 
-/* 響應式設計 */
+/* 响应式设计 */
 @media (max-width: 480px) {
   .auth-card {
     padding: 32px 24px;

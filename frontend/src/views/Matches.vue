@@ -1,18 +1,18 @@
 <template>
   <div class="matches">
     <div class="container">
-      <!-- 返回主選單按鈕 -->
-      <router-link to="/" class="back-home-btn" aria-label="返回主選單">
+      <!-- 返回主选单按钮 -->
+      <router-link to="/" class="back-home-btn" aria-label="返回主选单">
         <Icon name="home" size="sm" decorative class="btn-icon" />
-        <span class="btn-text">返回主選單</span>
+        <span class="btn-text">返回主选单</span>
       </router-link>
 
       <h1 class="page-title">
         <Icon name="heart" size="lg" decorative class="title-heart-icon" />
-        我的配對
+        我的配对
       </h1>
 
-      <!-- 載入中 - 使用 Skeleton Loader -->
+      <!-- 载入中 - 使用 Skeleton Loader -->
       <div
         v-if="discoveryStore.loading && discoveryStore.matches.length === 0"
         class="loading-skeleton"
@@ -22,7 +22,7 @@
         </div>
       </div>
 
-      <!-- 錯誤訊息 -->
+      <!-- 错误讯息 -->
       <div v-else-if="discoveryStore.error" class="error-message" role="alert">
         <div class="error-icon" aria-hidden="true">
           <Icon name="alert-outline" size="xl" decorative />
@@ -30,29 +30,29 @@
         <p>{{ discoveryStore.error }}</p>
         <AnimatedButton variant="danger" @click="loadMatches">
           <Icon name="refresh" size="sm" decorative />
-          重試
+          重试
         </AnimatedButton>
       </div>
 
-      <!-- 空狀態 -->
+      <!-- 空状态 -->
       <div v-else-if="!discoveryStore.hasMatches" class="empty-state">
         <div class="empty-animation" aria-hidden="true">
           <div class="broken-heart">
             <Icon name="heart-dislike" size="xl" decorative class="broken-heart-icon" />
           </div>
         </div>
-        <h2>還沒有配對</h2>
-        <p>開始探索並喜歡其他用戶來建立配對！</p>
+        <h2>还没有配对</h2>
+        <p>开始探索并喜欢其他用户来建立配对！</p>
         <AnimatedButton variant="primary" @click="$router.push('/discovery')">
           <Icon name="search" size="sm" decorative />
-          開始探索
+          开始探索
         </AnimatedButton>
       </div>
 
-      <!-- 配對列表 -->
+      <!-- 配对列表 -->
       <div v-else>
         <div class="matches-stats">
-          <Badge variant="success" size="large"> {{ discoveryStore.matches.length }} 個配對 </Badge>
+          <Badge variant="success" size="large"> {{ discoveryStore.matches.length }} 个配对 </Badge>
         </div>
 
         <div class="matches-grid">
@@ -62,12 +62,12 @@
             class="match-card"
             :style="{ animationDelay: `${index * 0.1}s` }"
           >
-            <!-- 新配對標籤 -->
+            <!-- 新配对标签 -->
             <div v-if="isNewMatch(match.matched_at)" class="new-match-badge">
               <Icon name="flash" size="sm" decorative /> NEW
             </div>
 
-            <!-- 用戶頭像（可點擊查看詳情） -->
+            <!-- 用户头像（可点击查看详情） -->
             <div class="match-avatar clickable" @click="openUserDetail(match)">
               <div
                 class="avatar-ring"
@@ -85,7 +85,7 @@
               <div v-if="isOnline(match.matched_user.last_active)" class="online-pulse"></div>
             </div>
 
-            <!-- 用戶資訊（可點擊查看詳情） -->
+            <!-- 用户资讯（可点击查看详情） -->
             <div class="match-info clickable" @click="openUserDetail(match)">
               <div class="match-header">
                 <h3 class="match-name">{{ match.matched_user.display_name }}</h3>
@@ -106,11 +106,11 @@
                   variant="success"
                   size="small"
                 >
-                  ● 在線
+                  ● 在线
                 </Badge>
               </div>
 
-              <!-- 興趣標籤（共同興趣排前並高亮，作為配對理由） -->
+              <!-- 兴趣标签（共同兴趣排前并高亮，作为配对理由） -->
               <div
                 v-if="match.matched_user.interests && match.matched_user.interests.length > 0"
                 class="match-interests"
@@ -123,7 +123,7 @@
                 >
                   <template v-if="tag.common">
                     <Icon name="heart" size="xs" decorative />
-                    <span class="sr-only">共同興趣：</span>
+                    <span class="sr-only">共同兴趣：</span>
                   </template>
                   {{ tag.name }}
                 </span>
@@ -136,30 +136,30 @@
               </div>
             </div>
 
-            <!-- 操作按鈕 -->
+            <!-- 操作按钮 -->
             <div class="match-actions">
               <button
                 class="btn-chat"
-                title="開始聊天"
-                aria-label="與該用戶開始聊天對話"
+                title="开始聊天"
+                aria-label="与该用户开始聊天对话"
                 :aria-describedby="`chat-desc-${match.match_id}`"
                 @click="openChat(match.match_id)"
               >
                 <Icon name="chat" size="md" decorative />
                 <span :id="`chat-desc-${match.match_id}`" class="sr-only"
-                  >點擊後將開啟與 {{ match.matched_user.display_name }} 的聊天視窗</span
+                  >点击后将开启与 {{ match.matched_user.display_name }} 的聊天视窗</span
                 >
               </button>
               <button
                 class="btn-unmatch"
-                title="取消配對"
-                aria-label="取消與該用戶的配對關係"
+                title="取消配对"
+                aria-label="取消与该用户的配对关系"
                 :aria-describedby="`unmatch-desc-${match.match_id}`"
                 @click="showUnmatchConfirm(match)"
               >
                 <Icon name="heart-dislike" size="md" decorative />
                 <span :id="`unmatch-desc-${match.match_id}`" class="sr-only"
-                  >點擊後將取消與 {{ match.matched_user.display_name }} 的配對</span
+                  >点击后将取消与 {{ match.matched_user.display_name }} 的配对</span
                 >
               </button>
             </div>
@@ -168,10 +168,10 @@
       </div>
     </div>
 
-    <!-- 用戶詳情彈窗 -->
+    <!-- 用户详情弹窗 -->
     <UserDetailModal :show="showUserDetail" :user="selectedUser || {}" @close="closeUserDetail" />
 
-    <!-- 取消配對確認彈窗 -->
+    <!-- 取消配对确认弹窗 -->
     <Transition name="modal">
       <div
         v-if="unmatchTarget"
@@ -187,14 +187,14 @@
             <div class="modal-icon" aria-hidden="true">
               <Icon name="alert-outline" size="xl" decorative class="modal-alert-icon" />
             </div>
-            <h2 id="unmatch-dialog-title" class="modal-title">確定要取消配對？</h2>
+            <h2 id="unmatch-dialog-title" class="modal-title">确定要取消配对？</h2>
             <p id="unmatch-dialog-desc" class="modal-subtitle">
-              此操作無法復原，您將不再能與 {{ unmatchTarget.matched_user.display_name }} 聊天。
+              此操作无法复原，您将不再能与 {{ unmatchTarget.matched_user.display_name }} 聊天。
             </p>
             <div class="modal-actions">
               <AnimatedButton
                 variant="ghost"
-                aria-label="取消此操作，返回配對列表"
+                aria-label="取消此操作，返回配对列表"
                 @click="cancelUnmatch"
               >
                 取消
@@ -202,11 +202,11 @@
               <AnimatedButton
                 variant="danger"
                 :loading="isUnmatching"
-                aria-label="確認取消配對"
+                aria-label="确认取消配对"
                 :aria-busy="isUnmatching"
                 @click="confirmUnmatch"
               >
-                <span v-if="!isUnmatching">確定取消</span>
+                <span v-if="!isUnmatching">确定取消</span>
               </AnimatedButton>
             </div>
           </div>
@@ -231,7 +231,7 @@ import { displayInterests } from '@/utils/interests'
 import { formatDistance } from '@/utils/distance'
 import { logger } from '@/utils/logger'
 
-// 配對卡片最多顯示的興趣數
+// 配对卡片最多显示的兴趣数
 const MAX_MATCH_INTERESTS = 3
 
 const router = useRouter()
@@ -241,12 +241,12 @@ const message = useMessage()
 const unmatchTarget = ref(null)
 const isUnmatching = ref(false)
 
-// 用戶詳情 Modal 狀態
+// 用户详情 Modal 状态
 const showUserDetail = ref(false)
 const selectedUser = ref(null)
 
 /**
- * 開啟用戶詳情 Modal
+ * 开启用户详情 Modal
  */
 const openUserDetail = (match) => {
   selectedUser.value = match.matched_user
@@ -254,7 +254,7 @@ const openUserDetail = (match) => {
 }
 
 /**
- * 關閉用戶詳情 Modal
+ * 关闭用户详情 Modal
  */
 const closeUserDetail = () => {
   showUserDetail.value = false
@@ -262,13 +262,13 @@ const closeUserDetail = () => {
 }
 
 /**
- * 格式化日期顯示
- * 使用共享的工具函數
+ * 格式化日期显示
+ * 使用共享的工具函数
  */
 const formatDate = formatMatchDate
 
 /**
- * 判斷是否為新配對（24小時內）
+ * 判断是否为新配对（24小时内）
  */
 const isNewMatch = (matchedAt) => {
   const matchDate = new Date(matchedAt)
@@ -278,7 +278,7 @@ const isNewMatch = (matchedAt) => {
 }
 
 /**
- * 判斷是否在線（最近 5 分鐘活躍）
+ * 判断是否在线（最近 5 分钟活跃）
  */
 const isOnline = (lastActive) => {
   if (!lastActive) return false
@@ -289,39 +289,39 @@ const isOnline = (lastActive) => {
 }
 
 /**
- * 載入配對列表
+ * 载入配对列表
  */
 const loadMatches = async () => {
   try {
     await discoveryStore.fetchMatches()
   } catch (error) {
-    logger.error('載入配對列表失敗:', error)
+    logger.error('载入配对列表失败:', error)
   }
 }
 
 /**
- * 開啟聊天室
+ * 开启聊天室
  */
 const openChat = (matchId) => {
   router.push(`/messages/${matchId}`)
 }
 
 /**
- * 顯示取消配對確認彈窗
+ * 显示取消配对确认弹窗
  */
 const showUnmatchConfirm = (match) => {
   unmatchTarget.value = match
 }
 
 /**
- * 取消取消配對操作
+ * 取消取消配对操作
  */
 const cancelUnmatch = () => {
   unmatchTarget.value = null
 }
 
 /**
- * 確認取消配對
+ * 确认取消配对
  */
 const confirmUnmatch = async () => {
   if (!unmatchTarget.value || isUnmatching.value) return
@@ -330,21 +330,21 @@ const confirmUnmatch = async () => {
 
   try {
     await discoveryStore.unmatch(unmatchTarget.value.match_id)
-    // 成功後才關閉彈窗和清空目標
+    // 成功后才关闭弹窗和清空目标
     unmatchTarget.value = null
-    message.success('已取消配對')
+    message.success('已取消配对')
   } catch (error) {
-    logger.error('取消配對失敗:', error)
-    // 顯示用戶友好的錯誤訊息
-    message.error('取消配對失敗,請稍後再試')
-    // 保持彈窗打開,讓用戶可以重試
+    logger.error('取消配对失败:', error)
+    // 显示用户友好的错误讯息
+    message.error('取消配对失败,请稍后再试')
+    // 保持弹窗打开,让用户可以重试
   } finally {
     isUnmatching.value = false
   }
 }
 
 /**
- * ESC 鍵關閉 Modal (鍵盤導航支持)
+ * ESC 键关闭 Modal (键盘导航支持)
  */
 const handleEscKey = (event) => {
   if (event.key === 'Escape' && unmatchTarget.value) {
@@ -354,18 +354,18 @@ const handleEscKey = (event) => {
 
 onMounted(() => {
   loadMatches()
-  // 添加鍵盤事件監聽器
+  // 添加键盘事件监听器
   window.addEventListener('keydown', handleEscKey)
 })
 
 onUnmounted(() => {
-  // 清理鍵盤事件監聽器
+  // 清理键盘事件监听器
   window.removeEventListener('keydown', handleEscKey)
 })
 </script>
 
 <style scoped>
-/* Screen Reader Only - 僅對螢幕閱讀器可見 */
+/* Screen Reader Only - 仅对荧幕阅读器可见 */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -389,7 +389,7 @@ onUnmounted(() => {
   margin: 0 auto;
 }
 
-/* 返回主選單按鈕 */
+/* 返回主选单按钮 */
 .back-home-btn {
   display: inline-flex;
   align-items: center;
@@ -433,17 +433,17 @@ onUnmounted(() => {
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-/* 標題愛心圖標 */
+/* 标题爱心图标 */
 .title-heart-icon {
   color: var(--color-like);
 }
 
-/* 載入中 - Skeleton */
+/* 载入中 - Skeleton */
 .loading-skeleton {
   padding: var(--space-5) 0;
 }
 
-/* 錯誤訊息 */
+/* 错误讯息 */
 .error-message {
   text-align: center;
   padding: var(--space-16) var(--space-5);
@@ -461,7 +461,7 @@ onUnmounted(() => {
   font-weight: var(--font-weight-semibold);
 }
 
-/* 空狀態 */
+/* 空状态 */
 .empty-state {
   text-align: center;
   padding: 80px 20px;
@@ -489,7 +489,7 @@ onUnmounted(() => {
   animation: heartbreak 2s ease-in-out infinite;
 }
 
-/* 放大空狀態心碎圖標 */
+/* 放大空状态心碎图标 */
 .broken-heart-icon {
   transform: scale(2.5); /* 120px / 48px = 2.5 */
 }
@@ -523,21 +523,21 @@ onUnmounted(() => {
   margin-right: auto;
 }
 
-/* 配對統計 */
+/* 配对统计 */
 .matches-stats {
   display: flex;
   justify-content: center;
   margin-bottom: 32px;
 }
 
-/* 配對網格 */
+/* 配对网格 */
 .matches-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
   gap: 24px;
 }
 
-/* 配對卡片 */
+/* 配对卡片 */
 .match-card {
   position: relative;
   background: white;
@@ -585,7 +585,7 @@ onUnmounted(() => {
   border-color: rgba(255, 107, 107, 0.3);
 }
 
-/* 新配對標籤 */
+/* 新配对标签 */
 .new-match-badge {
   position: absolute;
   top: 12px;
@@ -612,7 +612,7 @@ onUnmounted(() => {
   }
 }
 
-/* 可點擊區域 */
+/* 可点击区域 */
 .clickable {
   cursor: pointer;
   transition: opacity 0.2s;
@@ -622,7 +622,7 @@ onUnmounted(() => {
   opacity: 0.85;
 }
 
-/* 用戶頭像 */
+/* 用户头像 */
 .match-avatar {
   position: relative;
   flex-shrink: 0;
@@ -684,7 +684,7 @@ onUnmounted(() => {
   }
 }
 
-/* 用戶資訊 */
+/* 用户资讯 */
 .match-info {
   flex: 1;
   min-width: 0;
@@ -754,7 +754,7 @@ onUnmounted(() => {
   transition: all 0.2s ease;
 }
 
-/* 共同興趣：實色主色底 + 白字（對比 ≈ 4.9:1，符合 WCAG AA 小字） */
+/* 共同兴趣：实色主色底 + 白字（对比 ≈ 4.9:1，符合 WCAG AA 小字） */
 .interest-tag--common {
   gap: var(--space-1);
   background: var(--color-primary-600);
@@ -767,7 +767,7 @@ onUnmounted(() => {
   background: linear-gradient(135deg, rgba(225, 29, 72, 0.15), rgba(225, 29, 72, 0.15));
 }
 
-/* 覆蓋 .interest-tag:hover 的淡色底（同特異性，必須排在其後） */
+/* 覆盖 .interest-tag:hover 的淡色底（同特异性，必须排在其后） */
 .interest-tag--common:hover {
   background: var(--color-primary-600);
 }
@@ -783,7 +783,7 @@ onUnmounted(() => {
   font-weight: 600;
 }
 
-/* 操作按鈕 */
+/* 操作按钮 */
 .match-actions {
   flex-shrink: 0;
   display: flex;
@@ -850,7 +850,7 @@ onUnmounted(() => {
   transform: scale(1.05);
 }
 
-/* Modal 覆蓋層 */
+/* Modal 覆盖层 */
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -888,7 +888,7 @@ onUnmounted(() => {
   }
 }
 
-/* Modal 內容 */
+/* Modal 内容 */
 .modal-content {
   padding: 48px 32px 32px;
   text-align: center;
@@ -900,7 +900,7 @@ onUnmounted(() => {
   animation: iconBounce 0.6s ease-out;
 }
 
-/* 放大彈窗警告圖標 */
+/* 放大弹窗警告图标 */
 .modal-alert-icon {
   transform: scale(1.33); /* 64px / 48px ≈ 1.33 */
 }
@@ -938,7 +938,7 @@ onUnmounted(() => {
   gap: 16px;
 }
 
-/* Modal 過渡效果 */
+/* Modal 过渡效果 */
 .modal-enter-active,
 .modal-leave-active {
   transition: opacity 0.3s ease;
@@ -949,7 +949,7 @@ onUnmounted(() => {
   opacity: 0;
 }
 
-/* 響應式設計 */
+/* 响应式设计 */
 @media (max-width: 768px) {
   .page-title {
     font-size: 2rem;

@@ -1,4 +1,4 @@
-"""訊息相關 Schema"""
+"""讯息相关 Schema"""
 
 from datetime import datetime
 from uuid import UUID
@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class MessageResponse(BaseModel):
-    """訊息回應"""
+    """讯息回应"""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -21,21 +21,21 @@ class MessageResponse(BaseModel):
 
 
 class ChatHistoryResponse(BaseModel):
-    """聊天記錄回應 (Cursor-based pagination)
+    """聊天记录回应 (Cursor-based pagination)
 
-    使用游標分頁而非傳統的 offset 分頁，適合聊天等即時場景：
-    - 初次載入：不傳 before_id，取最新 N 條
-    - 載入更多：傳入 next_cursor，取更早的訊息
+    使用游标分页而非传统的 offset 分页，适合聊天等即时场景：
+    - 初次载入：不传 before_id，取最新 N 条
+    - 载入更多：传入 next_cursor，取更早的讯息
     """
 
     messages: list[MessageResponse]
     has_more: bool
-    next_cursor: UUID | None = None  # 最舊訊息 ID，供下次查詢
-    total: int  # 總訊息數（供 UI 顯示）
+    next_cursor: UUID | None = None  # 最旧讯息 ID，供下次查询
+    total: int  # 总讯息数（供 UI 显示）
 
 
 class MatchWithLastMessageResponse(BaseModel):
-    """配對與最後一條訊息"""
+    """配对与最后一条讯息"""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -44,7 +44,7 @@ class MatchWithLastMessageResponse(BaseModel):
     other_user_name: str
     other_user_avatar: str | None = None
     other_user_avatar_thumb: str | None = Field(
-        None, description="頭像縮圖 URL（正方形小圖，供列表/頭像顯示；無縮圖時等同原圖）"
+        None, description="头像缩图 URL（正方形小图，供列表/头像显示；无缩图时等同原图）"
     )
     last_message: MessageResponse | None = None
     unread_count: int
@@ -52,10 +52,10 @@ class MatchWithLastMessageResponse(BaseModel):
 
 
 class SendMessageRequest(BaseModel):
-    """發送訊息請求
+    """发送讯息请求
 
-    訊息長度限制：1-2000 字符
-    即時聊天訊息不宜過長，防止濫用和 DoS 攻擊
+    讯息长度限制：1-2000 字符
+    即时聊天讯息不宜过长，防止滥用和 DoS 攻击
     """
 
     match_id: UUID
@@ -64,13 +64,13 @@ class SendMessageRequest(BaseModel):
 
 
 class MarkAsReadRequest(BaseModel):
-    """標記為已讀請求"""
+    """标记为已读请求"""
 
     message_ids: list[UUID] = Field(..., min_length=1)
 
 
 class ChatImageUploadResponse(BaseModel):
-    """聊天圖片上傳回應"""
+    """聊天图片上传回应"""
 
     image_id: UUID
     image_url: str

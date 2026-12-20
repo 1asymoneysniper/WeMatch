@@ -1,4 +1,4 @@
-"""舉報相關資料模型"""
+"""举报相关资料模型"""
 
 import uuid
 
@@ -10,14 +10,14 @@ from app.core.database import Base
 
 
 class Report(Base):
-    """舉報記錄模型"""
+    """举报记录模型"""
 
     __tablename__ = "reports"
 
-    # 主鍵
+    # 主键
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
 
-    # 舉報關係
+    # 举报关系
     reporter_id = Column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
@@ -25,26 +25,26 @@ class Report(Base):
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
 
-    # 舉報內容 (INAPPROPRIATE, HARASSMENT, FAKE, SCAM, OTHER)
+    # 举报内容 (INAPPROPRIATE, HARASSMENT, FAKE, SCAM, OTHER)
     report_type = Column(String(50), nullable=False)
     reason = Column(Text, nullable=False)
     evidence = Column(Text, nullable=True)
 
-    # 處理狀態 (PENDING, UNDER_REVIEW, RESOLVED, DISMISSED)
+    # 处理状态 (PENDING, UNDER_REVIEW, RESOLVED, DISMISSED)
     status = Column(String(20), default="PENDING")
 
-    # 管理員備註
+    # 管理员备注
     admin_notes = Column(Text, nullable=True)
     reviewed_by = Column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
 
-    # 時間戳記
+    # 时间戳记
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
-    # 資料庫約束：不能舉報自己
+    # 资料库约束：不能举报自己
     __table_args__ = (CheckConstraint("reporter_id != reported_user_id", name="no_self_report"),)
 
     def __repr__(self):

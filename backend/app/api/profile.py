@@ -1,4 +1,4 @@
-"""個人檔案相關 API"""
+"""个人档案相关 API"""
 
 import io
 import json
@@ -39,7 +39,7 @@ logger = logging.getLogger(__name__)
 
 
 def calculate_age(date_of_birth: date) -> int:
-    """計算年齡"""
+    """计算年龄"""
     today = date.today()
     age = relativedelta(today, date_of_birth).years
     return age
@@ -52,19 +52,19 @@ async def create_profile(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    建立個人檔案
+    建立个人档案
 
-    - 一個用戶只能有一個檔案
-    - 可選地理位置
+    - 一个用户只能有一个档案
+    - 可选地理位置
     """
-    # 檢查是否已有檔案
+    # 检查是否已有档案
     result = await db.execute(select(Profile).where(Profile.user_id == current_user.id))
     existing_profile = result.scalar_one_or_none()
 
     if existing_profile:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="個人檔案已存在")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="个人档案已存在")
 
-    # 內容審核：檢查個人簡介
+    # 内容审核：检查个人简介
     if request.bio:
         is_approved, violations, action = await ContentModerationService.check_profile_content(
             db=db, user_id=current_user.id, bio=request.bio
@@ -73,13 +73,13 @@ async def create_profile(
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail={
-                    "message": "個人簡介包含不當內容",
+                    "message": "个人简介包含不当内容",
                     "violations": violations,
                     "action": action,
                 },
             )
 
-    # 建立檔案
+    # 建立档案
     new_profile = Profile(
         user_id=current_user.id,
         display_name=request.display_name,
@@ -87,7 +87,7 @@ async def create_profile(
         bio=request.bio,
     )
 
-    # 設置地理位置（使用 GeoAlchemy2 函數避免 SQL 注入）
+    # 设置地理位置（使用 GeoAlchemy2 函数避免 SQL 注入）
     if request.location:
         new_profile.location = ST_SetSRID(
             ST_MakePoint(request.location.longitude, request.location.latitude), 4326
@@ -98,7 +98,7 @@ async def create_profile(
     await db.commit()
     await db.refresh(new_profile)
 
-    # 計算年齡
+    # 计算年龄
     age = calculate_age(current_user.date_of_birth)
 
     return ProfileResponse(
@@ -126,7 +126,7 @@ async def create_profile(
 async def get_my_profile(
     current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
 ):
-    """取得自己的個人檔案"""
+    """取得自己的个人档案"""
     result = await db.execute(
         select(Profile)
         .options(selectinload(Profile.photos), selectinload(Profile.interests))
@@ -136,25 +136,25 @@ async def get_my_profile(
 
     if not profile:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="個人檔案不存在，請先建立"
+            status_code=status.HTTP_404_NOT_FOUND, detail="个人档案不存在，请先建立"
         )
 
     age = calculate_age(current_user.date_of_birth)
     return _build_profile_response(profile, age)
 
 
-# ========== update_profile 輔助函數 ==========
+# ========== update_profile 辅助函数 ==========
 
 
 async def _validate_bio_content(
     db: AsyncSession, user_id: uuid.UUID, bio: str | None
 ) -> tuple[bool, int, str | dict]:
-    """驗證個人簡介內容
+    """验证个人简介内容
 
     Args:
-        db: 資料庫 session
-        user_id: 用戶 ID
-        bio: 個人簡介內容
+        db: 资料库 session
+        user_id: 用户 ID
+        bio: 个人简介内容
 
     Returns:
         (is_valid, status_code, error_detail)
@@ -169,17 +169,17 @@ async def _validate_bio_content(
         return (
             False,
             status.HTTP_400_BAD_REQUEST,
-            {"message": "個人簡介包含不當內容", "violations": violations, "action": action},
+            {"message": "个人简介包含不当内容", "violations": violations, "action": action},
         )
     return True, 0, ""
 
 
 def _apply_profile_updates(profile: Profile, request: ProfileUpdateRequest) -> None:
-    """套用所有欄位更新到 profile
+    """套用所有栏位更新到 profile
 
     Args:
-        profile: 個人檔案對象
-        request: 更新請求
+        profile: 个人档案对象
+        request: 更新请求
     """
     if request.display_name is not None:
         profile.display_name = request.display_name
@@ -203,17 +203,17 @@ def _apply_profile_updates(profile: Profile, request: ProfileUpdateRequest) -> N
 
 
 def _build_profile_response(profile: Profile, age: int) -> ProfileResponse:
-    """構建 ProfileResponse（共用輔助函數）
+    """构建 ProfileResponse（共用辅助函数）
 
-    僅用於用戶查看自己的檔案，因此包含所有照片（含待審核與被駁回，
-    用戶需要看到駁回原因）。對其他用戶輸出照片請使用 Profile.public_photos。
+    仅用于用户查看自己的档案，因此包含所有照片（含待审核与被驳回，
+    用户需要看到驳回原因）。对其他用户输出照片请使用 Profile.public_photos。
 
     Args:
-        profile: 個人檔案對象（需預載入 photos 和 interests）
-        age: 用戶年齡
+        profile: 个人档案对象（需预载入 photos 和 interests）
+        age: 用户年龄
 
     Returns:
-        ProfileResponse 對象
+        ProfileResponse 对象
     """
     photos = [
         PhotoResponse(
@@ -261,7 +261,7 @@ async def update_profile(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """更新個人檔案"""
+    """更新个人档案"""
     # 1. 取得 profile
     result = await db.execute(
         select(Profile)
@@ -272,10 +272,10 @@ async def update_profile(
 
     if not profile:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="個人檔案不存在，請先建立"
+            status_code=status.HTTP_404_NOT_FOUND, detail="个人档案不存在，请先建立"
         )
 
-    # 2. 內容審核
+    # 2. 内容审核
     is_valid, status_code, error = await _validate_bio_content(db, current_user.id, request.bio)
     if not is_valid:
         raise HTTPException(status_code=status_code, detail=error)
@@ -283,12 +283,12 @@ async def update_profile(
     # 3. 套用更新
     _apply_profile_updates(profile, request)
 
-    # 4. 檢查完整度並儲存
+    # 4. 检查完整度并储存
     profile.is_complete = check_profile_completeness(profile)
     await db.commit()
     await db.refresh(profile)
 
-    # 5. 回傳響應
+    # 5. 回传响应
     age = calculate_age(current_user.date_of_birth)
     return _build_profile_response(profile, age)
 
@@ -299,8 +299,8 @@ async def update_interests(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """更新興趣標籤（3-10個）"""
-    # 取得檔案
+    """更新兴趣标签（3-10个）"""
+    # 取得档案
     result = await db.execute(
         select(Profile)
         .options(selectinload(Profile.photos), selectinload(Profile.interests))
@@ -310,40 +310,40 @@ async def update_interests(
 
     if not profile:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="個人檔案不存在，請先建立"
+            status_code=status.HTTP_404_NOT_FOUND, detail="个人档案不存在，请先建立"
         )
 
-    # UUID 格式已在 Schema 層驗證，這裡直接轉換
+    # UUID 格式已在 Schema 层验证，这里直接转换
     interest_uuids = [uuid.UUID(id_str) for id_str in request.interest_ids]
 
-    # 驗證所有標籤都存在
+    # 验证所有标签都存在
     result = await db.execute(select(InterestTag).where(InterestTag.id.in_(interest_uuids)))
     tags = result.scalars().all()
 
     if len(tags) != len(request.interest_ids):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="部分興趣標籤不存在")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="部分兴趣标签不存在")
 
-    # 更新興趣標籤
+    # 更新兴趣标签
     profile.interests = list(tags)
 
-    # 檢查檔案完整度並儲存
+    # 检查档案完整度并储存
     profile.is_complete = check_profile_completeness(profile)
     await db.commit()
     await db.refresh(profile)
 
-    # 回傳響應
+    # 回传响应
     age = calculate_age(current_user.date_of_birth)
     return _build_profile_response(profile, age)
 
 
-# ========== upload_photo 輔助函數 ==========
+# ========== upload_photo 辅助函数 ==========
 
 
 def _validate_photo_content_type(content_type: str | None) -> tuple[bool, int, str]:
-    """驗證照片 Content-Type
+    """验证照片 Content-Type
 
     Args:
-        content_type: 檔案的 MIME 類型
+        content_type: 档案的 MIME 类型
 
     Returns:
         (is_valid, status_code, error_detail)
@@ -353,7 +353,7 @@ def _validate_photo_content_type(content_type: str | None) -> tuple[bool, int, s
         return (
             False,
             status.HTTP_400_BAD_REQUEST,
-            "不支援的圖片格式，僅支援: jpg, jpeg, png, gif, webp",
+            "不支援的图片格式，仅支援: jpg, jpeg, png, gif, webp",
         )
     return True, 0, ""
 
@@ -363,12 +363,12 @@ async def _read_file_with_size_limit(
     max_size: int = settings.MAX_UPLOAD_SIZE,
     chunk_size: int = 64 * 1024,
 ) -> tuple[bool, int, str, bytes | None]:
-    """流式讀取檔案並限制大小（防止 DoS）
+    """流式读取档案并限制大小（防止 DoS）
 
     Args:
-        file: 上傳的檔案
-        max_size: 最大允許大小（bytes）
-        chunk_size: 讀取區塊大小
+        file: 上传的档案
+        max_size: 最大允许大小（bytes）
+        chunk_size: 读取区块大小
 
     Returns:
         (is_valid, status_code, error_detail, file_content)
@@ -385,23 +385,23 @@ async def _read_file_with_size_limit(
             return (
                 False,
                 status.HTTP_413_CONTENT_TOO_LARGE,
-                f"檔案過大，最大允許 {max_size / 1024 / 1024:.0f}MB",
+                f"档案过大，最大允许 {max_size / 1024 / 1024:.0f}MB",
                 None,
             )
         chunks.append(chunk)
 
     file_content = b"".join(chunks)
     if len(file_content) == 0:
-        return False, status.HTTP_400_BAD_REQUEST, "檔案不能為空", None
+        return False, status.HTTP_400_BAD_REQUEST, "档案不能为空", None
 
     return True, 0, "", file_content
 
 
 def _validate_image_format(file_content: bytes) -> tuple[bool, int, str]:
-    """驗證實際圖片格式（使用 PIL，防止偽造 Content-Type）
+    """验证实际图片格式（使用 PIL，防止伪造 Content-Type）
 
     Args:
-        file_content: 檔案二進制內容
+        file_content: 档案二进制内容
 
     Returns:
         (is_valid, status_code, error_detail)
@@ -411,12 +411,12 @@ def _validate_image_format(file_content: bytes) -> tuple[bool, int, str]:
         img = Image.open(io.BytesIO(file_content))
         img.verify()
         if img.format not in ALLOWED_FORMATS:
-            return False, status.HTTP_400_BAD_REQUEST, "無效的圖片格式"
+            return False, status.HTTP_400_BAD_REQUEST, "无效的图片格式"
     except (OSError, Image.UnidentifiedImageError, ValueError):
         return (
             False,
             status.HTTP_400_BAD_REQUEST,
-            "無效的圖片檔案，請上傳有效的圖片",
+            "无效的图片档案，请上传有效的图片",
         )
     return True, 0, ""
 
@@ -424,11 +424,11 @@ def _validate_image_format(file_content: bytes) -> tuple[bool, int, str]:
 async def _get_profile_with_photos(
     user_id: uuid.UUID, db: AsyncSession
 ) -> tuple[bool, int, str, Profile | None]:
-    """取得用戶個人檔案並檢查照片數量限制
+    """取得用户个人档案并检查照片数量限制
 
     Args:
-        user_id: 用戶 ID
-        db: 資料庫 session
+        user_id: 用户 ID
+        db: 资料库 session
 
     Returns:
         (is_valid, status_code, error_detail, profile)
@@ -441,9 +441,9 @@ async def _get_profile_with_photos(
     profile = result.scalar_one_or_none()
 
     if not profile:
-        return False, status.HTTP_404_NOT_FOUND, "個人檔案不存在，請先建立", None
+        return False, status.HTTP_404_NOT_FOUND, "个人档案不存在，请先建立", None
     if len(profile.photos) >= 6:
-        return False, status.HTTP_400_BAD_REQUEST, "最多只能上傳 6 張照片", None
+        return False, status.HTTP_400_BAD_REQUEST, "最多只能上传 6 张照片", None
     return True, 0, "", profile
 
 
@@ -453,13 +453,13 @@ async def _save_photo_file(
     filename: str | None,
     content_type: str | None,
 ) -> tuple[bool, int, str, tuple | None]:
-    """儲存照片到本地儲存
+    """储存照片到本地储存
 
     Args:
-        user_id: 用戶 ID
-        file_content: 檔案二進制內容
-        filename: 原始檔名
-        content_type: MIME 類型
+        user_id: 用户 ID
+        file_content: 档案二进制内容
+        filename: 原始档名
+        content_type: MIME 类型
 
     Returns:
         (success, status_code, error_detail, (photo_id, photo_url, thumbnail_url))
@@ -477,7 +477,7 @@ async def _save_photo_file(
         return (
             False,
             status.HTTP_500_INTERNAL_SERVER_ERROR,
-            "照片儲存失敗，請稍後再試",
+            "照片储存失败，请稍后再试",
             None,
         )
 
@@ -489,14 +489,14 @@ async def _create_photo_record(
     content_type: str | None,
     db: AsyncSession,
 ) -> tuple[bool, int, str, Photo | None]:
-    """建立照片資料庫記錄並更新個人檔案完整度
+    """建立照片资料库记录并更新个人档案完整度
 
     Args:
-        profile: 個人檔案對象
+        profile: 个人档案对象
         photo_url: 照片 URL
-        thumbnail_url: 縮圖 URL
-        content_type: MIME 類型
-        db: 資料庫 session
+        thumbnail_url: 缩图 URL
+        content_type: MIME 类型
+        db: 资料库 session
 
     Returns:
         (success, status_code, error_detail, photo)
@@ -509,7 +509,7 @@ async def _create_photo_record(
         display_order=existing_count,
         is_profile_picture=(existing_count == 0),
         mime_type=content_type,
-        moderation_status="PENDING",  # 新上傳的照片預設待審核
+        moderation_status="PENDING",  # 新上传的照片预设待审核
     )
 
     try:
@@ -526,7 +526,7 @@ async def _create_photo_record(
         return (
             False,
             status.HTTP_500_INTERNAL_SERVER_ERROR,
-            "照片上傳失敗，請稍後再試",
+            "照片上传失败，请稍后再试",
             None,
         )
 
@@ -537,42 +537,42 @@ async def upload_photo(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """上傳照片 - 協調器
+    """上传照片 - 协调器
 
     流程：
-    1. 驗證 Content-Type
-    2. 流式讀取並驗證大小
-    3. 驗證圖片格式（PIL）
-    4. 取得個人檔案並檢查照片數量
-    5. 儲存照片檔案
-    6. 建立資料庫記錄
+    1. 验证 Content-Type
+    2. 流式读取并验证大小
+    3. 验证图片格式（PIL）
+    4. 取得个人档案并检查照片数量
+    5. 储存照片档案
+    6. 建立资料库记录
 
     安全措施：
-    - 檔案大小限制（5MB）
-    - MIME 類型驗證
-    - 實際圖片格式驗證（使用 PIL）
+    - 档案大小限制（5MB）
+    - MIME 类型验证
+    - 实际图片格式验证（使用 PIL）
     """
-    # 1. 驗證 Content-Type
+    # 1. 验证 Content-Type
     is_valid, status_code, error = _validate_photo_content_type(file.content_type)
     if not is_valid:
         raise HTTPException(status_code=status_code, detail=error)
 
-    # 2. 流式讀取並驗證大小
+    # 2. 流式读取并验证大小
     is_valid, status_code, error, file_content = await _read_file_with_size_limit(file)
     if not is_valid:
         raise HTTPException(status_code=status_code, detail=error)
 
-    # 3. 驗證圖片格式（PIL）
+    # 3. 验证图片格式（PIL）
     is_valid, status_code, error = _validate_image_format(file_content)
     if not is_valid:
         raise HTTPException(status_code=status_code, detail=error)
 
-    # 4. 取得個人檔案並檢查照片數量
+    # 4. 取得个人档案并检查照片数量
     is_valid, status_code, error, profile = await _get_profile_with_photos(current_user.id, db)
     if not is_valid:
         raise HTTPException(status_code=status_code, detail=error)
 
-    # 5. 儲存照片檔案
+    # 5. 储存照片档案
     success, status_code, error, photo_data = await _save_photo_file(
         current_user.id, file_content, file.filename, file.content_type
     )
@@ -581,7 +581,7 @@ async def upload_photo(
 
     _, photo_url, thumbnail_url = photo_data
 
-    # 6. 建立資料庫記錄
+    # 6. 建立资料库记录
     success, status_code, error, new_photo = await _create_photo_record(
         profile, photo_url, thumbnail_url, file.content_type, db
     )
@@ -606,7 +606,7 @@ async def delete_photo(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """刪除照片"""
+    """删除照片"""
     # 取得照片
     result = await db.execute(
         select(Photo).join(Profile).where(Photo.id == photo_id, Profile.user_id == current_user.id)
@@ -616,12 +616,12 @@ async def delete_photo(
     if not photo:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="照片不存在")
 
-    # 取得 profile 以便檢查完整度和重新排序
+    # 取得 profile 以便检查完整度和重新排序
     profile_id = photo.profile_id
     photo_url = photo.url
     thumbnail_url = photo.thumbnail_url
 
-    # 先刪除實際檔案（避免資料庫提交後檔案刪除失敗導致不一致）
+    # 先删除实际档案（避免资料库提交后档案删除失败导致不一致）
     try:
         await file_storage.delete_photo(photo_url)
         if thumbnail_url:
@@ -629,14 +629,14 @@ async def delete_photo(
     except Exception as e:
         logger.error(f"Failed to delete photo files: {e}")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="照片檔案刪除失敗"
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="照片档案删除失败"
         ) from None
 
-    # 檔案刪除成功後，再刪除資料庫記錄
+    # 档案删除成功后，再删除资料库记录
     await db.delete(photo)
     await db.commit()
 
-    # 重新載入 profile 及其照片
+    # 重新载入 profile 及其照片
     result = await db.execute(
         select(Profile)
         .options(selectinload(Profile.photos), selectinload(Profile.interests))
@@ -645,17 +645,17 @@ async def delete_photo(
     profile = result.scalar_one_or_none()
 
     if profile:
-        # 重新排序照片（讓順序連續）
+        # 重新排序照片（让顺序连续）
         remaining_photos = sorted(profile.photos, key=lambda p: p.display_order)
         for index, photo_item in enumerate(remaining_photos):
             photo_item.display_order = index
 
-        # 若刪除後沒有任何照片持有主頭像標記（含刪掉主頭像本身，
-        # 以及主頭像先前被駁回遞補到非首位的情況），遞補第一張未被駁回的照片
+        # 若删除后没有任何照片持有主头像标记（含删掉主头像本身，
+        # 以及主头像先前被驳回递补到非首位的情况），递补第一张未被驳回的照片
         if remaining_photos and not any(p.is_profile_picture for p in remaining_photos):
             profile.reassign_primary_photo()
 
-        # 檢查檔案完整度
+        # 检查档案完整度
         profile.is_complete = check_profile_completeness(profile)
         await db.commit()
 
@@ -666,16 +666,16 @@ async def reorder_photos(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """調整照片順序
+    """调整照片顺序
 
-    根據傳入的照片 ID 陣列重新排序所有照片。
-    陣列中的順序即為新的 display_order。
+    根据传入的照片 ID 阵列重新排序所有照片。
+    阵列中的顺序即为新的 display_order。
 
-    驗證規則：
-    - photo_ids 數量必須與用戶現有照片數量一致
-    - 所有 photo_ids 必須屬於該用戶
+    验证规则：
+    - photo_ids 数量必须与用户现有照片数量一致
+    - 所有 photo_ids 必须属于该用户
     """
-    # 取得用戶的 Profile 及其照片
+    # 取得用户的 Profile 及其照片
     result = await db.execute(
         select(Profile)
         .options(selectinload(Profile.photos))
@@ -684,31 +684,31 @@ async def reorder_photos(
     profile = result.scalar_one_or_none()
 
     if not profile:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="個人檔案不存在")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="个人档案不存在")
 
     existing_photos = {str(photo.id): photo for photo in profile.photos}
     existing_count = len(existing_photos)
 
-    # 驗證 photo_ids 數量
+    # 验证 photo_ids 数量
     if len(request.photo_ids) != existing_count:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"照片數量不符：預期 {existing_count} 張，收到 {len(request.photo_ids)} 張",
+            detail=f"照片数量不符：预期 {existing_count} 张，收到 {len(request.photo_ids)} 张",
         )
 
-    # 驗證所有 photo_ids 都屬於該用戶，且無重複
+    # 验证所有 photo_ids 都属于该用户，且无重复
     seen_ids = set()
     for photo_id in request.photo_ids:
         if photo_id in seen_ids:
             raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST, detail=f"重複的照片 ID：{photo_id}"
+                status_code=status.HTTP_400_BAD_REQUEST, detail=f"重复的照片 ID：{photo_id}"
             )
         seen_ids.add(photo_id)
 
         if photo_id not in existing_photos:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"照片 ID 不存在或不屬於此用戶：{photo_id}",
+                detail=f"照片 ID 不存在或不属于此用户：{photo_id}",
             )
 
     # 更新 display_order
@@ -717,7 +717,7 @@ async def reorder_photos(
 
     await db.commit()
 
-    # 返回排序後的照片列表
+    # 返回排序后的照片列表
     sorted_photos = sorted(profile.photos, key=lambda p: p.display_order)
     return [
         PhotoResponse(
@@ -740,13 +740,13 @@ async def set_profile_picture(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """設定主頭像
+    """设定主头像
 
-    將指定照片設為主頭像，並自動移到第一位。
-    審核駁回 (REJECTED) 的照片不可設為主頭像；待審核 (PENDING) 照片
-    比照公開可見規則允許設定。
+    将指定照片设为主头像，并自动移到第一位。
+    审核驳回 (REJECTED) 的照片不可设为主头像；待审核 (PENDING) 照片
+    比照公开可见规则允许设定。
     """
-    # 取得用戶的 Profile 及其照片
+    # 取得用户的 Profile 及其照片
     result = await db.execute(
         select(Profile)
         .options(selectinload(Profile.photos))
@@ -755,9 +755,9 @@ async def set_profile_picture(
     profile = result.scalar_one_or_none()
 
     if not profile:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="個人檔案不存在")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="个人档案不存在")
 
-    # 找到目標照片
+    # 找到目标照片
     target_photo = None
     for photo in profile.photos:
         if str(photo.id) == photo_id:
@@ -766,16 +766,16 @@ async def set_profile_picture(
 
     if not target_photo:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="照片不存在或不屬於此用戶"
+            status_code=status.HTTP_404_NOT_FOUND, detail="照片不存在或不属于此用户"
         )
 
-    # 檢查審核狀態
+    # 检查审核状态
     if target_photo.moderation_status == "REJECTED":
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="審核駁回的照片不可設為主頭像"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="审核驳回的照片不可设为主头像"
         )
 
-    # 更新主頭像標記並重新排序
+    # 更新主头像标记并重新排序
     old_order = target_photo.display_order
 
     for photo in profile.photos:
@@ -784,7 +784,7 @@ async def set_profile_picture(
             photo.display_order = 0  # 移到第一位
         else:
             photo.is_profile_picture = False
-            # 原本在目標照片前面的照片，順序 +1
+            # 原本在目标照片前面的照片，顺序 +1
             if photo.display_order < old_order:
                 photo.display_order += 1
 
@@ -803,8 +803,8 @@ async def set_profile_picture(
     )
 
 
-INTEREST_TAGS_CACHE_TTL = 86400  # 24 小時（Redis）
-INTEREST_TAGS_BROWSER_MAX_AGE = 600  # 10 分鐘（瀏覽器）
+INTEREST_TAGS_CACHE_TTL = 86400  # 24 小时（Redis）
+INTEREST_TAGS_BROWSER_MAX_AGE = 600  # 10 分钟（浏览器）
 
 
 @router.get("/interest-tags", response_model=list[InterestTagResponse])
@@ -814,19 +814,19 @@ async def get_interest_tags(
     db: AsyncSession = Depends(get_db),
     redis_conn: aioredis.Redis = Depends(get_redis),
 ):
-    """取得所有興趣標籤"""
+    """取得所有兴趣标签"""
     response.headers["Cache-Control"] = f"public, max-age={INTEREST_TAGS_BROWSER_MAX_AGE}"
 
-    # 嘗試從 Redis 讀取快取
+    # 尝试从 Redis 读取快取
     cache_key = f"{INTEREST_TAGS_CACHE_KEY}:{category}" if category else INTEREST_TAGS_CACHE_KEY
     try:
         cached = await redis_conn.get(cache_key)
         if cached:
             return json.loads(cached)
     except aioredis.RedisError:
-        logger.warning("Redis 快取讀取失敗，回退到資料庫查詢")
+        logger.warning("Redis 快取读取失败，回退到资料库查询")
 
-    # 快取未命中，查詢資料庫
+    # 快取未命中，查询资料库
     query = select(InterestTag).where(InterestTag.is_active.is_(True))
 
     if category:
@@ -840,11 +840,11 @@ async def get_interest_tags(
         for tag in tags
     ]
 
-    # 寫入 Redis 快取
+    # 写入 Redis 快取
     try:
         await redis_conn.set(cache_key, json.dumps(tag_dicts), ex=INTEREST_TAGS_CACHE_TTL)
     except aioredis.RedisError:
-        logger.warning("Redis 快取寫入失敗")
+        logger.warning("Redis 快取写入失败")
 
     return tag_dicts
 
@@ -858,15 +858,15 @@ async def create_interest_tag(
     db: AsyncSession = Depends(get_db),
     redis_conn: aioredis.Redis = Depends(get_redis),
 ):
-    """建立興趣標籤（僅管理員）"""
-    # 檢查標籤是否已存在
+    """建立兴趣标签（仅管理员）"""
+    # 检查标签是否已存在
     result = await db.execute(select(InterestTag).where(InterestTag.name == request.name))
     existing_tag = result.scalar_one_or_none()
 
     if existing_tag:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="標籤已存在")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="标签已存在")
 
-    # 建立標籤
+    # 建立标签
     new_tag = InterestTag(
         name=request.name,
         category=request.category,
@@ -877,14 +877,14 @@ async def create_interest_tag(
     await db.commit()
     await db.refresh(new_tag)
 
-    # 清除興趣標籤快取（全量 + 該 category）
+    # 清除兴趣标签快取（全量 + 该 category）
     try:
         await redis_conn.delete(
             INTEREST_TAGS_CACHE_KEY,
             f"{INTEREST_TAGS_CACHE_KEY}:{request.category}",
         )
     except aioredis.RedisError:
-        logger.warning("清除興趣標籤快取失敗")
+        logger.warning("清除兴趣标签快取失败")
 
     return InterestTagResponse(
         id=str(new_tag.id), name=new_tag.name, category=new_tag.category, icon=new_tag.icon

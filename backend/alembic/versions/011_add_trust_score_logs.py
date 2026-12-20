@@ -1,7 +1,7 @@
-"""新增 trust_score_logs 審計表
+"""新增 trust_score_logs 审计表
 
-信任分數變更歷史：每次 trust_score 調整時同交易寫入日誌，
-供用戶爭議追溯與管理員審計（複合索引依用戶查詢歷史）。
+信任分数变更历史：每次 trust_score 调整时同交易写入日志，
+供用户争议追溯与管理员审计（复合索引依用户查询历史）。
 
 Revision ID: 011
 Revises: 010

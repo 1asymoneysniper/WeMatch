@@ -1,4 +1,4 @@
-"""Token 黑名單測試"""
+"""Token 黑名单测试"""
 
 import asyncio
 from datetime import UTC, datetime, timedelta
@@ -13,16 +13,16 @@ from app.services.token_blacklist import TokenBlacklist
 
 
 class TestTokenBlacklist:
-    """Token 黑名單單元測試（內存模式）"""
+    """Token 黑名单单元测试（内存模式）"""
 
     @pytest.fixture
     def blacklist(self):
-        """建立新的黑名單實例（無 Redis）"""
+        """建立新的黑名单实例（无 Redis）"""
         return TokenBlacklist()
 
     @pytest.mark.asyncio
     async def test_add_token(self, blacklist):
-        """測試將 Token 加入黑名單"""
+        """测试将 Token 加入黑名单"""
         token = "test_token_123"
         expires_at = datetime.now(UTC) + timedelta(hours=1)
 
@@ -32,28 +32,28 @@ class TestTokenBlacklist:
 
     @pytest.mark.asyncio
     async def test_not_blacklisted(self, blacklist):
-        """測試不在黑名單中的 Token"""
+        """测试不在黑名单中的 Token"""
         token = "not_blacklisted_token"
 
         assert await blacklist.is_blacklisted(token) is False
 
     @pytest.mark.asyncio
     async def test_expired_token_auto_remove(self, blacklist):
-        """測試過期 Token 自動從黑名單移除
+        """测试过期 Token 自动从黑名单移除
 
-        add() 會直接略過已過期的 Token（見 test_expired_token_not_added），
-        因此直接放入內存，模擬「加入時有效、之後才過期」的 Token。
+        add() 会直接略过已过期的 Token（见 test_expired_token_not_added），
+        因此直接放入内存，模拟「加入时有效、之后才过期」的 Token。
         """
         token = "expired_token"
         blacklist._fallback[token] = datetime.now(UTC) - timedelta(seconds=1)
 
-        # 檢查時應該自動移除
+        # 检查时应该自动移除
         assert await blacklist.is_blacklisted(token) is False
         assert token not in blacklist._fallback
 
     @pytest.mark.asyncio
     async def test_remove_token(self, blacklist):
-        """測試手動移除 Token"""
+        """测试手动移除 Token"""
         token = "to_remove_token"
         expires_at = datetime.now(UTC) + timedelta(hours=1)
 
@@ -66,18 +66,18 @@ class TestTokenBlacklist:
 
     @pytest.mark.asyncio
     async def test_remove_nonexistent_token(self, blacklist):
-        """測試移除不存在的 Token"""
+        """测试移除不存在的 Token"""
         result = await blacklist.remove("nonexistent_token")
         assert result is False
 
     @pytest.mark.asyncio
     async def test_cleanup_expired(self, blacklist):
-        """測試清理過期 Token"""
-        # 加入即將過期的 Token（直接加入 _fallback 模擬已過期狀態）
+        """测试清理过期 Token"""
+        # 加入即将过期的 Token（直接加入 _fallback 模拟已过期状态）
         expired_token = "expired_1"
         blacklist._fallback[expired_token] = datetime.now(UTC) - timedelta(seconds=1)
 
-        # 加入未過期的 Token
+        # 加入未过期的 Token
         valid_token = "valid_1"
         await blacklist.add(valid_token, datetime.now(UTC) + timedelta(hours=1))
 
@@ -85,13 +85,13 @@ class TestTokenBlacklist:
         cleaned = await blacklist.cleanup_expired()
         assert cleaned == 1
 
-        # 驗證
+        # 验证
         assert await blacklist.is_blacklisted(expired_token) is False
         assert await blacklist.is_blacklisted(valid_token) is True
 
     @pytest.mark.asyncio
     async def test_get_blacklist_size(self, blacklist):
-        """測試獲取黑名單大小"""
+        """测试获取黑名单大小"""
         assert await blacklist.get_blacklist_size() == 0
 
         await blacklist.add("token1", datetime.now(UTC) + timedelta(hours=1))
@@ -102,7 +102,7 @@ class TestTokenBlacklist:
 
     @pytest.mark.asyncio
     async def test_multiple_tokens(self, blacklist):
-        """測試多個 Token"""
+        """测试多个 Token"""
         tokens = [f"token_{i}" for i in range(10)]
         expires_at = datetime.now(UTC) + timedelta(hours=1)
 
@@ -116,12 +116,12 @@ class TestTokenBlacklist:
 
 
 class TestLogoutAPI:
-    """登出 API 整合測試"""
+    """登出 API 整合测试"""
 
     @pytest.mark.asyncio
     async def test_logout_success(self, client: AsyncClient):
-        """測試成功登出"""
-        # 先註冊並登入
+        """测试成功登出"""
+        # 先注册并登入
         response = await client.post(
             "/api/auth/register",
             json={
@@ -132,7 +132,7 @@ class TestLogoutAPI:
         )
         assert response.status_code == 201
         token = response.json()["access_token"]
-        # 清除 cookies，讓測試使用純 Bearer Token 認證
+        # 清除 cookies，让测试使用纯 Bearer Token 认证
         client.cookies.clear()
 
         # 登出
@@ -144,8 +144,8 @@ class TestLogoutAPI:
 
     @pytest.mark.asyncio
     async def test_token_invalid_after_logout(self, client: AsyncClient):
-        """測試登出後 Token 失效"""
-        # 先註冊並登入
+        """测试登出后 Token 失效"""
+        # 先注册并登入
         response = await client.post(
             "/api/auth/register",
             json={
@@ -156,7 +156,7 @@ class TestLogoutAPI:
         )
         assert response.status_code == 201
         token = response.json()["access_token"]
-        # 清除 cookies，讓測試使用純 Bearer Token 認證
+        # 清除 cookies，让测试使用纯 Bearer Token 认证
         client.cookies.clear()
 
         # 登出
@@ -165,31 +165,31 @@ class TestLogoutAPI:
         )
         assert response.status_code == 200
 
-        # 嘗試使用已登出的 Token 存取 API
+        # 尝试使用已登出的 Token 存取 API
         response = await client.get("/api/profile", headers={"Authorization": f"Bearer {token}"})
         assert response.status_code == 401
         assert "已失效" in response.json()["detail"] or "Token" in response.json()["detail"]
 
     @pytest.mark.asyncio
     async def test_logout_without_token(self, client: AsyncClient):
-        """測試未帶 Token 登出"""
+        """测试未带 Token 登出"""
         response = await client.post("/api/auth/logout")
         assert response.status_code in [401, 403]
 
     @pytest.mark.asyncio
     async def test_new_login_after_logout(self, client: AsyncClient):
-        """測試登出後可以重新登入，新 Token 可以正常使用"""
+        """测试登出后可以重新登入，新 Token 可以正常使用"""
         email = "relogin_test@example.com"
         password = "Test1234"
 
-        # 註冊
+        # 注册
         response = await client.post(
             "/api/auth/register",
             json={"email": email, "password": password, "date_of_birth": "1995-01-01"},
         )
         assert response.status_code == 201
         old_token = response.json()["access_token"]
-        # 清除 cookies，讓測試使用純 Bearer Token 認證
+        # 清除 cookies，让测试使用纯 Bearer Token 认证
         client.cookies.clear()
 
         # 登出
@@ -198,7 +198,7 @@ class TestLogoutAPI:
         )
         assert response.status_code == 200
 
-        # 舊 Token 應該失效
+        # 旧 Token 应该失效
         response = await client.get(
             "/api/profile", headers={"Authorization": f"Bearer {old_token}"}
         )
@@ -208,23 +208,23 @@ class TestLogoutAPI:
         response = await client.post("/api/auth/login", json={"email": email, "password": password})
         assert response.status_code == 200
         new_token = response.json()["access_token"]
-        # 清除 cookies，讓測試使用純 Bearer Token 認證
+        # 清除 cookies，让测试使用纯 Bearer Token 认证
         client.cookies.clear()
 
-        # 新 Token 應該可以使用（即使內容相同，只有舊的在黑名單中）
-        # 注意：如果在同一秒內登入，JWT 內容可能相同
-        # 但重要的是新 Token 不在黑名單中
+        # 新 Token 应该可以使用（即使内容相同，只有旧的在黑名单中）
+        # 注意：如果在同一秒内登入，JWT 内容可能相同
+        # 但重要的是新 Token 不在黑名单中
         response = await client.post(
             "/api/auth/logout", headers={"Authorization": f"Bearer {new_token}"}
         )
-        # 如果新舊 Token 相同，這裡會失敗（401），否則成功（200）
-        # 兩種情況都是可接受的行為
+        # 如果新旧 Token 相同，这里会失败（401），否则成功（200）
+        # 两种情况都是可接受的行为
         assert response.status_code in [200, 401]
 
     @pytest.mark.asyncio
     async def test_multiple_logout_same_token(self, client: AsyncClient):
-        """測試同一 Token 多次登出"""
-        # 先註冊並登入
+        """测试同一 Token 多次登出"""
+        # 先注册并登入
         response = await client.post(
             "/api/auth/register",
             json={
@@ -235,7 +235,7 @@ class TestLogoutAPI:
         )
         assert response.status_code == 201
         token = response.json()["access_token"]
-        # 清除 cookies，讓測試使用純 Bearer Token 認證
+        # 清除 cookies，让测试使用纯 Bearer Token 认证
         client.cookies.clear()
 
         # 第一次登出
@@ -244,7 +244,7 @@ class TestLogoutAPI:
         )
         assert response.status_code == 200
 
-        # 第二次登出應該失敗（Token 已失效）
+        # 第二次登出应该失败（Token 已失效）
         response = await client.post(
             "/api/auth/logout", headers={"Authorization": f"Bearer {token}"}
         )
@@ -252,18 +252,18 @@ class TestLogoutAPI:
 
 
 class TestTokenBlacklistWithRedis:
-    """Token 黑名單 Redis 模式測試"""
+    """Token 黑名单 Redis 模式测试"""
 
     @pytest.mark.asyncio
     async def test_add_token_to_redis(self, mock_redis):
-        """測試：Token 加入 Redis"""
+        """测试：Token 加入 Redis"""
         blacklist = TokenBlacklist(redis_client=mock_redis)
         token = "test_redis_token"
         expires_at = datetime.now(UTC) + timedelta(hours=1)
 
         await blacklist.add(token, expires_at)
 
-        # 驗證 Redis set 被調用，且 TTL 為 Token 剩餘有效期（否則每次登出都留下永久 key）
+        # 验证 Redis set 被调用，且 TTL 为 Token 剩余有效期（否则每次登出都留下永久 key）
         mock_redis.set.assert_called_once()
         call_args = mock_redis.set.call_args
         assert call_args[0][0].startswith("blacklist:")
@@ -273,7 +273,7 @@ class TestTokenBlacklistWithRedis:
 
     @pytest.mark.asyncio
     async def test_check_blacklist_from_redis(self, mock_redis):
-        """測試：從 Redis 檢查黑名單"""
+        """测试：从 Redis 检查黑名单"""
         blacklist = TokenBlacklist(redis_client=mock_redis)
         token = "test_check_token"
         expires_at = datetime.now(UTC) + timedelta(hours=1)
@@ -281,13 +281,13 @@ class TestTokenBlacklistWithRedis:
         # 先加入
         await blacklist.add(token, expires_at)
 
-        # 檢查
+        # 检查
         result = await blacklist.is_blacklisted(token)
         assert result is True
 
     @pytest.mark.asyncio
     async def test_remove_from_redis(self, mock_redis):
-        """測試：從 Redis 移除 Token"""
+        """测试：从 Redis 移除 Token"""
         blacklist = TokenBlacklist(redis_client=mock_redis)
         token = "test_remove_token"
         expires_at = datetime.now(UTC) + timedelta(hours=1)
@@ -300,14 +300,14 @@ class TestTokenBlacklistWithRedis:
 
     @pytest.mark.asyncio
     async def test_remove_nonexistent_from_redis(self, mock_redis):
-        """測試：Redis 中不存在的 Token 移除回傳 False"""
+        """测试：Redis 中不存在的 Token 移除回传 False"""
         blacklist = TokenBlacklist(redis_client=mock_redis)
 
         assert await blacklist.remove("never_added_token") is False
 
     @pytest.mark.asyncio
     async def test_cleanup_task_lifecycle(self):
-        """測試：清理任務重複啟動不會建立第二個，停止後可再啟動"""
+        """测试：清理任务重复启动不会建立第二个，停止后可再启动"""
         blacklist = TokenBlacklist()
 
         await blacklist.start_cleanup_task()
@@ -323,7 +323,7 @@ class TestTokenBlacklistWithRedis:
 
     @pytest.mark.asyncio
     async def test_periodic_cleanup_survives_errors_until_cancelled(self, monkeypatch):
-        """測試：每 5 分鐘清理一次；單輪失敗不中止迴圈，取消時結束"""
+        """测试：每 5 分钟清理一次；单轮失败不中止回圈，取消时结束"""
         blacklist = TokenBlacklist()
         sleeps: list[int] = []
         runs = 0
@@ -337,7 +337,7 @@ class TestTokenBlacklistWithRedis:
             nonlocal runs
             runs += 1
             if runs == 1:
-                raise RuntimeError("第一輪失敗")
+                raise RuntimeError("第一轮失败")
 
         monkeypatch.setattr(token_blacklist_module.asyncio, "sleep", _sleep)
         monkeypatch.setattr(blacklist, "cleanup_expired", _cleanup)
@@ -349,38 +349,38 @@ class TestTokenBlacklistWithRedis:
 
     @pytest.mark.asyncio
     async def test_hash_token_shortens_key(self):
-        """測試：Token hash 縮短 Key 長度"""
+        """测试：Token hash 缩短 Key 长度"""
         long_token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
         hashed = TokenBlacklist._hash_token(long_token)
 
         assert len(hashed) == 32  # SHA256 前 32 字元
-        assert hashed.isalnum()  # 只有字母和數字
+        assert hashed.isalnum()  # 只有字母和数字
 
 
 class TestTokenBlacklistFallback:
-    """Token 黑名單回退測試（Redis 不可用時）"""
+    """Token 黑名单回退测试（Redis 不可用时）"""
 
     @pytest.mark.asyncio
     async def test_logout_during_outage_still_honored_after_redis_recovers(self, mock_redis):
-        """測試：Redis 故障期間登出的 Token，Redis 恢復後仍視為已登出
+        """测试：Redis 故障期间登出的 Token，Redis 恢复后仍视为已登出
 
-        回退後固定使用內存；若改回去查 Redis（查不到），已登出的 Token 會重新生效。
+        回退后固定使用内存；若改回去查 Redis（查不到），已登出的 Token 会重新生效。
         """
         blacklist = TokenBlacklist(redis_client=mock_redis)
         working_set = mock_redis.set.side_effect
         mock_redis.set.side_effect = aioredis.RedisError("Connection refused")
         await blacklist.add("logged_out_token", datetime.now(UTC) + timedelta(hours=1))
-        mock_redis.set.side_effect = working_set  # Redis 恢復
+        mock_redis.set.side_effect = working_set  # Redis 恢复
 
         assert await blacklist.is_blacklisted("logged_out_token") is True
 
-        # 恢復後才登出的 Token 也要寫進同一處（內存），否則檢查時查不到
+        # 恢复后才登出的 Token 也要写进同一处（内存），否则检查时查不到
         await blacklist.add("logged_out_later", datetime.now(UTC) + timedelta(hours=1))
         assert await blacklist.is_blacklisted("logged_out_later") is True
 
     @pytest.mark.asyncio
     async def test_remove_after_fallback_skips_redis(self, mock_redis_error):
-        """測試：回退後移除只動內存，不再呼叫故障的 Redis"""
+        """测试：回退后移除只动内存，不再呼叫故障的 Redis"""
         blacklist = TokenBlacklist(redis_client=mock_redis_error)
         await blacklist.add("fallback_token", datetime.now(UTC) + timedelta(hours=1))
 
@@ -389,31 +389,31 @@ class TestTokenBlacklistFallback:
 
     @pytest.mark.asyncio
     async def test_fallback_on_redis_error_add(self, mock_redis_error):
-        """測試：Redis 錯誤時回退到內存（add）"""
+        """测试：Redis 错误时回退到内存（add）"""
         blacklist = TokenBlacklist(redis_client=mock_redis_error)
         token = "fallback_test_token"
         expires_at = datetime.now(UTC) + timedelta(hours=1)
 
-        # 應該不會拋出錯誤，而是回退到內存
+        # 应该不会抛出错误，而是回退到内存
         await blacklist.add(token, expires_at)
 
-        # 驗證 _use_redis 被設為 False
+        # 验证 _use_redis 被设为 False
         assert blacklist._use_redis is False
         assert blacklist.is_using_redis() is False
-        # 驗證 Token 在內存中
+        # 验证 Token 在内存中
         assert token in blacklist._fallback
 
     @pytest.mark.asyncio
     async def test_fallback_on_redis_error_check(self, mock_redis_error):
-        """測試：Redis 錯誤時回退到內存（check）"""
+        """测试：Redis 错误时回退到内存（check）"""
         blacklist = TokenBlacklist(redis_client=mock_redis_error)
         token = "fallback_check_token"
         expires_at = datetime.now(UTC) + timedelta(hours=1)
 
-        # 先手動加入內存
+        # 先手动加入内存
         blacklist._fallback[token] = expires_at
 
-        # 檢查時會嘗試 Redis，失敗後回退到內存
+        # 检查时会尝试 Redis，失败后回退到内存
         result = await blacklist.is_blacklisted(token)
 
         assert result is True
@@ -421,8 +421,8 @@ class TestTokenBlacklistFallback:
 
     @pytest.mark.asyncio
     async def test_set_redis_enables_redis_mode(self):
-        """測試：set_redis 啟用 Redis 模式"""
-        blacklist = TokenBlacklist()  # 初始無 Redis
+        """测试：set_redis 启用 Redis 模式"""
+        blacklist = TokenBlacklist()  # 初始无 Redis
         assert blacklist.is_using_redis() is False
 
         mock_redis = AsyncMock()
@@ -432,7 +432,7 @@ class TestTokenBlacklistFallback:
 
     @pytest.mark.asyncio
     async def test_expired_token_not_added(self):
-        """測試：已過期 Token 不會加入黑名單"""
+        """测试：已过期 Token 不会加入黑名单"""
         mock_redis = AsyncMock()
         blacklist = TokenBlacklist(redis_client=mock_redis)
         token = "already_expired"
@@ -440,16 +440,16 @@ class TestTokenBlacklistFallback:
 
         await blacklist.add(token, expires_at)
 
-        # Redis set 不應被調用
+        # Redis set 不应被调用
         mock_redis.set.assert_not_called()
-        # 內存也不應有
+        # 内存也不应有
         assert token not in blacklist._fallback
 
     @pytest.mark.asyncio
     async def test_token_expiring_within_a_second_not_sent_to_redis(self, mock_redis):
-        """測試：剩不到 1 秒的 Token 不寫入 Redis
+        """测试：剩不到 1 秒的 Token 不写入 Redis
 
-        TTL 取整後為 0，以 ex=0 寫入 Redis 會出錯，進而讓整個黑名單永久回退到內存。
+        TTL 取整后为 0，以 ex=0 写入 Redis 会出错，进而让整个黑名单永久回退到内存。
         """
         blacklist = TokenBlacklist(redis_client=mock_redis)
 

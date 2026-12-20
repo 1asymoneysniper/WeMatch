@@ -1,17 +1,17 @@
 <template>
   <div class="interest-selector">
-    <h3>興趣標籤</h3>
+    <h3>兴趣标签</h3>
     <p class="hint">
-      選擇 3-10 個興趣標籤 (已選擇: {{ selectedCount }}/10)
+      选择 3-10 个兴趣标签 (已选择: {{ selectedCount }}/10)
       <span v-if="selectedCount < 3" class="warning"
-        ><Icon name="warning" size="sm" decorative /> 至少選擇 3 個</span
+        ><Icon name="warning" size="sm" decorative /> 至少选择 3 个</span
       >
       <span v-else-if="selectedCount >= 3 && selectedCount <= 10" class="success"
         ><Icon name="check-circle" size="sm" decorative
       /></span>
     </p>
 
-    <!-- 分類標籤 -->
+    <!-- 分类标签 -->
     <div v-if="Object.keys(tagsByCategory).length > 0" class="categories">
       <div v-for="(tags, category) in tagsByCategory" :key="category" class="category-section">
         <h4 class="category-title">{{ getCategoryName(category) }}</h4>
@@ -32,15 +32,15 @@
       </div>
     </div>
 
-    <!-- 載入中 -->
+    <!-- 载入中 -->
     <div v-else-if="profileStore.loading" class="loading">
       <div class="spinner-small"></div>
-      <p>載入標籤中...</p>
+      <p>载入标签中...</p>
     </div>
 
-    <!-- 無資料 -->
+    <!-- 无资料 -->
     <div v-else class="empty-state">
-      <p>目前沒有可用的興趣標籤</p>
+      <p>目前没有可用的兴趣标签</p>
     </div>
   </div>
 </template>
@@ -61,50 +61,50 @@ const emit = defineEmits(['update:modelValue'])
 
 const profileStore = useProfileStore()
 
-// 已選擇的標籤數量
+// 已选择的标签数量
 const selectedCount = computed(() => props.modelValue.length)
 
-// 依分類分組的標籤
+// 依分类分组的标签
 const tagsByCategory = computed(() => profileStore.getTagsByCategory)
 
 /**
- * 取得分類名稱
+ * 取得分类名称
  */
 const getCategoryName = (category) => {
   const names = {
-    sports: '🏃 運動',
-    music: '🎵 音樂',
+    sports: '🏃 运动',
+    music: '🎵 音乐',
     food: '🍽️ 美食',
-    travel: '✈️ 旅遊',
-    art: '🎨 藝術',
-    reading: '📚 閱讀',
+    travel: '✈️ 旅游',
+    art: '🎨 艺术',
+    reading: '📚 阅读',
     tech: '💻 科技',
-    pets: '🐾 寵物',
-    entertainment: '🎬 影視娛樂',
+    pets: '🐾 宠物',
+    entertainment: '🎬 影视娱乐',
     others: '✨ 其他'
   }
   return names[category] || category
 }
 
 /**
- * 檢查是否已選擇
+ * 检查是否已选择
  */
 const isSelected = (tagId) => {
   return props.modelValue.includes(tagId)
 }
 
 /**
- * 切換標籤選擇狀態
+ * 切换标签选择状态
  */
 const toggleTag = (tagId) => {
   const selected = [...props.modelValue]
 
   if (isSelected(tagId)) {
-    // 取消選擇
+    // 取消选择
     const index = selected.indexOf(tagId)
     selected.splice(index, 1)
   } else {
-    // 選擇（最多 10 個）
+    // 选择（最多 10 个）
     if (selected.length < 10) {
       selected.push(tagId)
     }

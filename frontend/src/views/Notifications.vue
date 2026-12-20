@@ -1,7 +1,7 @@
 <template>
   <div class="notifications-page">
     <div class="container">
-      <!-- 返回按鈕 -->
+      <!-- 返回按钮 -->
       <router-link to="/" class="back-btn">
         <span class="btn-icon">←</span>
         <span class="btn-text">返回</span>
@@ -9,24 +9,24 @@
 
       <h1 class="page-title">通知中心</h1>
 
-      <!-- 操作欄 -->
+      <!-- 操作栏 -->
       <div v-if="notificationStore.unreadCount > 0" class="action-bar">
         <button class="mark-all-btn" :disabled="markingAllRead" @click="handleMarkAllRead">
-          {{ markingAllRead ? '處理中...' : '全部標記已讀' }}
+          {{ markingAllRead ? '处理中...' : '全部标记已读' }}
         </button>
       </div>
 
-      <!-- 載入中 -->
+      <!-- 载入中 -->
       <div v-if="loading && notifications.length === 0" class="loading-state">
         <div class="spinner"></div>
-        <p>載入中...</p>
+        <p>载入中...</p>
       </div>
 
-      <!-- 空狀態 -->
+      <!-- 空状态 -->
       <div v-else-if="notifications.length === 0" class="empty-state">
         <div class="empty-icon">🔔</div>
-        <h2>暫無通知</h2>
-        <p>當有新消息時，會在這裡顯示</p>
+        <h2>暂无通知</h2>
+        <p>当有新消息时，会在这里显示</p>
       </div>
 
       <!-- 通知列表 -->
@@ -38,38 +38,38 @@
           :class="{ unread: !notification.read }"
           @click="handleNotificationClick(notification)"
         >
-          <!-- 通知圖示 -->
+          <!-- 通知图示 -->
           <div class="notification-icon" :class="getIconClass(notification.type)">
             {{ getIconEmoji(notification.type) }}
           </div>
 
-          <!-- 通知內容 -->
+          <!-- 通知内容 -->
           <div class="notification-content">
             <div class="notification-title">{{ notification.title }}</div>
             <div class="notification-body">{{ notification.content }}</div>
             <div class="notification-time">{{ formatTime(notification.createdAt) }}</div>
           </div>
 
-          <!-- 操作按鈕 -->
+          <!-- 操作按钮 -->
           <div class="notification-actions">
             <button
               class="delete-btn"
-              title="刪除"
-              aria-label="刪除此通知"
+              title="删除"
+              aria-label="删除此通知"
               @click.stop="handleDelete(notification.id)"
             >
               <Icon name="trash" size="sm" decorative />
             </button>
           </div>
 
-          <!-- 未讀指示點 -->
+          <!-- 未读指示点 -->
           <div v-if="!notification.read" class="unread-dot"></div>
         </div>
 
-        <!-- 載入更多 -->
+        <!-- 载入更多 -->
         <div v-if="hasMore" class="load-more">
           <button class="load-more-btn" :disabled="loadingMore" @click="loadMore">
-            {{ loadingMore ? '載入中...' : '載入更多' }}
+            {{ loadingMore ? '载入中...' : '载入更多' }}
           </button>
         </div>
       </div>
@@ -100,8 +100,8 @@ const totalCount = ref(0)
 const notifications = computed(() => notificationStore.notifications)
 
 /**
- * 取得通知圖示 emoji
- * @param {string} type - 通知類型
+ * 取得通知图示 emoji
+ * @param {string} type - 通知类型
  */
 const getIconEmoji = (type) => {
   switch (type) {
@@ -117,8 +117,8 @@ const getIconEmoji = (type) => {
 }
 
 /**
- * 取得圖示樣式類別
- * @param {string} type - 通知類型
+ * 取得图示样式类别
+ * @param {string} type - 通知类型
  */
 const getIconClass = (type) => {
   switch (type) {
@@ -134,8 +134,8 @@ const getIconClass = (type) => {
 }
 
 /**
- * 格式化時間
- * @param {Date|string} timestamp - 時間戳
+ * 格式化时间
+ * @param {Date|string} timestamp - 时间戳
  */
 const formatTime = (timestamp) => {
   if (!timestamp) return ''
@@ -147,16 +147,16 @@ const formatTime = (timestamp) => {
   const diffHours = Math.floor(diffMs / 3600000)
   const diffDays = Math.floor(diffMs / 86400000)
 
-  if (diffMins < 1) return '剛剛'
-  if (diffMins < 60) return `${diffMins} 分鐘前`
-  if (diffHours < 24) return `${diffHours} 小時前`
+  if (diffMins < 1) return '刚刚'
+  if (diffMins < 60) return `${diffMins} 分钟前`
+  if (diffHours < 24) return `${diffHours} 小时前`
   if (diffDays < 7) return `${diffDays} 天前`
   return date.toLocaleDateString('zh-TW')
 }
 
 /**
- * 載入通知
- * @param {boolean} isLoadMore - 是否為載入更多
+ * 载入通知
+ * @param {boolean} isLoadMore - 是否为载入更多
  */
 const loadNotifications = async (isLoadMore = false) => {
   if (isLoadMore) {
@@ -184,7 +184,7 @@ const loadNotifications = async (isLoadMore = false) => {
 }
 
 /**
- * 載入更多
+ * 载入更多
  */
 const loadMore = async () => {
   currentPage.value++
@@ -192,11 +192,11 @@ const loadMore = async () => {
 }
 
 /**
- * 點擊通知
+ * 点击通知
  * @param {object} notification - 通知物件
  */
 const handleNotificationClick = async (notification) => {
-  // 標記為已讀
+  // 标记为已读
   if (!notification.read) {
     try {
       if (notification.fromAPI) {
@@ -209,7 +209,7 @@ const handleNotificationClick = async (notification) => {
     }
   }
 
-  // 根據通知類型導航
+  // 根据通知类型导航
   const matchId = notification.data?.matchId || notification.data?.match_id
 
   switch (notification.type) {
@@ -239,7 +239,7 @@ const handleNotificationClick = async (notification) => {
 }
 
 /**
- * 全部標記已讀
+ * 全部标记已读
  */
 const handleMarkAllRead = async () => {
   markingAllRead.value = true
@@ -254,7 +254,7 @@ const handleMarkAllRead = async () => {
 }
 
 /**
- * 刪除通知
+ * 删除通知
  * @param {string} notificationId - 通知 ID
  */
 const handleDelete = async (notificationId) => {
@@ -284,7 +284,7 @@ onMounted(() => {
   margin: 0 auto;
 }
 
-/* 返回按鈕 */
+/* 返回按钮 */
 .back-btn {
   display: inline-flex;
   align-items: center;
@@ -319,7 +319,7 @@ onMounted(() => {
   margin-bottom: 20px;
 }
 
-/* 操作欄 */
+/* 操作栏 */
 .action-bar {
   display: flex;
   justify-content: flex-end;
@@ -348,7 +348,7 @@ onMounted(() => {
   cursor: not-allowed;
 }
 
-/* 載入狀態 */
+/* 载入状态 */
 .loading-state {
   text-align: center;
   padding: 60px 20px;
@@ -373,7 +373,7 @@ onMounted(() => {
   }
 }
 
-/* 空狀態 */
+/* 空状态 */
 .empty-state {
   text-align: center;
   padding: 60px 20px;
@@ -433,7 +433,7 @@ onMounted(() => {
   background-color: #fff0f0;
 }
 
-/* 通知圖示 */
+/* 通知图示 */
 .notification-icon {
   width: 48px;
   height: 48px;
@@ -462,7 +462,7 @@ onMounted(() => {
   background-color: var(--color-background-light);
 }
 
-/* 通知內容 */
+/* 通知内容 */
 .notification-content {
   flex: 1;
   min-width: 0;
@@ -487,7 +487,7 @@ onMounted(() => {
   color: var(--color-text-muted);
 }
 
-/* 操作按鈕 */
+/* 操作按钮 */
 .notification-actions {
   display: flex;
   align-items: center;
@@ -513,7 +513,7 @@ onMounted(() => {
   background-color: #ffebee;
 }
 
-/* 未讀指示點 */
+/* 未读指示点 */
 .unread-dot {
   position: absolute;
   top: 20px;
@@ -524,7 +524,7 @@ onMounted(() => {
   background-color: var(--color-like);
 }
 
-/* 載入更多 */
+/* 载入更多 */
 .load-more {
   padding: 16px;
   text-align: center;
@@ -553,7 +553,7 @@ onMounted(() => {
   cursor: not-allowed;
 }
 
-/* 響應式設計 */
+/* 响应式设计 */
 @media (max-width: 768px) {
   .notification-item {
     padding: 12px 16px;

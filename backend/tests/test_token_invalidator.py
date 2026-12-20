@@ -1,6 +1,6 @@
-"""Token 全局失效（密碼重置後使舊 Token 失效）單元測試
+"""Token 全局失效（密码重置后使旧 Token 失效）单元测试
 
-API 整合（修改密碼後舊 Token 被拒）見 test_auth.py。
+API 整合（修改密码后旧 Token 被拒）见 test_auth.py。
 """
 
 from datetime import UTC, datetime
@@ -27,7 +27,7 @@ def no_redis(monkeypatch):
 
 class TestInvalidateAllTokens:
     async def test_records_current_utc_timestamp_with_ttl(self, mock_redis):
-        """寫入目前時間戳並帶 TTL（7 天，略長於 refresh token 效期），否則 key 永不過期"""
+        """写入目前时间戳并带 TTL（7 天，略长于 refresh token 效期），否则 key 永不过期"""
         before = int(datetime.now(UTC).timestamp())
 
         await TokenInvalidator.invalidate_all_tokens("user-1")
@@ -41,7 +41,7 @@ class TestInvalidateAllTokens:
         assert INVALIDATION_TTL == 7 * 24 * 60 * 60
 
     async def test_without_redis_refuses(self, no_redis):
-        """沒有 Redis 時無法使舊 Token 失效，必須明確失敗而非假裝成功"""
+        """没有 Redis 时无法使旧 Token 失效，必须明确失败而非假装成功"""
         with pytest.raises(RuntimeError, match="^Redis is required for token invalidation$"):
             await TokenInvalidator.invalidate_all_tokens("user-1")
 
@@ -62,7 +62,7 @@ class TestIsTokenValid:
         ids=["issued-before", "same-second", "issued-after"],
     )
     async def test_compares_issued_at_with_invalidation_time(self, mock_redis, token_iat, expected):
-        """失效時間之前簽發的 Token 無效；同一秒內簽發的新 Token 仍有效（iat 以秒為單位）"""
+        """失效时间之前签发的 Token 无效；同一秒内签发的新 Token 仍有效（iat 以秒为单位）"""
         mock_redis.get.return_value = "1000"
 
         assert await TokenInvalidator.is_token_valid("user-1", token_iat) is expected
@@ -71,7 +71,7 @@ class TestIsTokenValid:
         assert await TokenInvalidator.is_token_valid("user-1", 100) is False
 
     async def test_redis_error_rejects(self, mock_redis):
-        """Redis 故障時無法確認，安全起見拒絕"""
+        """Redis 故障时无法确认，安全起见拒绝"""
         mock_redis.get.side_effect = aioredis.RedisError("down")
 
         assert await TokenInvalidator.is_token_valid("user-1", 100) is False

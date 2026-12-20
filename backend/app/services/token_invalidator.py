@@ -1,14 +1,14 @@
-"""Token 全局失效服務
+"""Token 全局失效服务
 
-用於密碼重置等場景，使該用戶所有現有 Token 失效。
+用于密码重置等场景，使该用户所有现有 Token 失效。
 
-Redis Key 設計：
-- token_invalidated:{user_id} - 失效時間戳 (Unix timestamp, TTL: 7天)
+Redis Key 设计：
+- token_invalidated:{user_id} - 失效时间戳 (Unix timestamp, TTL: 7天)
 
 原理：
-- 密碼重置時，記錄當前時間戳
-- Token 驗證時，檢查 Token 的 iat 是否早於此時間戳
-- 如果 Token 是在失效時間之前創建的，則拒絕
+- 密码重置时，记录当前时间戳
+- Token 验证时，检查 Token 的 iat 是否早于此时间戳
+- 如果 Token 是在失效时间之前创建的，则拒绝
 """
 
 import logging
@@ -18,7 +18,7 @@ import redis.asyncio as aioredis
 
 logger = logging.getLogger(__name__)
 
-# TTL 設為 7 天（略長於 refresh token 有效期）
+# TTL 设为 7 天（略长于 refresh token 有效期）
 INVALIDATION_TTL = 7 * 24 * 60 * 60  # 7 days in seconds
 
 
@@ -29,21 +29,21 @@ class TokenInvalidator:
 
     @classmethod
     def set_redis(cls, redis_conn: aioredis.Redis) -> None:
-        """設置 Redis 連線"""
+        """设置 Redis 连线"""
         cls._redis = redis_conn
         logger.info("TokenInvalidator Redis connection configured")
 
     @classmethod
     def _get_key(cls, user_id: str) -> str:
-        """獲取 Redis Key"""
+        """获取 Redis Key"""
         return f"token_invalidated:{user_id}"
 
     @classmethod
     async def invalidate_all_tokens(cls, user_id: str) -> None:
-        """使該用戶所有 Token 失效
+        """使该用户所有 Token 失效
 
         Args:
-            user_id: 用戶 ID
+            user_id: 用户 ID
         """
         if not cls._redis:
             logger.critical("TokenInvalidator: Redis not configured, cannot invalidate tokens")
@@ -60,11 +60,11 @@ class TokenInvalidator:
 
     @classmethod
     async def is_token_valid(cls, user_id: str, token_iat: int) -> bool:
-        """檢查 Token 是否有效（未被全局失效）
+        """检查 Token 是否有效（未被全局失效）
 
         Args:
-            user_id: 用戶 ID
-            token_iat: Token 的 issued at 時間戳
+            user_id: 用户 ID
+            token_iat: Token 的 issued at 时间戳
 
         Returns:
             bool: True 如果 Token 有效，False 如果已被失效
@@ -78,10 +78,10 @@ class TokenInvalidator:
         try:
             invalidated_at = await cls._redis.get(key)
             if invalidated_at is None:
-                # 沒有失效記錄，Token 有效
+                # 没有失效记录，Token 有效
                 return True
 
-            # 如果 Token 是在失效時間之前創建的，則無效
+            # 如果 Token 是在失效时间之前创建的，则无效
             invalidated_timestamp = int(invalidated_at)
             if token_iat < invalidated_timestamp:
                 logger.debug(
@@ -95,5 +95,5 @@ class TokenInvalidator:
             return False
 
 
-# 全局實例（供 main.py 初始化）
+# 全局实例（供 main.py 初始化）
 token_invalidator = TokenInvalidator()

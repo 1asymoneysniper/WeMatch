@@ -2,8 +2,8 @@
   <div class="admin-login-page">
     <div class="login-container">
       <div class="login-header">
-        <h1>MergeMeet 管理後台</h1>
-        <p>管理員登入</p>
+        <h1>WeMatch 管理后台</h1>
+        <p>管理员登入</p>
       </div>
 
       <n-form
@@ -16,16 +16,16 @@
         <n-form-item label="Email" path="email">
           <n-input
             v-model:value="formData.email"
-            placeholder="請輸入管理員 Email"
+            placeholder="请输入管理员 Email"
             type="text"
             @keydown.enter="handleLogin"
           />
         </n-form-item>
 
-        <n-form-item label="密碼" path="password">
+        <n-form-item label="密码" path="password">
           <n-input
             v-model:value="formData.password"
-            placeholder="請輸入密碼"
+            placeholder="请输入密码"
             type="password"
             show-password-on="click"
             @keydown.enter="handleLogin"
@@ -33,7 +33,7 @@
         </n-form-item>
 
         <n-button type="primary" block size="large" :loading="loading" @click="handleLogin">
-          登入管理後台
+          登入管理后台
         </n-button>
       </n-form>
     </div>
@@ -61,12 +61,12 @@ const formData = ref({
 
 const rules = {
   email: [
-    { required: true, message: '請輸入 Email', trigger: 'blur' },
-    { type: 'email', message: '請輸入有效的 Email', trigger: ['blur', 'input'] }
+    { required: true, message: '请输入 Email', trigger: 'blur' },
+    { type: 'email', message: '请输入有效的 Email', trigger: ['blur', 'input'] }
   ],
   password: [
-    { required: true, message: '請輸入密碼', trigger: 'blur' },
-    { min: 6, message: '密碼至少 6 個字元', trigger: ['blur', 'input'] }
+    { required: true, message: '请输入密码', trigger: 'blur' },
+    { min: 6, message: '密码至少 6 个字元', trigger: ['blur', 'input'] }
   ]
 }
 
@@ -76,25 +76,25 @@ const handleLogin = async () => {
 
     loading.value = true
 
-    // 調用管理員登入 API
+    // 调用管理员登入 API
     const response = await apiClient.post('/auth/admin-login', {
       email: formData.value.email,
       password: formData.value.password
     })
 
-    // 儲存 token（refresh token 僅存於 HttpOnly Cookie）
+    // 储存 token（refresh token 仅存于 HttpOnly Cookie）
     userStore.saveTokens({
       access_token: response.data.access_token
     })
 
-    // 初始化用戶狀態（is_admin 會從 token 解析）
+    // 初始化用户状态（is_admin 会从 token 解析）
     userStore.initializeFromToken()
 
     message.success('登入成功')
     router.push('/admin')
   } catch (error) {
-    logger.error('登入失敗:', error)
-    message.error(error.response?.data?.detail || '登入失敗')
+    logger.error('登入失败:', error)
+    message.error(error.response?.data?.detail || '登入失败')
   } finally {
     loading.value = false
   }

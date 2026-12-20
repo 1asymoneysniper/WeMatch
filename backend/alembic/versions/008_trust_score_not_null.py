@@ -1,4 +1,4 @@
-"""trust_score 加入 NOT NULL 約束
+"""trust_score 加入 NOT NULL 约束
 
 Revision ID: 008
 Revises: d793da79649c
@@ -16,9 +16,9 @@ depends_on = None
 
 
 def upgrade() -> None:
-    # 先將現有 NULL 值填為預設值 50
+    # 先将现有 NULL 值填为预设值 50
     op.execute("UPDATE users SET trust_score = 50 WHERE trust_score IS NULL")
-    # 加入 NOT NULL 約束與 server default
+    # 加入 NOT NULL 约束与 server default
     op.alter_column(
         "users",
         "trust_score",

@@ -1,6 +1,6 @@
 <!--
   SkeletonCard.vue
-  卡片骨架載入器 - 用於 Discovery 頁面
+  卡片骨架载入器 - 用于 Discovery 页面
 
   使用方式:
   <SkeletonCard />
@@ -12,26 +12,26 @@
     :class="{ stacked }"
     :style="stackedStyle"
     role="status"
-    aria-label="載入中"
+    aria-label="载入中"
   >
-    <!-- 圖片區域 -->
+    <!-- 图片区域 -->
     <div class="skeleton-image">
       <div class="skeleton-shimmer"></div>
 
-      <!-- 配對分數位置 -->
+      <!-- 配对分数位置 -->
       <div class="skeleton-badge top-right">
         <div class="skeleton-shimmer"></div>
       </div>
 
-      <!-- 舉報按鈕位置 -->
+      <!-- 举报按钮位置 -->
       <div class="skeleton-badge top-left">
         <div class="skeleton-shimmer"></div>
       </div>
     </div>
 
-    <!-- 資訊區域 -->
+    <!-- 资讯区域 -->
     <div class="skeleton-info">
-      <!-- 名字和年齡 -->
+      <!-- 名字和年龄 -->
       <div class="skeleton-header">
         <div class="skeleton-name">
           <div class="skeleton-shimmer"></div>
@@ -41,12 +41,12 @@
         </div>
       </div>
 
-      <!-- 距離 -->
+      <!-- 距离 -->
       <div class="skeleton-distance">
         <div class="skeleton-shimmer"></div>
       </div>
 
-      <!-- 興趣標籤 -->
+      <!-- 兴趣标签 -->
       <div class="skeleton-tags">
         <div class="skeleton-tag">
           <div class="skeleton-shimmer"></div>
@@ -59,7 +59,7 @@
         </div>
       </div>
 
-      <!-- 簡介 -->
+      <!-- 简介 -->
       <div class="skeleton-bio">
         <div class="skeleton-line long">
           <div class="skeleton-shimmer"></div>
@@ -70,7 +70,7 @@
       </div>
     </div>
 
-    <span class="sr-only">正在載入候選人資料...</span>
+    <span class="sr-only">正在载入候选人资料...</span>
   </div>
 </template>
 
@@ -79,14 +79,14 @@ import { computed } from 'vue'
 
 const props = defineProps({
   /**
-   * 是否為堆疊卡片（多張卡片視覺效果）
+   * 是否为堆叠卡片（多张卡片视觉效果）
    */
   stacked: {
     type: Boolean,
     default: false
   },
   /**
-   * 堆疊索引（影響縮放和位移）
+   * 堆叠索引（影响缩放和位移）
    */
   index: {
     type: Number,
@@ -128,7 +128,7 @@ const stackedStyle = computed(() => {
     opacity var(--duration-slow) var(--easing-default);
 }
 
-/* 圖片骨架 */
+/* 图片骨架 */
 .skeleton-image {
   position: relative;
   width: 100%;
@@ -160,7 +160,7 @@ const stackedStyle = computed(() => {
   border-radius: var(--radius-full);
 }
 
-/* 資訊區域骨架 */
+/* 资讯区域骨架 */
 .skeleton-info {
   padding: var(--space-5);
 }
@@ -240,7 +240,7 @@ const stackedStyle = computed(() => {
   width: 70%;
 }
 
-/* 閃爍動畫 */
+/* 闪烁动画 */
 .skeleton-shimmer {
   width: 100%;
   height: 100%;
@@ -275,12 +275,12 @@ const stackedStyle = computed(() => {
   border-width: 0;
 }
 
-/* 響應式 */
+/* 响应式 */
 @media (max-width: 768px) {
   .skeleton-image {
     height: 350px;
   }
 }
 
-/* prefers-reduced-motion 由 tokens.css 全域處理 */
+/* prefers-reduced-motion 由 tokens.css 全域处理 */
 </style>

@@ -1,22 +1,22 @@
 /**
- * 前端環境設定唯一出口
+ * 前端环境设定唯一出口
  *
- * 預設採同源相對路徑：dev 由 Vite proxy 轉發（見 vite.config.js），
- * prod 由反向代理轉發，無需設定任何環境變數。
- * 僅在前後端拆網域部署時，才透過 .env 的 VITE_* 變數覆寫（見 .env.example）。
+ * 预设采同源相对路径：dev 由 Vite proxy 转发（见 vite.config.js），
+ * prod 由反向代理转发，无需设定任何环境变数。
+ * 仅在前后端拆网域部署时，才透过 .env 的 VITE_* 变数覆写（见 .env.example）。
  *
- * 禁止在其他檔案直接寫死 localhost 或讀取 import.meta.env。
+ * 禁止在其他档案直接写死 localhost 或读取 import.meta.env。
  */
 
-/** API 基礎路徑 */
+/** API 基础路径 */
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api'
 
-/** 媒體檔案基礎網址；同源部署時為空字串，直接使用後端回傳的相對路徑 */
+/** 媒体档案基础网址；同源部署时为空字串，直接使用后端回传的相对路径 */
 export const MEDIA_BASE_URL = import.meta.env.VITE_MEDIA_BASE_URL || ''
 
 /**
- * 取得 WebSocket 連線網址
- * @returns {string} 完整的 ws(s):// 網址
+ * 取得 WebSocket 连线网址
+ * @returns {string} 完整的 ws(s):// 网址
  */
 export function getWebSocketUrl() {
   if (import.meta.env.VITE_WS_URL) {
@@ -27,9 +27,9 @@ export function getWebSocketUrl() {
 }
 
 /**
- * 將後端回傳的媒體路徑轉為可顯示的網址
- * @param {string} url - 後端回傳的路徑（相對路徑或完整網址）
- * @returns {string} 可用於 <img src> 的網址
+ * 将后端回传的媒体路径转为可显示的网址
+ * @param {string} url - 后端回传的路径（相对路径或完整网址）
+ * @returns {string} 可用于 <img src> 的网址
  */
 export function getMediaUrl(url) {
   if (!url) return ''

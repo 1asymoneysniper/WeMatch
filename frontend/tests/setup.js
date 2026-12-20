@@ -43,13 +43,13 @@ window.location = {
   href: 'http://localhost:5173/'
 }
 
-// 減少測試噪音 - 保留 error 和 warn
+// 减少测试噪音 - 保留 error 和 warn
 const originalConsole = { ...console }
 global.console = {
   ...originalConsole,
   log: vi.fn(),
   debug: vi.fn(),
-  // 保留 error 和 warn 以便調試
+  // 保留 error 和 warn 以便调试
   error: originalConsole.error,
   warn: originalConsole.warn
 }

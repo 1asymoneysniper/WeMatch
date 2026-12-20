@@ -1,7 +1,7 @@
 /**
- * API Client 測試
+ * API Client 测试
  *
- * 測試 Token 刷新的 Race Condition 修復
+ * 测试 Token 刷新的 Race Condition 修复
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import axios from 'axios'
@@ -28,11 +28,11 @@ vi.mock('@/utils/discreteApi', () => ({
   showSessionExpiredMessage: vi.fn(() => Promise.resolve())
 }))
 
-// handleSessionExpired 會動態 import router
+// handleSessionExpired 会动态 import router
 vi.mock('@/router', () => ({ default: { push: vi.fn() } }))
 
-// 模組載入時 axios.create 已被呼叫，先把 response 攔截器的錯誤處理函式抓出來
-// （後續 beforeEach 的 vi.clearAllMocks 會清掉 mock.results）
+// 模组载入时 axios.create 已被呼叫，先把 response 拦截器的错误处理函式抓出来
+// （后续 beforeEach 的 vi.clearAllMocks 会清掉 mock.results）
 const responseErrorHandler =
   axios.create.mock.results[0].value.interceptors.response.use.mock.calls[0][1]
 
@@ -49,7 +49,7 @@ describe('Token Refresh Mutex', () => {
   })
 
   /**
-   * 模擬 client.js 中的 mutex 邏輯
+   * 模拟 client.js 中的 mutex 逻辑
    */
   const simulateRefreshWithMutex = async () => {
     if (!refreshPromise) {
@@ -61,28 +61,28 @@ describe('Token Refresh Mutex', () => {
     return refreshPromise
   }
 
-  it('多個並發刷新請求應該只發送一次 API 請求', async () => {
-    // 模擬刷新成功
+  it('多个并发刷新请求应该只发送一次 API 请求', async () => {
+    // 模拟刷新成功
     axios.post.mockResolvedValueOnce({
       data: { access_token: 'new_token', refresh_token: 'new_refresh' }
     })
 
-    // 同時發送 3 個刷新請求
+    // 同时发送 3 个刷新请求
     const results = await Promise.all([
       simulateRefreshWithMutex(),
       simulateRefreshWithMutex(),
       simulateRefreshWithMutex()
     ])
 
-    // axios.post 應該只被呼叫一次
+    // axios.post 应该只被呼叫一次
     expect(axios.post).toHaveBeenCalledTimes(1)
 
-    // 所有請求應該得到相同的結果
+    // 所有请求应该得到相同的结果
     expect(results[0]).toBe(results[1])
     expect(results[1]).toBe(results[2])
   })
 
-  it('刷新完成後應該允許下一次刷新', async () => {
+  it('刷新完成后应该允许下一次刷新', async () => {
     // 第一次刷新
     axios.post.mockResolvedValueOnce({
       data: { access_token: 'token1', refresh_token: 'refresh1' }
@@ -90,23 +90,23 @@ describe('Token Refresh Mutex', () => {
 
     await simulateRefreshWithMutex()
 
-    // 第二次刷新（應該發送新的請求）
+    // 第二次刷新（应该发送新的请求）
     axios.post.mockResolvedValueOnce({
       data: { access_token: 'token2', refresh_token: 'refresh2' }
     })
 
     await simulateRefreshWithMutex()
 
-    // axios.post 應該被呼叫兩次
+    // axios.post 应该被呼叫两次
     expect(axios.post).toHaveBeenCalledTimes(2)
   })
 
-  it('刷新失敗時所有等待的請求都應該收到錯誤', async () => {
-    // 模擬刷新失敗
+  it('刷新失败时所有等待的请求都应该收到错误', async () => {
+    // 模拟刷新失败
     const error = new Error('Refresh failed')
     axios.post.mockRejectedValueOnce(error)
 
-    // 同時發送 3 個刷新請求
+    // 同时发送 3 个刷新请求
     const promises = [
       simulateRefreshWithMutex().catch(e => e),
       simulateRefreshWithMutex().catch(e => e),
@@ -115,12 +115,12 @@ describe('Token Refresh Mutex', () => {
 
     const results = await Promise.all(promises)
 
-    // 所有請求應該收到相同的錯誤
+    // 所有请求应该收到相同的错误
     expect(results[0]).toBe(error)
     expect(results[1]).toBe(error)
     expect(results[2]).toBe(error)
 
-    // axios.post 應該只被呼叫一次
+    // axios.post 应该只被呼叫一次
     expect(axios.post).toHaveBeenCalledTimes(1)
   })
 })
@@ -130,7 +130,7 @@ describe('refreshAuthToken', () => {
     vi.clearAllMocks()
   })
 
-  it('並發呼叫只發送一次刷新請求，並只將 access token 存入 localStorage', async () => {
+  it('并发呼叫只发送一次刷新请求，并只将 access token 存入 localStorage', async () => {
     axios.post.mockResolvedValueOnce({ data: { access_token: 'new_access' } })
 
     await Promise.all([refreshAuthToken(), refreshAuthToken(), refreshAuthToken()])
@@ -138,11 +138,11 @@ describe('refreshAuthToken', () => {
     expect(axios.post).toHaveBeenCalledTimes(1)
     expect(axios.post).toHaveBeenCalledWith('/api/auth/refresh', {}, { withCredentials: true })
     expect(localStorage.setItem).toHaveBeenCalledWith('access_token', 'new_access')
-    // refresh token 僅存於 HttpOnly Cookie，不寫入 localStorage
+    // refresh token 仅存于 HttpOnly Cookie，不写入 localStorage
     expect(localStorage.setItem).not.toHaveBeenCalledWith('refresh_token', expect.anything())
   })
 
-  it('刷新成功應廣播 token-refreshed 事件同步 Pinia Store', async () => {
+  it('刷新成功应广播 token-refreshed 事件同步 Pinia Store', async () => {
     axios.post.mockResolvedValueOnce({ data: { access_token: 'evt_token' } })
     const handler = vi.fn()
     window.addEventListener('token-refreshed', handler)
@@ -155,7 +155,7 @@ describe('refreshAuthToken', () => {
     window.removeEventListener('token-refreshed', handler)
   })
 
-  it('刷新失敗應拋出錯誤且不寫入 localStorage', async () => {
+  it('刷新失败应抛出错误且不写入 localStorage', async () => {
     const error = new Error('Refresh failed')
     axios.post.mockRejectedValueOnce(error)
 
@@ -164,7 +164,7 @@ describe('refreshAuthToken', () => {
   })
 })
 
-describe('Response 攔截器：401 後刷新失敗的處理', () => {
+describe('Response 拦截器：401 后刷新失败的处理', () => {
   const unauthorized = (url = '/api/profile') => ({
     config: { url },
     response: { status: 401 }
@@ -175,7 +175,7 @@ describe('Response 攔截器：401 後刷新失敗的處理', () => {
     resetRedirectFlag()
   })
 
-  it('刷新回 401 → 視為 Session 過期，顯示提示並跳轉', async () => {
+  it('刷新回 401 → 视为 Session 过期，显示提示并跳转', async () => {
     const refreshError = { response: { status: 401 } }
     axios.post.mockRejectedValueOnce(refreshError)
 
@@ -184,7 +184,7 @@ describe('Response 攔截器：401 後刷新失敗的處理', () => {
     expect(showSessionExpiredMessage).toHaveBeenCalledTimes(1)
   })
 
-  it('刷新遇網路錯誤 → 不視為 Session 過期，不跳轉，只回報錯誤', async () => {
+  it('刷新遇网路错误 → 不视为 Session 过期，不跳转，只回报错误', async () => {
     const refreshError = new Error('Network Error')
     axios.post.mockRejectedValueOnce(refreshError)
 
@@ -193,7 +193,7 @@ describe('Response 攔截器：401 後刷新失敗的處理', () => {
     expect(showSessionExpiredMessage).not.toHaveBeenCalled()
   })
 
-  it('刷新回 5xx → 不視為 Session 過期', async () => {
+  it('刷新回 5xx → 不视为 Session 过期', async () => {
     const refreshError = { response: { status: 502 } }
     axios.post.mockRejectedValueOnce(refreshError)
 

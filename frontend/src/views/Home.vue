@@ -1,7 +1,7 @@
 <template>
   <div class="home">
     <div class="container">
-      <!-- 頂部標題 -->
+      <!-- 顶部标题 -->
       <div class="hero-section">
         <div class="logo-animation">
           <div class="logo-hearts">
@@ -9,29 +9,29 @@
             <Icon name="heart" size="xl" decorative class="heart-icon heart-right" />
           </div>
         </div>
-        <h1>歡迎使用 MergeMeet</h1>
-        <p class="subtitle">遇見對的人，從這裡開始</p>
+        <h1>欢迎使用 WeMatch</h1>
+        <p class="subtitle">遇见对的人，从这里开始</p>
       </div>
 
-      <!-- 認證狀態卡片 -->
+      <!-- 认证状态卡片 -->
       <GlassCard :hoverable="true" variant="primary">
         <template #icon>
           <Icon v-if="userStore.isAuthenticated" name="check-circle" size="lg" decorative />
           <Icon v-else name="lock" size="lg" decorative />
         </template>
         <div class="auth-section">
-          <h2>{{ userStore.isAuthenticated ? '已登入' : '認證狀態' }}</h2>
+          <h2>{{ userStore.isAuthenticated ? '已登入' : '认证状态' }}</h2>
           <div v-if="userStore.isAuthenticated" class="auth-info">
             <p class="user-email">{{ userStore.userEmail }}</p>
             <div class="button-grid">
               <AnimatedButton variant="primary" @click="$router.push('/discovery')">
-                <Icon name="search" size="sm" decorative /> 開始探索
+                <Icon name="search" size="sm" decorative /> 开始探索
               </AnimatedButton>
               <AnimatedButton variant="secondary" @click="$router.push('/matches')">
-                <Icon name="heart" size="sm" decorative /> 我的配對
+                <Icon name="heart" size="sm" decorative /> 我的配对
               </AnimatedButton>
               <AnimatedButton variant="secondary" @click="$router.push('/profile')">
-                <Icon name="person" size="sm" decorative /> 個人檔案
+                <Icon name="person" size="sm" decorative /> 个人档案
               </AnimatedButton>
               <AnimatedButton variant="danger" @click="handleLogout">
                 <Icon name="logout" size="sm" decorative /> 登出
@@ -39,13 +39,13 @@
             </div>
           </div>
           <div v-else class="auth-actions">
-            <p class="info-text">請登入或註冊以使用完整功能</p>
+            <p class="info-text">请登入或注册以使用完整功能</p>
             <div class="button-group">
               <AnimatedButton variant="primary" @click="$router.push('/login')">
                 <Icon name="flash" size="sm" decorative /> 登入
               </AnimatedButton>
               <AnimatedButton variant="secondary" @click="$router.push('/register')">
-                <Icon name="rocket" size="sm" decorative /> 註冊
+                <Icon name="rocket" size="sm" decorative /> 注册
               </AnimatedButton>
             </div>
           </div>
@@ -53,7 +53,7 @@
       </GlassCard>
     </div>
 
-    <!-- 裝飾性背景元素 -->
+    <!-- 装饰性背景元素 -->
     <div class="bg-decoration">
       <div class="circle circle-1"></div>
       <div class="circle circle-2"></div>
@@ -74,7 +74,7 @@ const router = useRouter()
 const userStore = useUserStore()
 
 /**
- * 處理登出
+ * 处理登出
  */
 const handleLogout = () => {
   userStore.logout()
@@ -94,7 +94,7 @@ const handleLogout = () => {
   overflow: hidden;
 }
 
-/* 裝飾性背景動畫 */
+/* 装饰性背景动画 */
 .bg-decoration {
   position: absolute;
   top: 0;
@@ -184,7 +184,7 @@ const handleLogout = () => {
   margin-bottom: 24px;
 }
 
-/* 品牌視覺簽名：雙心交疊 */
+/* 品牌视觉签名：双心交叠 */
 .logo-hearts {
   position: relative;
   display: flex;
@@ -298,7 +298,7 @@ h1 {
   flex-wrap: wrap;
 }
 
-/* 響應式設計 */
+/* 响应式设计 */
 @media (max-width: 768px) {
   h1 {
     font-size: 2.5rem;
@@ -331,5 +331,5 @@ h1 {
   }
 }
 
-/* prefers-reduced-motion 由 tokens.css 全域處理 */
+/* prefers-reduced-motion 由 tokens.css 全域处理 */
 </style>

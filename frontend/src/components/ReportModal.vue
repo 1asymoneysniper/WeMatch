@@ -5,79 +5,79 @@
       class="modal-overlay"
       role="dialog"
       aria-modal="true"
-      aria-label="舉報用戶"
+      aria-label="举报用户"
       @click="handleClose"
       @keydown.escape="handleClose"
     >
       <div class="modal-content" @click.stop>
         <div class="modal-header">
-          <h2>舉報用戶</h2>
-          <button class="close-btn" aria-label="關閉舉報視窗" @click="handleClose">
+          <h2>举报用户</h2>
+          <button class="close-btn" aria-label="关闭举报视窗" @click="handleClose">
             <Icon name="close" size="md" decorative />
           </button>
         </div>
 
         <div class="modal-body">
-          <p class="warning-text">請提供詳細的舉報理由，協助我們建立更安全的社群環境。</p>
+          <p class="warning-text">请提供详细的举报理由，协助我们建立更安全的社群环境。</p>
 
-          <!-- 舉報類型 -->
+          <!-- 举报类型 -->
           <div class="form-group">
-            <label for="report-type">舉報類型 *</label>
+            <label for="report-type">举报类型 *</label>
             <select id="report-type" v-model="reportType" class="form-control" :disabled="loading">
-              <option value="">請選擇舉報類型</option>
-              <option value="INAPPROPRIATE">不當內容或行為</option>
-              <option value="HARASSMENT">騷擾或霸凌</option>
-              <option value="FAKE">假帳號或冒充</option>
-              <option value="SCAM">詐騙或欺詐</option>
+              <option value="">请选择举报类型</option>
+              <option value="INAPPROPRIATE">不当内容或行为</option>
+              <option value="HARASSMENT">骚扰或霸凌</option>
+              <option value="FAKE">假帐号或冒充</option>
+              <option value="SCAM">诈骗或欺诈</option>
               <option value="OTHER">其他</option>
             </select>
           </div>
 
-          <!-- 舉報原因 -->
+          <!-- 举报原因 -->
           <div class="form-group">
-            <label for="reason">詳細原因 * (至少 10 字)</label>
+            <label for="reason">详细原因 * (至少 10 字)</label>
             <textarea
               id="reason"
               v-model="reason"
               class="form-control"
               rows="4"
-              placeholder="請詳細描述舉報原因..."
+              placeholder="请详细描述举报原因..."
               :disabled="loading"
               maxlength="1000"
             ></textarea>
             <div class="char-count">{{ reason.length }} / 1000</div>
           </div>
 
-          <!-- 證據說明 (選填) -->
+          <!-- 证据说明 (选填) -->
           <div class="form-group">
-            <label for="evidence">證據說明 (選填)</label>
+            <label for="evidence">证据说明 (选填)</label>
             <textarea
               id="evidence"
               v-model="evidence"
               class="form-control"
               rows="3"
-              placeholder="如有相關證據或截圖，請說明..."
+              placeholder="如有相关证据或截图，请说明..."
               :disabled="loading"
               maxlength="2000"
             ></textarea>
             <div class="char-count">{{ evidence.length }} / 2000</div>
           </div>
 
-          <!-- 錯誤訊息 -->
+          <!-- 错误讯息 -->
           <div v-if="error" class="error-message">
             <Icon name="close" size="sm" decorative /> {{ error }}
           </div>
 
-          <!-- 成功訊息 -->
+          <!-- 成功讯息 -->
           <div v-if="success" class="success-message">
-            <Icon name="check-circle" size="sm" decorative /> 舉報已送出，感謝您的協助！
+            <Icon name="check-circle" size="sm" decorative /> 举报已送出，感谢您的协助！
           </div>
         </div>
 
         <div class="modal-footer">
           <button class="btn btn-cancel" :disabled="loading" @click="handleClose">取消</button>
           <button class="btn btn-report" :disabled="!canSubmit || loading" @click="handleSubmit">
-            {{ loading ? '送出中...' : '送出舉報' }}
+            {{ loading ? '送出中...' : '送出举报' }}
           </button>
         </div>
       </div>
@@ -105,7 +105,7 @@ const emit = defineEmits(['close', 'reported'])
 
 const safetyStore = useSafetyStore()
 
-// 表單資料
+// 表单资料
 const reportType = ref('')
 const reason = ref('')
 const evidence = ref('')
@@ -114,12 +114,12 @@ const error = ref(null)
 const success = ref(false)
 let closeTimer = null
 
-// 表單驗證
+// 表单验证
 const canSubmit = computed(() => {
   return reportType.value && reason.value.length >= 10 && !loading.value && !success.value
 })
 
-// 處理送出
+// 处理送出
 const handleSubmit = async () => {
   if (!canSubmit.value || !props.reportedUser) return
 
@@ -137,24 +137,24 @@ const handleSubmit = async () => {
     success.value = true
     emit('reported')
 
-    // 2 秒後自動關閉
+    // 2 秒后自动关闭
     closeTimer = setTimeout(() => {
       handleClose()
     }, 2000)
   } catch (err) {
-    error.value = err.response?.data?.detail || '舉報失敗，請稍後再試'
+    error.value = err.response?.data?.detail || '举报失败，请稍后再试'
   } finally {
     loading.value = false
   }
 }
 
-// 處理關閉
+// 处理关闭
 const handleClose = () => {
   if (loading.value) return
   emit('close')
 }
 
-// 重置表單
+// 重置表单
 const resetForm = () => {
   reportType.value = ''
   reason.value = ''
@@ -167,7 +167,7 @@ const resetForm = () => {
   }
 }
 
-// 監聽 show 變化，重置表單
+// 监听 show 变化，重置表单
 watch(
   () => props.show,
   (newVal) => {
@@ -194,7 +194,7 @@ watch(
   padding: 20px;
 }
 
-/* Modal 內容 */
+/* Modal 内容 */
 .modal-content {
   background: white;
   border-radius: var(--radius-xl);
@@ -205,7 +205,7 @@ watch(
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
 }
 
-/* Modal 標題 */
+/* Modal 标题 */
 .modal-header {
   display: flex;
   justify-content: space-between;
@@ -242,7 +242,7 @@ watch(
   color: var(--color-text-muted);
 }
 
-/* Modal 內容區 */
+/* Modal 内容区 */
 .modal-body {
   padding: var(--space-6);
 }
@@ -257,7 +257,7 @@ watch(
   border-radius: 4px;
 }
 
-/* 表單群組 */
+/* 表单群组 */
 .form-group {
   margin-bottom: var(--space-5);
 }
@@ -307,7 +307,7 @@ textarea.form-control {
   margin-top: 4px;
 }
 
-/* 訊息 */
+/* 讯息 */
 .error-message,
 .success-message {
   padding: var(--space-3);
@@ -378,7 +378,7 @@ textarea.form-control {
   box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
 }
 
-/* 動畫 */
+/* 动画 */
 .modal-enter-active,
 .modal-leave-active {
   transition: opacity 0.3s ease;
@@ -399,7 +399,7 @@ textarea.form-control {
   transform: scale(0.9);
 }
 
-/* 響應式設計 */
+/* 响应式设计 */
 @media (max-width: 768px) {
   .modal-content {
     max-height: 95vh;

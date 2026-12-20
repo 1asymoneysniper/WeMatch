@@ -1,16 +1,16 @@
 /**
- * 興趣顯示工具
+ * 兴趣显示工具
  */
 
 /**
- * 依「共同興趣優先」排序並標記興趣標籤
+ * 依「共同兴趣优先」排序并标记兴趣标签
  *
- * 共同興趣（配對理由）排到最前面並標記 common，其餘依原順序補後，總數封頂。
- * 後端只在探索候選人與配對列表回傳 common_interests，其他來源缺欄位時
- * 退化成單純的興趣列表（全部 common: false），不會出錯。
+ * 共同兴趣（配对理由）排到最前面并标记 common，其余依原顺序补后，总数封顶。
+ * 后端只在探索候选人与配对列表回传 common_interests，其他来源缺栏位时
+ * 退化成单纯的兴趣列表（全部 common: false），不会出错。
  *
  * @param {{ interests?: string[], common_interests?: string[] }} user
- * @param {number} limit - 最多回傳幾個
+ * @param {number} limit - 最多回传几个
  * @returns {{ name: string, common: boolean }[]}
  */
 export function displayInterests(user, limit) {

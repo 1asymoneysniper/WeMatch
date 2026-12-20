@@ -1,8 +1,8 @@
-"""帳號到期清理服務
+"""帐号到期清理服务
 
-刪除帳號功能：用戶請求刪除後進入寬限期（User.deleted_at 標記），
-寬限期內重新登入可復原；到期後由此服務永久刪除資料庫資料
-（關聯表均為 ondelete=CASCADE 連帶清除）、照片檔案與 Redis 記錄。
+删除帐号功能：用户请求删除后进入宽限期（User.deleted_at 标记），
+宽限期内重新登入可复原；到期后由此服务永久删除资料库资料
+（关联表均为 ondelete=CASCADE 连带清除）、照片档案与 Redis 记录。
 """
 
 import asyncio
@@ -21,23 +21,23 @@ from app.services.redis_client import redis_client
 
 logger = logging.getLogger(__name__)
 
-# 寬限期天數（login 復原與到期清理共用）
+# 宽限期天数（login 复原与到期清理共用）
 GRACE_PERIOD_DAYS = 30
 
-# 清理任務執行間隔（秒）
+# 清理任务执行间隔（秒）
 CLEANUP_INTERVAL_SECONDS = 6 * 60 * 60
 
 _cleanup_task: asyncio.Task | None = None
 
 
 async def purge_expired_accounts(db: AsyncSession | None = None) -> int:
-    """永久刪除寬限期已過的帳號
+    """永久删除宽限期已过的帐号
 
     Args:
-        db: 測試時可注入 session；未提供時自建
+        db: 测试时可注入 session；未提供时自建
 
     Returns:
-        int: 本次清除的帳號數
+        int: 本次清除的帐号数
     """
     if db is not None:
         return await _purge(db)
@@ -57,13 +57,13 @@ async def _purge(db: AsyncSession) -> int:
     for user in users:
         user_id = str(user.id)
         try:
-            # 先取出涉及的配對 ID，刪除後才能清理聊天圖片目錄
+            # 先取出涉及的配对 ID，删除后才能清理聊天图片目录
             match_result = await db.execute(
                 select(Match.id).where(or_(Match.user1_id == user.id, Match.user2_id == user.id))
             )
             match_ids = [str(match_id) for match_id in match_result.scalars().all()]
 
-            # 關聯表均為 ondelete=CASCADE，刪除 User row 即連帶清除
+            # 关联表均为 ondelete=CASCADE，删除 User row 即连带清除
             await db.delete(user)
             await db.commit()
 
@@ -76,7 +76,7 @@ async def _purge(db: AsyncSession) -> int:
             purged += 1
             logger.info(f"Purged expired account {user_id}")
         except Exception as e:
-            # 單筆失敗不影響其他帳號的清理
+            # 单笔失败不影响其他帐号的清理
             await db.rollback()
             logger.error(f"Failed to purge account {user_id}: {e}", exc_info=True)
 
@@ -84,7 +84,7 @@ async def _purge(db: AsyncSession) -> int:
 
 
 async def _cleanup_redis_keys(user_id: str) -> None:
-    """清除該用戶殘留的 Redis Key（其餘 key 均有 TTL 會自動過期）"""
+    """清除该用户残留的 Redis Key（其余 key 均有 TTL 会自动过期）"""
     try:
         redis_conn = await redis_client.get_connection()
         await redis_conn.delete(f"token_invalidated:{user_id}")
@@ -93,7 +93,7 @@ async def _cleanup_redis_keys(user_id: str) -> None:
 
 
 async def start_cleanup_task() -> None:
-    """啟動定期清理任務（lifespan 啟動時呼叫）"""
+    """启动定期清理任务（lifespan 启动时呼叫）"""
     global _cleanup_task
     if _cleanup_task is None:
         _cleanup_task = asyncio.create_task(_periodic_cleanup())
@@ -101,7 +101,7 @@ async def start_cleanup_task() -> None:
 
 
 async def stop_cleanup_task() -> None:
-    """停止定期清理任務（lifespan 關閉時呼叫）"""
+    """停止定期清理任务（lifespan 关闭时呼叫）"""
     global _cleanup_task
     if _cleanup_task is not None:
         _cleanup_task.cancel()
@@ -112,7 +112,7 @@ async def stop_cleanup_task() -> None:
 
 
 async def _periodic_cleanup() -> None:
-    """定期清除到期帳號（先等待再執行，避免啟動時搶占資源）"""
+    """定期清除到期帐号（先等待再执行，避免启动时抢占资源）"""
     while True:
         try:
             await asyncio.sleep(CLEANUP_INTERVAL_SECONDS)
