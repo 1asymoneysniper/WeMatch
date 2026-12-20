@@ -214,20 +214,6 @@ cd frontend && npx eslint src/   # 前端 lint
 cd frontend && npx prettier --write src/  # 前端 format
 ```
 
-## 🤖 AI 辅助开发
-
-本专案使用 [Claude Code](https://claude.ai/code) 进行开发，提供以下 Skills：
-
-| Skill | 用途 |
-|-------|------|
-| [`wematch-quickstart`](.claude/skills/wematch-quickstart/) | 开发环境设置与故障排除 |
-| [`backend-dev-fastapi`](.claude/skills/backend-dev-fastapi/) | 后端开发模式（FastAPI + SQLAlchemy） |
-| [`frontend-dev-vue3`](.claude/skills/frontend-dev-vue3/) | 前端开发模式（Vue 3 + Pinia） |
-| [`api-routing-standards`](.claude/skills/api-routing-standards/) | API 路由规范（禁止尾随斜线） |
-| [`project-audit`](.claude/skills/project-audit/) | 专案健康检查 |
-
-> 详见 [CLAUDE.md](./CLAUDE.md)
-
 ## 📝 核心功能
 
 | 模组 | 功能 |
